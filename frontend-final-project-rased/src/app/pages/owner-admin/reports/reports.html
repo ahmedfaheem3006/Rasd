@@ -1,0 +1,55 @@
+<div class="page-container">
+  <header class="page-header animate-fade-in">
+    <div class="header-info">
+      <div class="breadcrumbs">الإدارة / التقارير</div>
+      <h1>التقارير والتحليلات</h1>
+      <p class="subtitle">مراجعة وتحميل جميع تقارير الشركة المالية والتشغيلية</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="onExportAll()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>تصدير الكل</span>
+      </button>
+      <button class="btn btn-primary" (click)="onCreateReport()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>إنشاء تقرير جديد</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Report Categories -->
+  <div class="reports-grid animate-reveal">
+    @for (cat of reportCategories(); track cat.title) {
+      <div class="report-category-card card">
+        <div class="cat-header" [ngClass]="'color-' + cat.color">
+          <div class="cat-icon">
+            @if (cat.color === 'primary') {
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            } @else if (cat.color === 'success') {
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            } @else {
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            }
+          </div>
+          <h3>{{ cat.title }}</h3>
+        </div>
+        <div class="reports-list">
+          @for (report of cat.reports; track report.name) {
+            <div class="report-item">
+              <div class="report-info">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <div>
+                  <div class="report-name">{{ report.name }}</div>
+                  <div class="report-meta">{{ report.date }} · {{ report.size }}</div>
+                </div>
+              </div>
+              <button class="download-btn" title="تحميل" (click)="onDownloadReport(report.name)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<div class="pipeline-container">
+  <!-- Header -->
+  <header class="page-header animate-fade-in">
+    <div class="header-info">
+      <div class="breadcrumbs">الإدارة / خط الصفقات</div>
+      <h1>خط سير الصفقات البيعية</h1>
+      <p class="subtitle">تتبع جميع الصفقات ومراحلها البيعية في لوحة كانبان التفاعلية</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="onViewList()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>عرض قائمة</span>
+      </button>
+      <button class="btn btn-primary" (click)="openAddModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>صفقة جديدة</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Pipeline Summary Stats -->
+  <div class="pipeline-stats animate-reveal">
+    @for (stage of stages(); track stage.name) {
+      <div class="pipeline-stat-card" [ngClass]="'border-' + stage.color">
+        <div class="pstat-label">{{ stage.name }}</div>
+        <div class="pstat-value">{{ stage.value }}</div>
+        <div class="pstat-count"><span class="badge" [ngClass]="'badge-' + stage.color">{{ stage.count }} صفقة</span></div>
+      </div>
+    }
+  </div>
+
+  <!-- Kanban Board -->
+  <div class="kanban-board animate-reveal">
+    @for (stage of stages(); track stage.name) {
+      <div class="kanban-column" [ngClass]="'col-' + stage.color">
+        <div class="column-header">
+          <div class="col-title">
+            <span class="col-dot" [ngClass]="stage.color"></span>
+            <span>{{ stage.name }}</span>
+          </div>
+          <span class="col-count">{{ stage.count }}</span>
+        </div>
+        <div class="deals-list">
+          @for (deal of stage.deals; track deal.id) {
+            <div class="deal-card" (click)="openEditModal(deal)" style="cursor: pointer;" title="اضغط لتحديث المرحلة">
+              <div class="deal-client">{{ deal.client }}</div>
+              <div class="deal-value">{{ deal.value }}</div>
+              <div class="deal-footer">
+                <div class="deal-agent">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 8 0v2"/></svg>
+                  {{ deal.agent }}
+                </div>
+                <div class="deal-date">{{ deal.date }}</div>
+              </div>
+            </div>
+          }
+          <button class="add-deal-btn" (click)="openAddModal(stage.key === 'initial' ? 'Proposal' : stage.key === 'negotiation' ? 'Negotiation' : stage.key === 'proposal' ? 'Proposal' : 'Won')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            إضافة صفقة
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Add Deal Modal -->
+<div class="modal-overlay" [class.active]="showAddDealModal()">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3>صفقة جديدة</h3>
+      <button class="modal-close-btn" (click)="closeAddModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form (ngSubmit)="onAddDeal()">
+      <div class="modal-body">
+        <div class="form-group-modal">
+          <label>العميل</label>
+          <select [(ngModel)]="newDealClientId" name="newDealClientId" required>
+            @for (client of clientsList(); track client.id) {
+              <option [value]="client.id">{{ client.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group-modal">
+          <label>قيمة الصفقة (USD)</label>
+          <input type="number" [(ngModel)]="newDealAmount" name="newDealAmount" required placeholder="مثال: 5000" />
+        </div>
+        <div class="form-group-modal">
+          <label>المسؤول عن الصفقة</label>
+          <select [(ngModel)]="newDealAssignedUserId" name="newDealAssignedUserId">
+            @for (user of usersList(); track user.id) {
+              <option [value]="user.id">{{ user.fullName }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group-modal">
+          <label>المرحلة البيعية</label>
+          <select [(ngModel)]="newDealStatus" name="newDealStatus">
+            <option value="Proposal">العملاء المحتملون (Proposal)</option>
+            <option value="Negotiation">مرحلة التفاوض (Negotiation)</option>
+            <option value="Won">الصفقات المغلقة (Won)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeAddModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary">إنشاء الصفقة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Deal Status Modal -->
+<div class="modal-overlay" [class.active]="showEditDealModal()">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3>تحديث مرحلة الصفقة</h3>
+      <button class="modal-close-btn" (click)="closeEditModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form (ngSubmit)="onUpdateDealStatus()">
+      <div class="modal-body">
+        <p style="color: var(--text-body); font-size: 0.9rem; margin-bottom: 8px;">تحديث المرحلة الحالية لصفقة العميل: <strong style="color: var(--text-title);">{{ selectedDealClient }}</strong></p>
+        <div class="form-group-modal">
+          <label>المرحلة الحالية</label>
+          <select [(ngModel)]="editDealStatus" name="editDealStatus">
+            <option value="Proposal">العملاء المحتملون (Proposal)</option>
+            <option value="Negotiation">مرحلة التفاوض (Negotiation)</option>
+            <option value="Won">الصفقات المغلقة (Won)</option>
+            <option value="Lost">صفقة خاسرة (Lost)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeEditModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary">تحديث</button>
+      </div>
+    </form>
+  </div>
+</div>

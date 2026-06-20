@@ -1,0 +1,36 @@
+<div class="page-container">
+  <header class="page-header animate-fade-in">
+    <div class="header-info">
+      <div class="breadcrumbs">المحاسبة / الفواتير / {{ invoice().id }}</div>
+      <h1>تفاصيل الفاتورة {{ invoice().id }}</h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> طباعة</button>
+      <button class="btn btn-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تحميل PDF</button>
+    </div>
+  </header>
+  <div class="invoice-card card animate-reveal">
+    <div class="invoice-top">
+      <div class="inv-company"><h2>رصد</h2><p>شركة رصد للحلول المتكاملة</p><p class="text-muted">الرياض، المملكة العربية السعودية</p></div>
+      <div class="inv-meta">
+        <div class="meta-row"><span>الحالة</span><span class="badge badge-success">مدفوعة</span></div>
+        <div class="meta-row"><span>تاريخ الإصدار</span><span>{{ invoice().date }}</span></div>
+        <div class="meta-row"><span>تاريخ الاستحقاق</span><span>{{ invoice().due }}</span></div>
+      </div>
+    </div>
+    <div class="inv-client-info"><h4>فاتورة إلى:</h4><p class="fw-bold">{{ invoice().client }}</p><p class="text-muted">{{ invoice().email }}</p></div>
+    <table class="inv-table">
+      <thead><tr><th>الوصف</th><th>الكمية</th><th>السعر</th></tr></thead>
+      <tbody>
+        @for (item of invoice().items; track item.name) {
+          <tr><td>{{ item.name }}</td><td>{{ item.qty }}</td><td class="fw-bold">{{ item.price }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <div class="inv-totals">
+      <div class="total-row"><span>المجموع الفرعي</span><span>{{ invoice().subtotal }}</span></div>
+      <div class="total-row"><span>ضريبة القيمة المضافة (15%)</span><span>{{ invoice().tax }}</span></div>
+      <div class="total-row grand"><span>الإجمالي</span><span>{{ invoice().total }}</span></div>
+    </div>
+  </div>
+</div>
