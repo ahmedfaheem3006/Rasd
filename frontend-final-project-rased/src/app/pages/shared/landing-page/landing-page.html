@@ -1,46 +1,6 @@
 <div class="landing-container" [class.rtl]="i18n.isRtl()">
   <!-- ═══════════════ NAVBAR ═══════════════ -->
-  <header class="landing-header" [class.scrolled]="isHeaderScrolled()">
-    <div class="header-content">
-      <div class="brand">
-        <div class="brand-icon">
-          <!-- RasdAI Premium Diamond Tech Logo -->
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 3L4 11L12 19L20 11L12 3Z" stroke="#0066ff" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M12 8L8 12L12 16L16 12L12 8Z" stroke="#00ffcc" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <span class="brand-text">{{ i18n.currentLang() === 'ar' ? 'رصد AI' : 'RasdAI' }}</span>
-      </div>
-
-      <nav class="nav-links">
-        <a href="#hero">{{ i18n.currentLang() === 'ar' ? 'الرئيسية' : 'Platform' }}</a>
-        <a href="#features">{{ i18n.currentLang() === 'ar' ? 'المميزات' : 'Solutions' }}</a>
-        <a href="#pricing">{{ i18n.currentLang() === 'ar' ? 'الأسعار' : 'Pricing' }}</a>
-        <a href="#faq">{{ i18n.currentLang() === 'ar' ? 'الأسئلة الشائعة' : 'Company' }}</a>
-      </nav>
-
-      <div class="header-actions">
-        <!-- Theme Toggle Button -->
-        <button class="header-toggle-btn theme-btn" (click)="toggleTheme()" title="Toggle Theme">
-          @if (themeService.isDark()) {
-            <!-- Sun Icon -->
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-          } @else {
-            <!-- Moon Icon -->
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-          }
-        </button>
-        
-        <!-- Language Switcher Button -->
-        <button class="header-toggle-btn lang-btn" (click)="toggleLang()" title="Toggle Language">
-          {{ i18n.currentLang() === 'ar' ? 'EN' : 'ع' }}
-        </button>
-        <a routerLink="/login" class="btn-login-header">{{ i18n.currentLang() === 'ar' ? 'تسجيل الدخول' : 'Log In' }}</a>
-        <a routerLink="/register" class="btn btn-primary btn-cta-header">{{ i18n.currentLang() === 'ar' ? 'سجل شركتك' : 'Get Started' }}</a>
-      </div>
-    </div>
-  </header>
+  <app-landing-navbar></app-landing-navbar>
 
   <!-- ═══════════════ HERO SECTION ═══════════════ -->
   <section id="hero" class="hero-section">
@@ -54,32 +14,43 @@
       <div class="hero-text-content">
         <div class="hero-badge animate-fade-in">
           <span class="badge-dot"></span>
-          <span>{{ i18n.currentLang() === 'ar' ? 'الإصدار V2.0 متوفر الآن' : 'V2.0 IS NOW LIVE' }}</span>
+          <span>{{ i18n.currentLang() === 'ar' ? 'دع الذكاء الاصطناعي يقود نجاح مؤسستك اليوم' : 'Let AI lead your
+            organization\'s success today' }}</span>
         </div>
         <h1 class="animate-fade-in">
           @if (i18n.currentLang() === 'ar') {
-            راقب وحلل<br>
-            <span class="text-glow-blue">تدفقات أعمالك</span><br>
-            بالذكاء الاصطناعي.
+          راقب وحلل<br>
+          <span class="text-glow-blue">تدفقات أعمالك</span><br>
+          بالذكاء الاصطناعي.
           } @else {
-            Control and audit<br>
-            <span class="text-glow-blue">your business flow</span><br>
-            with smart AI.
+          Control and audit<br>
+          <span class="text-glow-blue">your business flow</span><br>
+          with smart AI.
           }
         </h1>
         <p class="hero-subtitle animate-fade-in">
-          {{ i18n.currentLang() === 'ar' 
-            ? 'المنصة الذكية الموحدة لإدارة الصفقات، تتبع مهام الموظفين، مراقبة الجداول الزمنية، أتمتة التدقيق المالي، وتنمية عمليات شركتك بكفاءة.' 
-            : 'The unified AI intelligence platform to manage deals, track employee tasks, monitor schedules, automate audits, and scale your business operations seamlessly.' 
+          {{ i18n.currentLang() === 'ar'
+          ? 'المنصة الذكية الموحدة لإدارة الصفقات، تتبع مهام الموظفين، مراقبة الجداول الزمنية، أتمتة التدقيق المالي،
+          وتنمية عمليات شركتك بكفاءة.'
+          : 'The unified AI intelligence platform to manage deals, track employee tasks, monitor schedules, automate
+          audits, and scale your business operations seamlessly.'
           }}
         </p>
         <div class="hero-buttons animate-fade-in">
           <a routerLink="/register" class="btn btn-primary btn-lg">
             <span>{{ i18n.currentLang() === 'ar' ? 'ابدأ الفترة التجريبية' : 'Start Free Trial' }}</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+              stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
           </a>
           <a href="#preview" class="btn btn-outline btn-lg">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="10 8 16 12 10 16 10 8"></polygon>
+            </svg>
             <span>{{ i18n.currentLang() === 'ar' ? 'شاهد الديمو' : 'Watch Demo' }}</span>
           </a>
         </div>
@@ -98,7 +69,8 @@
             <!-- 2 Column Widgets -->
             <div class="widget-row">
               <div class="widget-card card-half">
-                <span class="widget-label">{{ i18n.currentLang() === 'ar' ? 'مجرى التدقيق الذكي' : 'Smart AI Audit Stream' }}</span>
+                <span class="widget-label">{{ i18n.currentLang() === 'ar' ? 'مجرى التدقيق الذكي' : 'Smart AI Audit
+                  Stream' }}</span>
                 <div class="widget-main-value">1.2k/s</div>
                 <!-- Animated Mini Bar Chart -->
                 <div class="mini-bar-chart">
@@ -111,7 +83,10 @@
                 <!-- Mini floating popover (INSIGHTS) -->
                 <div class="mini-popover-insights">
                   <div class="insight-icon-circle">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"
+                      stroke-width="1">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
                   </div>
                   <div class="insight-text-wrapper">
                     <span class="insight-tag">INSIGHTS</span>
@@ -121,11 +96,14 @@
               </div>
               <div class="widget-card card-half flex-center">
                 <div class="status-gauge">
-                  <span class="widget-label">{{ i18n.currentLang() === 'ar' ? 'سلامة المنصة' : 'Platform Health' }}</span>
+                  <span class="widget-label">{{ i18n.currentLang() === 'ar' ? 'سلامة المنصة' : 'Platform Health'
+                    }}</span>
                   <div class="system-health-val-row">
                     <div class="gauge-value text-green">99.9%</div>
                     <div class="gauge-check">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="4">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
                     </div>
                   </div>
                 </div>
@@ -135,7 +113,8 @@
             <!-- Big Line Chart widget -->
             <div class="widget-card card-full">
               <div class="widget-header-row">
-                <span class="widget-label">{{ i18n.currentLang() === 'ar' ? 'تحليلات الاستخدام' : 'Usage Analytics' }}</span>
+                <span class="widget-label">{{ i18n.currentLang() === 'ar' ? 'تحليلات الاستخدام' : 'Usage Analytics'
+                  }}</span>
                 <div class="widget-dots">
                   <span class="widget-dot-blue"></span>
                   <span class="widget-dot-blue"></span>
@@ -144,12 +123,13 @@
               <div class="graph-svg-container">
                 <svg viewBox="0 0 400 120" fill="none" class="smooth-line-chart">
                   <!-- Grid Lines -->
-                  <line x1="0" y1="30" x2="400" y2="30" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-                  <line x1="0" y1="70" x2="400" y2="70" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-                  <line x1="0" y1="100" x2="400" y2="100" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                  <line x1="0" y1="30" x2="400" y2="30" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                  <line x1="0" y1="70" x2="400" y2="70" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                  <line x1="0" y1="100" x2="400" y2="100" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
                   <!-- Curved wave -->
                   <path d="M0 100 Q80 20 160 80 T320 40 T400 60" fill="none" stroke="#0066ff" stroke-width="3" />
-                  <path d="M0 100 Q80 20 160 80 T320 40 T400 60 L400 120 L0 120 Z" fill="url(#chart-area-grad)" opacity="0.15" />
+                  <path d="M0 100 Q80 20 160 80 T320 40 T400 60 L400 120 L0 120 Z" fill="url(#chart-area-grad)"
+                    opacity="0.15" />
                   <defs>
                     <linearGradient id="chart-area-grad" x1="0" y1="0" x2="0" y2="120">
                       <stop offset="0%" stop-color="#0066ff" />
@@ -164,43 +144,42 @@
       </div>
     </div>
   </section>
-
-  <!-- ═══════════════ TRUSTED COMPANIES ═══════════════ -->
-  <section class="trusted-companies">
+  <!-- ═══════════════ PLATFORM STATS ═══════════════ -->
+  <section class="platform-stats-section">
     <div class="section-container">
-      <span class="trusted-label">{{ i18n.currentLang() === 'ar' ? 'موثوق به من قبل رواد الصناعة عالمياً' : 'TRUSTED BY INDUSTRY LEADERS' }}</span>
-      <div class="logos-row">
-        <div class="logo-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          <span>VELOCITY</span>
-        </div>
-        <div class="logo-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-          <span>SYNC</span>
-        </div>
-        <div class="logo-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
-          <span>STACK</span>
-        </div>
-      </div>
-
-      <!-- Stats Grid below logos -->
-      <div class="hero-stats-grid">
+      <div class="hero-stats-grid" [class.visible]="statsVisible()">
+        <!-- Card 1: Uptime Guarantee -->
         <div class="stat-box">
-          <span class="stat-desc">{{ i18n.currentLang() === 'ar' ? 'ضمان وقت تشغيل الخدمة' : 'Uptime Guarantee' }}</span>
-          <span class="stat-number">99.99<span class="text-blue">%</span></span>
+          <span class="stat-desc">{{ i18n.currentLang() === 'ar' ? 'ضمان وقت تشغيل الخدمة' : 'Uptime Guarantee'
+            }}</span>
+          <span class="stat-number">
+            <span class="num-val">{{ uptimeStat() }}</span><span class="text-blue">%</span>
+          </span>
         </div>
+        <!-- Card 2: AI Operations -->
         <div class="stat-box">
-          <span class="stat-desc{{ i18n.currentLang() === 'ar' ? ' rtl-desc' : '' }}">{{ i18n.currentLang() === 'ar' ? 'عمليات ذكاء اصطناعي منجزة' : 'AI Operations Completed' }}</span>
-          <span class="stat-number">2.5<span class="text-blue">M+</span></span>
+          <span class="stat-desc">{{ i18n.currentLang() === 'ar' ? 'عمليات ذكاء اصطناعي منجزة' : 'AI Operations
+            Completed' }}</span>
+          <span class="stat-number">
+            <span class="text-blue">+</span><span class="num-val">{{ operationsStat() }}</span><span
+              class="text-blue">M</span>
+          </span>
         </div>
+        <!-- Card 3: Active Users -->
         <div class="stat-box">
           <span class="stat-desc">{{ i18n.currentLang() === 'ar' ? 'مستخدم نشط يومياً' : 'Active Daily Users' }}</span>
-          <span class="stat-number">120<span class="text-blue">k+</span></span>
+          <span class="stat-number">
+            <span class="text-blue">+</span><span class="num-val">{{ usersStat() }}</span><span
+              class="text-blue">k</span>
+          </span>
         </div>
+        <!-- Card 4: Registered Companies -->
         <div class="stat-box">
-          <span class="stat-desc">{{ i18n.currentLang() === 'ar' ? 'شركات موثوقة ومسجلة' : 'Registered Companies' }}</span>
-          <span class="stat-number">320<span class="text-blue">+</span></span>
+          <span class="stat-desc">{{ i18n.currentLang() === 'ar' ? 'شركات موثوقة ومسجلة' : 'Registered Companies'
+            }}</span>
+          <span class="stat-number">
+            <span class="text-blue">+</span><span class="num-val">{{ companiesStat() }}</span>
+          </span>
         </div>
       </div>
     </div>
@@ -214,27 +193,76 @@
       </h2>
       <p class="section-subtitle">
         {{ i18n.currentLang() === 'ar'
-          ? 'تشتت الأدوات، وتأخر التقارير المباشرة، وغياب الرؤى الفورية للذكاء الاصطناعي يؤدي إلى خسارة الصفقات وضعف الإنتاجية والأخطاء المالية.'
-          : 'Scattered tools, delayed reports, and lack of real-time AI insights lead to lost sales deals, low employee productivity, and critical audit errors.'
+        ? 'تشتت الأدوات، وتأخر التقارير المباشرة، وغياب الرؤى الفورية للذكاء الاصطناعي يؤدي إلى خسارة الصفقات وضعف
+        الإنتاجية والأخطاء المالية.'
+        : 'Scattered tools, delayed reports, and lack of real-time AI insights lead to lost sales deals, low employee
+        productivity, and critical audit errors.'
         }}
       </p>
 
-      <div class="problem-grid">
+      <!-- problem-grid: 'is-visible' class added via IntersectionObserver in TS -->
+      <div class="problem-grid" id="problem-grid-anim">
+
+        <!-- ── Card 1 ── -->
         <div class="problem-card">
-          <div class="prob-icon text-red">⚠️</div>
-          <h3>{{ i18n.currentLang() === 'ar' ? 'تأخر التقارير والقرارات' : 'Delayed Decision Making' }}</h3>
-          <p>{{ i18n.currentLang() === 'ar' ? 'يستغرق تجميع البيانات من المبيعات والمحاسبة أياماً، مما يعيق اتخاذ القرارات السريعة.' : 'Manual report aggregation takes days, blocking executives from making critical strategic decisions.' }}</p>
+          <!-- Icon: animates first (delay 0ms) -->
+          <div class="prob-icon red-icon cascade-item" style="--cascade-delay: 0ms">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <!-- Title: animates second (delay 150ms) -->
+          <h3 [appTypewriter]="i18n.currentLang() === 'ar' ? 'تأخر التقارير والقرارات' : 'Delayed Decision Making'"
+              [typeDelay]="150"
+              [typeSpeed]="25"
+              class="cascade-item">
+          </h3>
+          <!-- Description: animates third (delay 350ms) -->
+          <p [appTypewriter]="i18n.currentLang() === 'ar' ? 'يستغرق تجميع البيانات من المبيعات والمحاسبة أياماً، مما يعيق اتخاذ القرارات السريعة.' : 'Manual report aggregation takes days, blocking executives from making critical strategic decisions.'"
+             [typeDelay]="350"
+             [typeSpeed]="10"
+             class="cascade-item">
+          </p>
         </div>
+
+        <!-- ── Card 2 (staggered +350ms from Card 1 start) ── -->
         <div class="problem-card">
-          <div class="prob-icon text-yellow">👥</div>
-          <h3>{{ i18n.currentLang() === 'ar' ? 'تشتت الموظفين والمهام' : 'Disconnected Team Operations' }}</h3>
-          <p>{{ i18n.currentLang() === 'ar' ? 'إسناد المهام عشوائياً يؤدي إلى نسيان المواعيد النهائية وضياع الفرص البيعية المهمة.' : 'Siloed tasks and unmonitored assignments lead to missed deadlines and dropped customer sales.' }}</p>
+          <!-- Icon: delay 350ms -->
+          <div class="prob-icon yellow-icon cascade-item" style="--cascade-delay: 350ms">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <!-- Title: delay 500ms -->
+          <h3 [appTypewriter]="i18n.currentLang() === 'ar' ? 'تشتت الموظفين والمهام' : 'Disconnected Team Operations'"
+              [typeDelay]="500"
+              [typeSpeed]="25"
+              class="cascade-item">
+          </h3>
+          <!-- Description: delay 700ms -->
+          <p [appTypewriter]="i18n.currentLang() === 'ar' ? 'إسناد المهام عشوائياً يؤدي إلى نسيان المواعيد النهائية وضياع الفرص البيعية المهمة.' : 'Siloed tasks and unmonitored assignments lead to missed deadlines and dropped customer sales.'"
+             [typeDelay]="700"
+             [typeSpeed]="10"
+             class="cascade-item">
+          </p>
         </div>
+
+        <!-- ── Card 3 (staggered +700ms from Card 1 start) ── -->
         <div class="problem-card">
-          <div class="prob-icon text-blue">🔍</div>
-          <h3>{{ i18n.currentLang() === 'ar' ? 'صعوبة الرقابة والتدقيق' : 'Complex Manual Auditing' }}</h3>
-          <p>{{ i18n.currentLang() === 'ar' ? 'غياب سجلات واضحة للمبيعات والمهام والتدفق المالي يعرض الشركة للمخاطر التشغيلية.' : 'Lack of absolute audit trails makes tracking user edits, tasks, and budgets highly vulnerable to leaks.' }}</p>
+          <!-- Icon: delay 700ms -->
+          <div class="prob-icon blue-icon cascade-item" style="--cascade-delay: 700ms">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+          </div>
+          <!-- Title: delay 850ms -->
+          <h3 [appTypewriter]="i18n.currentLang() === 'ar' ? 'صعوبة الرقابة والتدقيق' : 'Complex Manual Auditing'"
+              [typeDelay]="850"
+              [typeSpeed]="25"
+              class="cascade-item">
+          </h3>
+          <!-- Description: delay 1050ms -->
+          <p [appTypewriter]="i18n.currentLang() === 'ar' ? 'غياب سجلات واضحة للمبيعات والمهام والتدفق المالي يعرض الشركة للمخاطر التشغيلية.' : 'Lack of absolute audit trails makes tracking user edits, tasks, and budgets highly vulnerable to leaks.'"
+             [typeDelay]="1050"
+             [typeSpeed]="10"
+             class="cascade-item">
+          </p>
         </div>
+
       </div>
     </div>
   </section>
@@ -243,34 +271,73 @@
   <section id="features" class="features-section">
     <div class="section-container">
       <div class="text-center">
-        <span class="sub-label">{{ i18n.currentLang() === 'ar' ? 'القدرات الفريدة للمنصة' : 'PLATFORM CAPABILITIES' }}</span>
-        <h2 class="section-title">{{ i18n.currentLang() === 'ar' ? 'إدارة ذكية شاملة ومترابطة' : 'Premium Management Features' }}</h2>
+        <h2 class="section-title">{{ i18n.currentLang() === 'ar' ? 'إدارة ذكية شاملة ومترابطة' : 'Premium Management
+          Features' }}</h2>
       </div>
 
-      <div class="features-grid">
+      <!-- features-grid-anim: .is-visible added by IntersectionObserver in TS -->
+      <div class="features-grid" id="features-grid-anim">
+
+        <!-- ── Feature Card 1 ── -->
         <div class="feature-card">
-          <div class="feat-icon-wrapper">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <!-- 1. Icon -->
+          <div class="feat-icon-wrapper cascade-item" style="--cascade-delay: 0ms">
+            <i class="fa-solid fa-chart-line feat-fa-icon feat-icon-blue"></i>
           </div>
-          <h3>{{ i18n.currentLang() === 'ar' ? 'متابعة الصفقات والمبيعات' : 'Smart Deals Pipeline' }}</h3>
-          <p>{{ i18n.currentLang() === 'ar' ? 'تتبع الفرص البيعية، عين مندوبي المبيعات، وراجع تفاصيل المحادثات والتدفق المالي لحظياً.' : 'Track leads dynamically, assign managers, and forecast closures with analytical AI metrics.' }}</p>
+          <!-- 2. Title -->
+          <h3 class="cascade-item" style="--cascade-delay: 150ms"
+              [appTypewriter]="i18n.currentLang() === 'ar' ? 'متابعة الصفقات والمبيعات' : 'Smart Deals Pipeline'"
+              [typeDelay]="200"
+              [typeSpeed]="25">
+          </h3>
+          <!-- 3. Description -->
+          <p class="cascade-item" style="--cascade-delay: 300ms"
+             [appTypewriter]="i18n.currentLang() === 'ar' ? 'تتبع الفرص البيعية، عين مندوبي المبيعات، وراجع تفاصيل المحادثات والتدفق المالي لحظياً.' : 'Track leads dynamically, assign managers, and forecast closures with analytical AI metrics.'"
+             [typeDelay]="450"
+             [typeSpeed]="10">
+          </p>
         </div>
 
+        <!-- ── Feature Card 2 ── -->
         <div class="feature-card">
-          <div class="feat-icon-wrapper">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00ffcc" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <!-- 1. Icon -->
+          <div class="feat-icon-wrapper cascade-item" style="--cascade-delay: 200ms">
+            <i class="fa-solid fa-robot feat-fa-icon feat-icon-cyan"></i>
           </div>
-          <h3>{{ i18n.currentLang() === 'ar' ? 'مساعد ذكي توليدي (CoPilot)' : 'Interactive AI Assistant' }}</h3>
-          <p>{{ i18n.currentLang() === 'ar' ? 'استعلم باللغة الطبيعية عن أداء شركتك، معدلات المبيعات، وتفاصيل المهام واحصل على تدقيق فوري.' : 'Query statistics, analyze sales reports, and get smart warnings using pure natural text.' }}</p>
+          <!-- 2. Title -->
+          <h3 class="cascade-item" style="--cascade-delay: 350ms"
+              [appTypewriter]="i18n.currentLang() === 'ar' ? 'مساعد ذكي توليدي (CoPilot)' : 'Interactive AI Assistant'"
+              [typeDelay]="400"
+              [typeSpeed]="25">
+          </h3>
+          <!-- 3. Description -->
+          <p class="cascade-item" style="--cascade-delay: 500ms"
+             [appTypewriter]="i18n.currentLang() === 'ar' ? 'استعلم باللغة الطبيعية عن أداء شركتك، معدلات المبيعات، وتفاصيل المهام واحصل على تدقيق فوري.' : 'Query statistics, analyze sales reports, and get smart warnings using pure natural text.'"
+             [typeDelay]="650"
+             [typeSpeed]="10">
+          </p>
         </div>
 
+        <!-- ── Feature Card 3 ── -->
         <div class="feature-card">
-          <div class="feat-icon-wrapper">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <!-- 1. Icon -->
+          <div class="feat-icon-wrapper cascade-item" style="--cascade-delay: 400ms">
+            <i class="fa-solid fa-calendar-check feat-fa-icon feat-icon-purple"></i>
           </div>
-          <h3>{{ i18n.currentLang() === 'ar' ? 'إدارة المهام والجدولة' : 'Task & Meeting Control' }}</h3>
-          <p>{{ i18n.currentLang() === 'ar' ? 'نظام متكامل لإسناد المهام، الموافقة على الإجازات، وجدولة الاجتماعات مع تقارير الإنجاز.' : 'Delegate project work, approve employee leave, and keep a shared schedule without scheduling conflicts.' }}</p>
+          <!-- 2. Title -->
+          <h3 class="cascade-item" style="--cascade-delay: 550ms"
+              [appTypewriter]="i18n.currentLang() === 'ar' ? 'إدارة المهام والجدولة' : 'Task & Meeting Control'"
+              [typeDelay]="600"
+              [typeSpeed]="25">
+          </h3>
+          <!-- 3. Description -->
+          <p class="cascade-item" style="--cascade-delay: 700ms"
+             [appTypewriter]="i18n.currentLang() === 'ar' ? 'نظام متكامل لإسناد المهام، الموافقة على الإجازات، وجدولة الاجتماعات مع تقارير الإنجاز.' : 'Delegate project work, approve employee leave, and keep a shared schedule without scheduling conflicts.'"
+             [typeDelay]="850"
+             [typeSpeed]="10">
+          </p>
         </div>
+
       </div>
     </div>
   </section>
@@ -280,21 +347,20 @@
     <div class="section-container">
       <div class="ai-grid">
         <div class="ai-text-side">
-          <span class="sub-label">{{ i18n.currentLang() === 'ar' ? 'مساعد رصد الذكي' : 'GENERATE ACTIONABLE INSIGHTS' }}</span>
           <h2>{{ i18n.currentLang() === 'ar' ? 'مساعد الذكاء الاصطناعي التفاعلي' : 'Conversational AI CoPilot' }}</h2>
           <p>
             {{ i18n.currentLang() === 'ar'
-              ? 'تفاعل مع بيانات شركتك بصيغة محادثة طبيعية بالكامل. استخرج تقارير المبيعات، راقب أداء المهام، أو اطلب تدقيقاً مالياً في ثوانٍ.'
-              : 'Interacting with raw operational data has never been simpler. Query statistics, review employee tasks, and inspect audits using clean conversational text.'
+            ? 'تفاعل مع بيانات شركتك بصيغة محادثة طبيعية بالكامل. استخرج تقارير المبيعات، راقب أداء المهام، أو اطلب تدقيقاً مالياً في ثوانٍ.'
+            : 'Interacting with raw operational data has never been simpler. Query statistics, review employee tasks, and inspect audits using clean conversational text.'
             }}
           </p>
 
           <!-- Selectable prompts -->
           <div class="prompts-list">
             @for (prompt of (i18n.currentLang() === 'ar' ? promptsAr : promptsEn); track prompt; let idx = $index) {
-              <button class="prompt-chip" [class.active]="selectedPromptIndex() === idx" (click)="runAiSimulation(idx)">
-                {{ prompt }}
-              </button>
+            <button class="prompt-chip" [class.active]="selectedPromptIndex() === idx" (click)="runAiSimulation(idx)">
+              {{ prompt }}
+            </button>
             }
           </div>
         </div>
@@ -326,7 +392,10 @@
 
               <!-- Empty state -->
               <div class="chat-empty" *ngIf="!aiInput() && !aiResponse()">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.3; margin-bottom: 12px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  style="opacity: 0.3; margin-bottom: 12px;">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
                 <p>{{ i18n.currentLang() === 'ar' ? 'اضغط على أي استفسار على اليمين للبدء...' : 'Click any query on the left to start the simulation...' }}</p>
               </div>
             </div>
@@ -343,8 +412,8 @@
       <h2>{{ i18n.currentLang() === 'ar' ? 'لوحة تحكم ذكية لإدارية شاملة' : 'Real-time Analytical Management Control' }}</h2>
       <p class="section-subtitle">
         {{ i18n.currentLang() === 'ar'
-          ? 'راقب صفقاتك ومبيعاتك، أدر موظفيك وجدول اجتماعاتك، وتابع التدفق المالي والفواتير من واجهة موحدة مدعومة بالذكاء الاصطناعي.'
-          : 'Unified business command center. Review deals, manage employee profiles, approve leave requests, schedule calendar tasks, and generate AI smart audits.'
+        ? 'راقب صفقاتك ومبيعاتك، أدر موظفيك وجدول اجتماعاتك، وتابع التدفق المالي والفواتير من واجهة موحدة مدعومة بالذكاء الاصطناعي.'
+        : 'Unified business command center. Review deals, manage employee profiles, approve leave requests, schedule calendar tasks, and generate AI smart audits.'
         }}
       </p>
 
@@ -375,16 +444,25 @@
                   <div class="mock-avatar"></div>
                 </div>
                 <div class="mock-cards-row">
-                  <div class="mock-card-sm"><div class="line long"></div><div class="line short"></div></div>
-                  <div class="mock-card-sm"><div class="line long"></div><div class="line short"></div></div>
-                  <div class="mock-card-sm"><div class="line long"></div><div class="line short"></div></div>
+                  <div class="mock-card-sm">
+                    <div class="line long"></div>
+                    <div class="line short"></div>
+                  </div>
+                  <div class="mock-card-sm">
+                    <div class="line long"></div>
+                    <div class="line short"></div>
+                  </div>
+                  <div class="mock-card-sm">
+                    <div class="line long"></div>
+                    <div class="line short"></div>
+                  </div>
                 </div>
                 <div class="mock-big-card">
                   <div class="mock-graph-header"></div>
                   <div class="mock-graph-lines">
                     <svg viewBox="0 0 500 100" fill="none">
-                      <path d="M0 80 C100 20, 200 90, 300 30 T500 40" stroke="#00ffcc" stroke-width="3" fill="none"/>
-                      <path d="M0 60 C100 80, 200 40, 300 70 T500 20" stroke="#0066ff" stroke-width="3" fill="none"/>
+                      <path d="M0 80 C100 20, 200 90, 300 30 T500 40" stroke="#00ffcc" stroke-width="3" fill="none" />
+                      <path d="M0 60 C100 80, 200 40, 300 70 T500 20" stroke="#0066ff" stroke-width="3" fill="none" />
                     </svg>
                   </div>
                 </div>
@@ -404,8 +482,10 @@
         <h2>{{ i18n.currentLang() === 'ar' ? 'كيف تمكّن منصة رصد شركتك؟' : 'How RasdAI Empowers Your Business' }}</h2>
         <p class="section-subtitle">
           {{ i18n.currentLang() === 'ar'
-            ? 'بثلاث خطوات بسيطة: قم بدعوة فريقك وتوزيع الأدوار، أدر العمليات والصفقات اليومية، ثم راقب وتدقق بالذكاء الاصطناعي.'
-            : 'Three simple steps connect your team operations, track daily sales transactions, and leverage smart auditing.'
+          ? 'بثلاث خطوات بسيطة: قم بدعوة فريقك وتوزيع الأدوار، أدر العمليات والصفقات اليومية، ثم راقب وتدقق بالذكاء
+          الاصطناعي.'
+          : 'Three simple steps connect your team operations, track daily sales transactions, and leverage smart
+          auditing.'
           }}
         </p>
       </div>
@@ -414,23 +494,30 @@
         <div class="workflow-step">
           <div class="step-num">01</div>
           <h4>{{ i18n.currentLang() === 'ar' ? 'الربط ودعوة الفريق' : 'Connect & Invite Team' }}</h4>
-          <p>{{ i18n.currentLang() === 'ar' ? 'أضف موظفيك بسهولة وحدد الأدوار والصلاحيات (محاسب، مبيعات، موظف).' : 'Easily invite employees and configure system roles (Owner, Accountant, Sales, Employee).' }}</p>
+          <p>{{ i18n.currentLang() === 'ar' ? 'أضف موظفيك بسهولة وحدد الأدوار والصلاحيات (محاسب، مبيعات، موظف).' :
+            'Easily invite employees and configure system roles (Owner, Accountant, Sales, Employee).' }}</p>
         </div>
         <div class="workflow-arrow">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </div>
         <div class="workflow-step">
           <div class="step-num highlight">02</div>
           <h4>{{ i18n.currentLang() === 'ar' ? 'تتبع الصفقات والعمليات' : 'Track Sales & Tasks' }}</h4>
-          <p>{{ i18n.currentLang() === 'ar' ? 'سجل الصفقات وعين المهام وقم بالموافقة على الطلبات من واجهة واحدة.' : 'Log active business deals, assign client tickets, and approve leave requests.' }}</p>
+          <p>{{ i18n.currentLang() === 'ar' ? 'سجل الصفقات وعين المهام وقم بالموافقة على الطلبات من واجهة واحدة.' : 'Log
+            active business deals, assign client tickets, and approve leave requests.' }}</p>
         </div>
         <div class="workflow-arrow">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </div>
         <div class="workflow-step">
           <div class="step-num">03</div>
           <h4>{{ i18n.currentLang() === 'ar' ? 'التدقيق والتحليل الذكي' : 'Audit & Grow with AI' }}</h4>
-          <p>{{ i18n.currentLang() === 'ar' ? 'استعلم بالذكاء الاصطناعي لتحليل الإنتاجية والحصول على تقارير مالية دقيقة.' : 'Query the AI Copilot for audit reviews, efficiency stats, and strategic suggestions.' }}</p>
+          <p>{{ i18n.currentLang() === 'ar' ? 'استعلم بالذكاء الاصطناعي لتحليل الإنتاجية والحصول على تقارير مالية
+            دقيقة.' : 'Query the AI Copilot for audit reviews, efficiency stats, and strategic suggestions.' }}</p>
         </div>
       </div>
     </div>
@@ -439,53 +526,122 @@
   <!-- ═══════════════ PRICING ═══════════════ -->
   <section id="pricing" class="pricing-section">
     <div class="section-container">
+
+      <!-- Section Header -->
       <div class="text-center">
-        <span class="sub-label">{{ i18n.currentLang() === 'ar' ? 'خطط الدفع والأسعار' : 'PRICING PLANS' }}</span>
-        <h2>{{ i18n.currentLang() === 'ar' ? 'باقات مرنة تناسب حجم أعمالك' : 'Transparent Pricing Built for Scale' }}</h2>
-        <p class="section-subtitle">{{ i18n.currentLang() === 'ar' ? 'بدون رسوم خفية. ابدأ مجاناً وقم بالترقية متى ما احتجت.' : 'Choose the best plan to align with your business limits. Standard SaaS guarantees.' }}</p>
+        <h2 class="section-title">{{ i18n.currentLang() === 'ar' ? 'باقات مرنة تناسب حجم أعمالك' : 'Transparent Pricing Built for Scale' }}</h2>
+        <p class="section-subtitle">{{ i18n.currentLang() === 'ar' ? 'بدون رسوم خفية — ابدأ اليوم وارقِّ متى تشاء.' : 'No hidden fees. Start free and upgrade anytime.' }}</p>
       </div>
 
+      <!-- Pricing Cards Grid -->
       <div class="pricing-grid">
-        <!-- Basic Plan -->
+
+        <!-- ── Starter Plan ── -->
         <div class="pricing-card">
-          <span class="plan-title">{{ i18n.currentLang() === 'ar' ? 'الباقة الأساسية' : 'Basic Plan' }}</span>
-          <div class="plan-price">$99<span>/{{ i18n.currentLang() === 'ar' ? 'شهر' : 'mo' }}</span></div>
-          <p class="plan-desc">{{ i18n.currentLang() === 'ar' ? 'مثالية للشركات الناشئة والمشروعات الفردية.' : 'Best for small development teams and startups.' }}</p>
+          <div class="plan-icon-wrap plan-icon-green">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+          <span class="plan-name">{{ i18n.currentLang() === 'ar' ? 'المبتدئ' : 'Starter' }}</span>
+          <div class="plan-price-row">
+            <span class="plan-currency">$</span>
+            <span class="plan-amount">49</span>
+            <span class="plan-period">/{{ i18n.currentLang() === 'ar' ? 'شهر' : 'mo' }}</span>
+          </div>
+          <p class="plan-tagline">{{ i18n.currentLang() === 'ar' ? 'مثالية للشركات الناشئة والمشروعات الصغيرة.' : 'Perfect for freelancers and small teams.' }}</p>
+
+          <div class="plan-divider"></div>
+
           <ul class="plan-features">
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'حد 100 طلب ذكاء اصطناعي' : '100 AI Operations/mo' }}</li>
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'تتبع الصفقات والمهام الأساسي' : 'Standard Pipeline & Tasks' }}</li>
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'دعم فني عبر البريد الإلكتروني' : 'Email Tech Support' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? '3 مستخدمين' : '3 Team Members' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? '200 طلب ذكاء اصطناعي / شهر' : '200 AI Queries / mo' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'إدارة الصفقات الأساسية' : 'Basic Deals Pipeline' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'تقارير شهرية' : 'Monthly Reports' }}</li>
+            <li><i class="fa-solid fa-circle-xmark feat-cross"></i> {{ i18n.currentLang() === 'ar' ? 'مساعد ذكي متقدم' : 'Advanced AI CoPilot' }}</li>
+            <li><i class="fa-solid fa-circle-xmark feat-cross"></i> {{ i18n.currentLang() === 'ar' ? 'دعم فني أولوي' : 'Priority Support' }}</li>
           </ul>
-          <a routerLink="/register" class="btn btn-outline btn-block">{{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started' }}</a>
+
+          <a routerLink="/register" class="btn-pricing btn-pricing-outline">
+            {{ i18n.currentLang() === 'ar' ? 'ابدأ مجاناً' : 'Start Free Trial' }}
+            <i class="fa-solid fa-arrow-left" style="margin-right: 6px;" *ngIf="i18n.currentLang() === 'ar'"></i>
+            <i class="fa-solid fa-arrow-right" style="margin-left: 6px;" *ngIf="i18n.currentLang() !== 'ar'"></i>
+          </a>
         </div>
 
-        <!-- Premium Plan -->
-        <div class="pricing-card popular">
-          <div class="badge-popular">RECOMMENDED</div>
-          <span class="plan-title">{{ i18n.currentLang() === 'ar' ? 'الباقة الاحترافية' : 'Professional' }}</span>
-          <div class="plan-price">$299<span>/{{ i18n.currentLang() === 'ar' ? 'شهر' : 'mo' }}</span></div>
-          <p class="plan-desc">{{ i18n.currentLang() === 'ar' ? 'الباقة الأكثر طلباً للشركات المتوسطة والمتنامية.' : 'Perfect fit for growing SaaS companies.' }}</p>
+        <!-- ── Professional Plan (Popular) ── -->
+        <div class="pricing-card pricing-card-popular">
+          <div class="popular-ribbon">
+            <i class="fa-solid fa-fire-flame-curved" style="margin-left:5px;margin-right:5px;"></i>
+            {{ i18n.currentLang() === 'ar' ? 'الأكثر طلباً' : 'Most Popular' }}
+          </div>
+          <div class="plan-icon-wrap plan-icon-blue">
+            <i class="fa-solid fa-rocket"></i>
+          </div>
+          <span class="plan-name">{{ i18n.currentLang() === 'ar' ? 'الاحترافية' : 'Professional' }}</span>
+          <div class="plan-price-row">
+            <span class="plan-currency">$</span>
+            <span class="plan-amount">199</span>
+            <span class="plan-period">/{{ i18n.currentLang() === 'ar' ? 'شهر' : 'mo' }}</span>
+          </div>
+          <p class="plan-tagline">{{ i18n.currentLang() === 'ar' ? 'الباقة الأكثر طلباً للشركات المتوسطة والمتنامية.' : 'Ideal for growing companies scaling fast.' }}</p>
+
+          <div class="plan-divider plan-divider-blue"></div>
+
           <ul class="plan-features">
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'حد 10,000 طلب ذكاء اصطناعي' : '10,000 AI Operations/mo' }}</li>
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'تقارير تدقيق متقدمة وإدارة أدوار كاملة' : 'Advanced Audit Trails & Roles' }}</li>
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'دعم فني على مدار الساعة 24/7' : 'Priority 24/7 Support' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check feat-check-blue"></i> {{ i18n.currentLang() === 'ar' ? '15 مستخدماً' : '15 Team Members' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check feat-check-blue"></i> {{ i18n.currentLang() === 'ar' ? '5,000 طلب ذكاء اصطناعي / شهر' : '5,000 AI Queries / mo' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check feat-check-blue"></i> {{ i18n.currentLang() === 'ar' ? 'إدارة صفقات ومهام متقدمة' : 'Advanced Pipeline & Tasks' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check feat-check-blue"></i> {{ i18n.currentLang() === 'ar' ? 'مساعد ذكي CoPilot كامل' : 'Full AI CoPilot Access' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check feat-check-blue"></i> {{ i18n.currentLang() === 'ar' ? 'تقارير تدقيق متقدمة' : 'Advanced Audit Reports' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check feat-check-blue"></i> {{ i18n.currentLang() === 'ar' ? 'دعم فني أولوي 24/7' : 'Priority 24/7 Support' }}</li>
           </ul>
-          <a routerLink="/register" class="btn btn-primary btn-block">{{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started' }}</a>
+
+          <a routerLink="/register" class="btn-pricing btn-pricing-primary">
+            {{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started Now' }}
+            <i class="fa-solid fa-arrow-left" style="margin-right: 6px;" *ngIf="i18n.currentLang() === 'ar'"></i>
+            <i class="fa-solid fa-arrow-right" style="margin-left: 6px;" *ngIf="i18n.currentLang() !== 'ar'"></i>
+          </a>
         </div>
 
-        <!-- Enterprise Plan -->
+        <!-- ── Enterprise Plan ── -->
         <div class="pricing-card">
-          <span class="plan-title">{{ i18n.currentLang() === 'ar' ? 'باقة المؤسسات' : 'Enterprise' }}</span>
-          <div class="plan-price">$599<span>/{{ i18n.currentLang() === 'ar' ? 'شهر' : 'mo' }}</span></div>
-          <p class="plan-desc">{{ i18n.currentLang() === 'ar' ? 'مخصصة للشركات الكبرى والمنشآت الضخمة.' : 'Custom limits built for large companies.' }}</p>
+          <div class="plan-icon-wrap plan-icon-purple">
+            <i class="fa-solid fa-building-columns"></i>
+          </div>
+          <span class="plan-name">{{ i18n.currentLang() === 'ar' ? 'المؤسسات' : 'Enterprise' }}</span>
+          <div class="plan-price-row">
+            <span class="plan-currency">$</span>
+            <span class="plan-amount">499</span>
+            <span class="plan-period">/{{ i18n.currentLang() === 'ar' ? 'شهر' : 'mo' }}</span>
+          </div>
+          <p class="plan-tagline">{{ i18n.currentLang() === 'ar' ? 'مخصصة للشركات الكبرى والمنشآت الضخمة.' : 'Built for large enterprises with custom needs.' }}</p>
+
+          <div class="plan-divider"></div>
+
           <ul class="plan-features">
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'طلبات ذكاء اصطناعي غير محدودة' : 'Unlimited AI CoPilot queries' }}</li>
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'خوادم مخصصة وعقد ضمان مستوى خدمة 99.9%' : 'Custom Dedicated Servers (99.9%)' }}</li>
-            <li>✓ {{ i18n.currentLang() === 'ar' ? 'مدير حساب مخصص وتدقيق مالي مخصص' : 'Dedicated Account Manager' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'مستخدمون غير محدودون' : 'Unlimited Team Members' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'طلبات ذكاء اصطناعي غير محدودة' : 'Unlimited AI Queries' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'خوادم مخصصة (SLA 99.9%)' : 'Dedicated Servers (SLA 99.9%)' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'تدقيق مالي مخصص' : 'Custom Financial Audit' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'مدير حساب مخصص' : 'Dedicated Account Manager' }}</li>
+            <li><i class="fa-solid fa-circle-check feat-check"></i> {{ i18n.currentLang() === 'ar' ? 'تكامل API مخصص' : 'Custom API Integration' }}</li>
           </ul>
-          <a routerLink="/register" class="btn btn-outline btn-block">{{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started' }}</a>
+
+          <a routerLink="/register" class="btn-pricing btn-pricing-outline">
+            {{ i18n.currentLang() === 'ar' ? 'تواصل معنا' : 'Contact Sales' }}
+            <i class="fa-solid fa-arrow-left" style="margin-right: 6px;" *ngIf="i18n.currentLang() === 'ar'"></i>
+            <i class="fa-solid fa-arrow-right" style="margin-left: 6px;" *ngIf="i18n.currentLang() !== 'ar'"></i>
+          </a>
         </div>
+
+      </div><!-- /pricing-grid -->
+
+      <!-- Bottom guarantee row -->
+      <div class="pricing-guarantee-row">
+        <span><i class="fa-solid fa-shield-halved"></i> {{ i18n.currentLang() === 'ar' ? 'ضمان استرداد 14 يوم' : '14-Day Money Back Guarantee' }}</span>
+        <span><i class="fa-solid fa-lock"></i> {{ i18n.currentLang() === 'ar' ? 'بيانات آمنة ومشفرة' : 'SSL Encrypted & Secure' }}</span>
+        <span><i class="fa-solid fa-headset"></i> {{ i18n.currentLang() === 'ar' ? 'دعم فني متاح دائماً' : 'Always-on Support' }}</span>
       </div>
+
     </div>
   </section>
 
@@ -494,7 +650,8 @@
     <div class="section-container">
       <div class="text-center">
         <span class="sub-label">{{ i18n.currentLang() === 'ar' ? 'آراء العملاء' : 'TESTIMONIALS' }}</span>
-        <h2>{{ i18n.currentLang() === 'ar' ? 'ماذا يقول أصحاب الأعمال عن رصد AI؟' : 'Trusted by Founders and Owners' }}</h2>
+        <h2>{{ i18n.currentLang() === 'ar' ? 'ماذا يقول أصحاب الأعمال عن رصد AI؟' : 'Trusted by Founders and Owners' }}
+        </h2>
       </div>
 
       <div class="testimonials-grid">
@@ -502,15 +659,18 @@
           <div class="stars-row">★★★★★</div>
           <p>
             {{ i18n.currentLang() === 'ar'
-              ? 'ساعدتنا منصة رصد في تنظيم صفقاتنا وتتبع مهام مندوبي المبيعات بشكل دقيق للغاية. أداة المساعد الذكي وفرت علينا ساعات من كتابة التقارير.'
-              : 'RasdAI helped us organize our deals pipeline and accurately track sales activities. The AI assistant saved us hours of compiling reports.'
+            ? 'ساعدتنا منصة رصد في تنظيم صفقاتنا وتتبع مهام مندوبي المبيعات بشكل دقيق للغاية. أداة المساعد الذكي وفرت
+            علينا ساعات من كتابة التقارير.'
+            : 'RasdAI helped us organize our deals pipeline and accurately track sales activities. The AI assistant
+            saved us hours of compiling reports.'
             }}
           </p>
           <div class="user-info">
             <div class="user-avatar">AM</div>
             <div>
               <h5>{{ i18n.currentLang() === 'ar' ? 'أحمد المنصوري' : 'Ahmed Al-Mansoori' }}</h5>
-              <span>{{ i18n.currentLang() === 'ar' ? 'مالك ومؤسس، شركة المنصوري للتجارة' : 'Owner & Founder, Mansoori Trading' }}</span>
+              <span>{{ i18n.currentLang() === 'ar' ? 'مالك ومؤسس، شركة المنصوري للتجارة' : 'Owner & Founder, Mansoori
+                Trading' }}</span>
             </div>
           </div>
         </div>
@@ -519,15 +679,18 @@
           <div class="stars-row">★★★★★</div>
           <p>
             {{ i18n.currentLang() === 'ar'
-              ? 'نظام المهام والموافقة المباشرة على الإجازات والتدقيق المالي التلقائي جعل إدارة شركتي أسهل بكثير. الموظفون ينجزون مهامهم الآن بشكل أسرع.'
-              : 'The automated task manager, leave approval sheets, and instant financial audits made company management so clean. Highly recommended.'
+            ? 'نظام المهام والموافقة المباشرة على الإجازات والتدقيق المالي التلقائي جعل إدارة شركتي أسهل بكثير. الموظفون
+            ينجزون مهامهم الآن بشكل أسرع.'
+            : 'The automated task manager, leave approval sheets, and instant financial audits made company management
+            so clean. Highly recommended.'
             }}
           </p>
           <div class="user-info">
             <div class="user-avatar">SA</div>
             <div>
               <h5>{{ i18n.currentLang() === 'ar' ? 'سارة الفهد' : 'Sarah Al-Fahad' }}</h5>
-              <span>{{ i18n.currentLang() === 'ar' ? 'الرئيس التنفيذي، الفهد للخدمات اللوجستية' : 'CEO, Fahad Logistics' }}</span>
+              <span>{{ i18n.currentLang() === 'ar' ? 'الرئيس التنفيذي، الفهد للخدمات اللوجستية' : 'CEO, Fahad Logistics'
+                }}</span>
             </div>
           </div>
         </div>
@@ -546,21 +709,28 @@
       <div class="faq-list">
         <div class="faq-item" [class.active]="activeFaqIndex() === 0">
           <button class="faq-trigger" (click)="toggleFaq(0)">
-            <span>{{ i18n.currentLang() === 'ar' ? 'هل تدعم منصة رصد الصلاحيات والأدوار المتعددة؟' : 'Does RasdAI support multiple user roles?' }}</span>
+            <span>{{ i18n.currentLang() === 'ar' ? 'هل تدعم منصة رصد الصلاحيات والأدوار المتعددة؟' : 'Does RasdAI
+              support multiple user roles?' }}</span>
             <span class="faq-icon-arrow"></span>
           </button>
           <div class="faq-content">
-            <p>{{ i18n.currentLang() === 'ar' ? 'نعم، تدعم رصد هيكلة أدوار متكاملة: مدير النظام، المالك، المحاسب، مدير المبيعات، مندوب المبيعات، مدير الموظفين، والموظف العادي. لكل دور واجهات ولوحات تحكم مخصصة بالكامل لمهامه.' : 'Yes, RasdAI supports structured workspace roles: System Admin, Owner, Accountant, Sales Manager, Sales Representative, Employee Manager, and Employee. Each role has specialized dashboards and views.' }}</p>
+            <p>{{ i18n.currentLang() === 'ar' ? 'نعم، تدعم رصد هيكلة أدوار متكاملة: مدير النظام، المالك، المحاسب، مدير
+              المبيعات، مندوب المبيعات، مدير الموظفين، والموظف العادي. لكل دور واجهات ولوحات تحكم مخصصة بالكامل لمهامه.'
+              : 'Yes, RasdAI supports structured workspace roles: System Admin, Owner, Accountant, Sales Manager, Sales
+              Representative, Employee Manager, and Employee. Each role has specialized dashboards and views.' }}</p>
           </div>
         </div>
 
         <div class="faq-item" [class.active]="activeFaqIndex() === 1">
           <button class="faq-trigger" (click)="toggleFaq(1)">
-            <span>{{ i18n.currentLang() === 'ar' ? 'ما هي شهادات الحماية والتشفير المدعومة؟' : 'What level of data security do you provide?' }}</span>
+            <span>{{ i18n.currentLang() === 'ar' ? 'ما هي شهادات الحماية والتشفير المدعومة؟' : 'What level of data
+              security do you provide?' }}</span>
             <span class="faq-icon-arrow"></span>
           </button>
           <div class="faq-content">
-            <p>{{ i18n.currentLang() === 'ar' ? 'البيانات تُشفر بالكامل أثناء النقل وفي وقت التخزين باستخدام خوارزميات AES-256 مع الالتزام التام بمعايير SOC2 و GDPR.' : 'We implement end-to-end AES-256 pipeline encryption and comply with global standard SOC2 Type II audits and GDPR practices.' }}</p>
+            <p>{{ i18n.currentLang() === 'ar' ? 'البيانات تُشفر بالكامل أثناء النقل وفي وقت التخزين باستخدام خوارزميات
+              AES-256 مع الالتزام التام بمعايير SOC2 و GDPR.' : 'We implement end-to-end AES-256 pipeline encryption and
+              comply with global standard SOC2 Type II audits and GDPR practices.' }}</p>
           </div>
         </div>
       </div>
@@ -572,15 +742,11 @@
     <div class="footer-container">
       <div class="footer-brand">
         <div class="footer-logo">
-          <div class="brand-icon" style="display: flex; align-items: center;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 3L4 11L12 19L20 11L12 3Z" stroke="#0066ff" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M12 8L8 12L12 16L16 12L12 8Z" stroke="#00ffcc" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <span class="brand-text" style="font-size: 1.25rem;">{{ i18n.currentLang() === 'ar' ? 'رصد AI' : 'RasdAI' }}</span>
+          <img src="/logos/logo-light.jpeg" alt="Rasd Logo" class="logo-light" />
+          <img src="/logos/logo-dark.jpeg" alt="Rasd Logo" class="logo-dark" />
         </div>
-        <p class="footer-tagline">{{ i18n.currentLang() === 'ar' ? 'منصة ذكية لإدارة المبيعات والموظفين والتحليلات بالذكاء الاصطناعي.' : 'Intelligent platform for sales tracking, employee management, and AI analytics.' }}</p>
+        <p class="footer-tagline">{{ i18n.currentLang() === 'ar' ? 'منصة ذكية لإدارة المبيعات والموظفين والتحليلات
+          بالذكاء الاصطناعي.' : 'Intelligent platform for sales tracking, employee management, and AI analytics.' }}</p>
       </div>
 
       <div class="footer-links">
@@ -597,7 +763,8 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 {{ i18n.currentLang() === 'ar' ? 'رصد AI. جميع الحقوق محفوظة.' : 'RasdAI. All rights reserved.' }}</p>
+      <p>&copy; 2026 {{ i18n.currentLang() === 'ar' ? 'رصد AI. جميع الحقوق محفوظة.' : 'RasdAI. All rights reserved.' }}
+      </p>
     </div>
   </footer>
 </div>

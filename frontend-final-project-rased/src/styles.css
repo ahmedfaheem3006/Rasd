@@ -1224,3 +1224,10 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-light);
 }
+
+/* Global Logo Theme Toggles */
+html .logo-light { display: none !important; }
+html .logo-dark { display: block !important; }
+html.light-theme .logo-dark { display: none !important; }
+html.light-theme .logo-light { display: block !important; }
+
