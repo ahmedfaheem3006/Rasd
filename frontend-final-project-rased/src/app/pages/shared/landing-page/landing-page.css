@@ -95,6 +95,18 @@
   gap: 10px;
 }
 
+/* Landing page logo image */
+.brand-logo-img {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Footer logo image — slightly smaller */
+.footer-brand-img {
+  height: 48px;
+}
+
 .brand-text {
   font-size: 1.25rem;
   font-weight: 800;
@@ -1534,6 +1546,8 @@ html.light-theme .landing-header.scrolled {
   border-bottom-color: rgba(15, 23, 42, 0.06);
 }
 
+
+
 html.light-theme .brand-text {
   background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
   -webkit-background-clip: text;
@@ -1945,4 +1959,27 @@ html.light-theme .faq-content p {
 
 html.light-theme .faq-item.active {
   border-color: rgba(0, 102, 255, 0.3);
+}
+
+html.light-theme .landing-footer {
+  background: #e2e8f0;
+  border-top-color: rgba(0, 0, 0, 0.06);
+}
+
+html.light-theme .footer-logo span,
+html.light-theme .footer-col h5 {
+  color: #0f172a;
+}
+
+html.light-theme .footer-tagline,
+html.light-theme .footer-col a {
+  color: #475569;
+}
+
+html.light-theme .footer-bottom {
+  border-top-color: rgba(0, 0, 0, 0.06);
+}
+
+html.light-theme .footer-bottom p {
+  color: #64748b;
 }

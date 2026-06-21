@@ -11,9 +11,17 @@
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
   padding: 6px 12px;
   margin-bottom: 8px;
+}
+
+.sidebar-brand-img {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  transition: background 0.3s ease;
 }
 
 .brand-logo {

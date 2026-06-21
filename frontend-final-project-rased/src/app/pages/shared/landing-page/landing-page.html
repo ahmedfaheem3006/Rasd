@@ -3,14 +3,10 @@
   <header class="landing-header" [class.scrolled]="isHeaderScrolled()">
     <div class="header-content">
       <div class="brand">
-        <div class="brand-icon">
-          <!-- RasdAI Premium Diamond Tech Logo -->
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 3L4 11L12 19L20 11L12 3Z" stroke="#0066ff" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M12 8L8 12L12 16L16 12L12 8Z" stroke="#00ffcc" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <span class="brand-text">{{ i18n.currentLang() === 'ar' ? 'رصد AI' : 'RasdAI' }}</span>
+        <img [src]="themeService.isDark() 
+          ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Ar black Rmove bg.png' : 'assets/images/Rasd En black Rmove bg.png')
+          : (i18n.currentLang() === 'ar' ? 'assets/images/rasd Ar remove bg.png' : 'assets/images/Rasd En White Rmove bg.png')" 
+          alt="Rasd Logo" class="brand-logo-img" />
       </div>
 
       <nav class="nav-links">
@@ -34,7 +30,7 @@
         
         <!-- Language Switcher Button -->
         <button class="header-toggle-btn lang-btn" (click)="toggleLang()" title="Toggle Language">
-          {{ i18n.currentLang() === 'ar' ? 'EN' : 'ع' }}
+          {{ i18n.currentLang() === 'ar' ? 'EN' : 'AR' }}
         </button>
         <a routerLink="/login" class="btn-login-header">{{ i18n.currentLang() === 'ar' ? 'تسجيل الدخول' : 'Log In' }}</a>
         <a routerLink="/register" class="btn btn-primary btn-cta-header">{{ i18n.currentLang() === 'ar' ? 'سجل شركتك' : 'Get Started' }}</a>
@@ -572,13 +568,10 @@
     <div class="footer-container">
       <div class="footer-brand">
         <div class="footer-logo">
-          <div class="brand-icon" style="display: flex; align-items: center;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 3L4 11L12 19L20 11L12 3Z" stroke="#0066ff" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M12 8L8 12L12 16L16 12L12 8Z" stroke="#00ffcc" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <span class="brand-text" style="font-size: 1.25rem;">{{ i18n.currentLang() === 'ar' ? 'رصد AI' : 'RasdAI' }}</span>
+          <img [src]="themeService.isDark() 
+            ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Dark logo.png' : 'assets/images/Dark mood English logo.png')
+            : (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Arabic No Background.jpeg' : 'assets/images/Rasd English No Background.jpeg')" 
+            alt="Rasd Logo" class="brand-logo-img footer-brand-img" />
         </div>
         <p class="footer-tagline">{{ i18n.currentLang() === 'ar' ? 'منصة ذكية لإدارة المبيعات والموظفين والتحليلات بالذكاء الاصطناعي.' : 'Intelligent platform for sales tracking, employee management, and AI analytics.' }}</p>
       </div>
