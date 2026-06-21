@@ -1,14 +1,10 @@
 <div class="sidebar-wrapper" [class.collapsed]="isCollapsed()">
   <!-- Brand Section -->
   <div class="sidebar-brand">
-    <div class="brand-logo">
-      <img src="/logos/logo-light.jpeg" alt="Rasd Logo" class="logo-light" />
-      <img src="/logos/logo-dark.jpeg" alt="Rasd Logo" class="logo-dark" />
-    </div>
-    <div class="brand-name">
-      <span class="brand-en">RASD</span>
-      <span class="brand-ar">رصد</span>
-    </div>
+    <img [src]="themeService.isDark() 
+      ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Dark logo.png' : 'assets/images/Dark mood English logo.png')
+      : (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Arabic No Background.jpeg' : 'assets/images/Rasd English No Background.jpeg')" 
+      alt="Rasd Logo" class="sidebar-brand-img" />
   </div>
 
   <div class="sidebar-divider"></div>

@@ -95,6 +95,18 @@
   gap: 10px;
 }
 
+/* Landing page logo image */
+.brand-logo-img {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Footer logo image — slightly smaller */
+.footer-brand-img {
+  height: 48px;
+}
+
 .brand-text {
   font-size: 1.25rem;
   font-weight: 800;
@@ -2069,6 +2081,8 @@ html.light-theme .landing-header.scrolled {
   background: rgba(248, 250, 252, 0.8);
   border-bottom-color: rgba(15, 23, 42, 0.06);
 }
+
+
 
 html.light-theme .brand-text {
   background: linear-gradient(135deg, #0f172a 0%, #334155 100%);

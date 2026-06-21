@@ -1,6 +1,42 @@
 <div class="landing-container" [class.rtl]="i18n.isRtl()">
   <!-- ═══════════════ NAVBAR ═══════════════ -->
-  <app-landing-navbar></app-landing-navbar>
+  <header class="landing-header" [class.scrolled]="isHeaderScrolled()">
+    <div class="header-content">
+      <div class="brand">
+        <img [src]="themeService.isDark() 
+          ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Ar black Rmove bg.png' : 'assets/images/Rasd En black Rmove bg.png')
+          : (i18n.currentLang() === 'ar' ? 'assets/images/rasd Ar remove bg.png' : 'assets/images/Rasd En White Rmove bg.png')" 
+          alt="Rasd Logo" class="brand-logo-img" />
+      </div>
+
+      <nav class="nav-links">
+        <a href="#hero">{{ i18n.currentLang() === 'ar' ? 'الرئيسية' : 'Platform' }}</a>
+        <a href="#features">{{ i18n.currentLang() === 'ar' ? 'المميزات' : 'Solutions' }}</a>
+        <a href="#pricing">{{ i18n.currentLang() === 'ar' ? 'الأسعار' : 'Pricing' }}</a>
+        <a href="#faq">{{ i18n.currentLang() === 'ar' ? 'الأسئلة الشائعة' : 'Company' }}</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Theme Toggle Button -->
+        <button class="header-toggle-btn theme-btn" (click)="toggleTheme()" title="Toggle Theme">
+          @if (themeService.isDark()) {
+            <!-- Sun Icon -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          } @else {
+            <!-- Moon Icon -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          }
+        </button>
+        
+        <!-- Language Switcher Button -->
+        <button class="header-toggle-btn lang-btn" (click)="toggleLang()" title="Toggle Language">
+          {{ i18n.currentLang() === 'ar' ? 'EN' : 'AR' }}
+        </button>
+        <a routerLink="/login" class="btn-login-header">{{ i18n.currentLang() === 'ar' ? 'تسجيل الدخول' : 'Log In' }}</a>
+        <a routerLink="/register" class="btn btn-primary btn-cta-header">{{ i18n.currentLang() === 'ar' ? 'سجل شركتك' : 'Get Started' }}</a>
+      </div>
+    </div>
+  </header>
 
   <!-- ═══════════════ HERO SECTION ═══════════════ -->
   <section id="hero" class="hero-section">
@@ -742,8 +778,10 @@
     <div class="footer-container">
       <div class="footer-brand">
         <div class="footer-logo">
-          <img src="/logos/logo-light.jpeg" alt="Rasd Logo" class="logo-light" />
-          <img src="/logos/logo-dark.jpeg" alt="Rasd Logo" class="logo-dark" />
+          <img [src]="themeService.isDark() 
+            ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Dark logo.png' : 'assets/images/Dark mood English logo.png')
+            : (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Arabic No Background.jpeg' : 'assets/images/Rasd English No Background.jpeg')" 
+            alt="Rasd Logo" class="brand-logo-img footer-brand-img" />
         </div>
         <p class="footer-tagline">{{ i18n.currentLang() === 'ar' ? 'منصة ذكية لإدارة المبيعات والموظفين والتحليلات
           بالذكاء الاصطناعي.' : 'Intelligent platform for sales tracking, employee management, and AI analytics.' }}</p>
