@@ -778,10 +778,10 @@
     <div class="footer-container">
       <div class="footer-brand">
         <div class="footer-logo">
-          <img [src]="themeService.isDark() 
-            ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Dark logo.png' : 'assets/images/Dark mood English logo.png')
-            : (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Arabic No Background.jpeg' : 'assets/images/Rasd English No Background.jpeg')" 
-            alt="Rasd Logo" class="brand-logo-img footer-brand-img" />
+          <img [src]="themeService.isDark()
+          ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Ar black Rmove bg.png' : 'assets/images/Rasd En black Rmove bg.png')
+          : (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Ar black Rmove bg.png' : 'assets/images/Rasd En black Rmove bg.png')"
+          alt="Rasd Logo" class="brand-logo-img" />
         </div>
         <p class="footer-tagline">{{ i18n.currentLang() === 'ar' ? 'منصة ذكية لإدارة المبيعات والموظفين والتحليلات
           بالذكاء الاصطناعي.' : 'Intelligent platform for sales tracking, employee management, and AI analytics.' }}</p>

@@ -2631,18 +2631,17 @@ html.light-theme .logo-light {
 }
 
 
-.brand img,
+/* .brand img,
 .footer-logo img {
   height: 90px;
   max-width: 100%;
   object-fit: contain;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50px;
-  /* High border radius for a dynamic pill shape */
   border: 2px solid rgba(0, 102, 255, 0.2);
   padding: 4px;
   background-color: transparent;
-}
+} */
 
 html.dark-theme .brand img,
 html.dark-theme .footer-logo img,
