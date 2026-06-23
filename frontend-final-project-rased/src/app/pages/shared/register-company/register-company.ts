@@ -7,6 +7,7 @@ import { AuthService } from '../../../services/auth.service';
 import { I18nService } from '../../../services/i18n.service';
 
 import { ToastService } from '../../../services/toast.service';
+import { ThemeService } from '../../../services/theme.service';
 
 @Component({
   selector: 'app-register-company',
@@ -20,6 +21,7 @@ export class RegisterCompany {
   private toastService = inject(ToastService);
   private router = inject(Router);
   public i18n = inject(I18nService);
+  public themeService = inject(ThemeService);
 
   companyName = '';
   ownerFullName = '';

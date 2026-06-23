@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
 import { I18nService } from '../../../services/i18n.service';
+import { ThemeService } from '../../../services/theme.service';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +17,7 @@ export class Login {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   public i18n = inject(I18nService);
+  public themeService = inject(ThemeService);
 
   email = '';
   password = '';

@@ -163,6 +163,12 @@
   gap: 10px;
 }
 
+.brand-badge .brand-logo-img {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
 .brand-badge .brand-text {
   font-size: 1.25rem;
   font-weight: 800;

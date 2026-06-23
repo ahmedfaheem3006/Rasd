@@ -9,31 +9,44 @@
   <!-- Left Side: Form Container -->
   <div class="form-container">
     <div class="form-header">
+      <div class="header-actions" style="display: flex; align-items: center; gap: 16px;">
+        <div class="brand-badge">
+          <img
+            [src]="themeService.isDark() 
+            ? (i18n.currentLang() === 'ar' ? 'assets/images/Rasd Ar black Rmove bg.png' : 'assets/images/Rasd En black Rmove bg.png')
+            : (i18n.currentLang() === 'ar' ? 'assets/images/rasd Ar remove bg.png' : 'assets/images/Rasd En White Rmove bg.png')"
+            alt="Rasd Logo" class="brand-logo-img" />
+        </div>
+
+        <button type="button" class="header-toggle-btn lang-btn" (click)="i18n.toggleLang()" style="background: none; border: none; color: var(--text-muted-custom); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='var(--text-muted-custom)'">
+          {{ i18n.currentLang() === 'ar' ? 'EN' : 'AR' }}
+        </button>
+
+        <button type="button" class="header-toggle-btn theme-btn" (click)="themeService.toggleTheme()" style="background: none; border: none; color: var(--text-muted-custom); cursor: pointer; transition: color 0.2s; display: flex; align-items: center;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='var(--text-muted-custom)'">
+          @if (themeService.isDark()) {
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          } @else {
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          }
+        </button>
+      </div>
+
       <a routerLink="/" class="back-link">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
         <span>{{ i18n.t('common.back') }}</span>
       </a>
-      
-      <div class="header-actions" style="display: flex; align-items: center; gap: 16px;">
-        <button type="button" class="lang-toggle-btn" (click)="i18n.toggleLang()" style="background: none; border: none; color: var(--text-muted-custom); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='var(--text-muted-custom)'">
-          {{ i18n.currentLang() === 'ar' ? 'English' : 'العربية' }}
-        </button>
-
-        <div class="brand-badge">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M2 17L12 22L22 17" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M2 12L12 17L22 12" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <defs>
-              <linearGradient id="reg-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#8b5cf6" />
-                <stop offset="1" stop-color="#5c4dff" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <span class="brand-text">{{ i18n.t('sidebar.brand') }}</span>
-        </div>
-      </div>
     </div>
 
     <div class="form-body animate-fade-in">
