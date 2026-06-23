@@ -4,15 +4,7 @@
 .breadcrumbs { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
 .header-info .subtitle { font-size: 0.9rem; color: var(--text-body); }
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.stat-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); transition: var(--transition-normal); }
-.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.stat-top { display: flex; justify-content: space-between; margin-bottom: 8px; }
-.stat-title { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
-.stat-change { font-size: 0.75rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-.stat-change.pos { background: var(--success-light); color: var(--success); }
-.stat-change.neg { background: var(--danger-light); color: var(--danger); }
-.stat-value { font-size: 1.6rem; font-weight: 800; }
-.c-primary { color: var(--primary); } .c-info { color: var(--info); } .c-success { color: var(--success); } .c-warning { color: var(--warning); }
+/* Summary Cards Grid inherits global styles.css .stat-card classes */
 .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
 .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text-title); margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-light); }
 .team-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border-light); gap: 16px; }

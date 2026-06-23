@@ -2,18 +2,21 @@
   <!-- Page Header -->
   <header class="page-header animate-fade-in">
     <div class="header-info">
-      <div class="breadcrumbs">الإدارة / المستخدمون</div>
+      <div class="breadcrumbs">
+        <i class="fa-solid fa-house-chimney"></i>
+        الإدارة / المستخدمون
+      </div>
       <h1>إدارة المستخدمين والأدوار</h1>
       <p class="subtitle">إضافة وتعديل وإدارة صلاحيات المستخدمين في المنظومة</p>
     </div>
     <div class="header-actions">
       <button class="btn btn-secondary" (click)="onExport()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <i class="fa-solid fa-file-export"></i>
         <span>تصدير القائمة</span>
       </button>
       <button class="btn btn-primary" (click)="openAddModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>إضافة مستخدم جديد</span>
+        <i class="fa-solid fa-user-plus"></i>
+        <span>إضافة مستخدم</span>
       </button>
     </div>
   </header>
@@ -21,31 +24,54 @@
   <!-- Stats Row -->
   <div class="stats-grid animate-reveal">
     <div class="stat-card">
-      <div class="stat-icon primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="stat-header">
+        <span class="stat-title">إجمالي المستخدمين</span>
+        <div class="stat-icon primary"><i class="fa-solid fa-users"></i></div>
+      </div>
       <div class="stat-body">
         <div class="stat-value">24</div>
-        <div class="stat-title">إجمالي المستخدمين</div>
+        <div class="stat-meta">
+          <span class="stat-badge positive"><i class="fa-solid fa-arrow-trend-up"></i> +2</span>
+          <span class="stat-desc">هذا الشهر</span>
+        </div>
       </div>
     </div>
     <div class="stat-card">
-      <div class="stat-icon success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="stat-header">
+        <span class="stat-title">مستخدمون نشطون</span>
+        <div class="stat-icon success"><i class="fa-solid fa-circle-check"></i></div>
+      </div>
       <div class="stat-body">
         <div class="stat-value">20</div>
-        <div class="stat-title">مستخدمون نشطون</div>
+        <div class="stat-meta">
+          <span class="stat-badge positive"><i class="fa-solid fa-arrow-trend-up"></i> 83%</span>
+          <span class="stat-desc">من الإجمالي</span>
+        </div>
       </div>
     </div>
     <div class="stat-card">
-      <div class="stat-icon warning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div class="stat-header">
+        <span class="stat-title">بانتظار التفعيل</span>
+        <div class="stat-icon warning"><i class="fa-solid fa-hourglass-half"></i></div>
+      </div>
       <div class="stat-body">
         <div class="stat-value">3</div>
-        <div class="stat-title">بانتظار التفعيل</div>
+        <div class="stat-meta">
+          <span class="stat-badge negative"><i class="fa-solid fa-clock"></i></span>
+          <span class="stat-desc">طلبات معلقة</span>
+        </div>
       </div>
     </div>
     <div class="stat-card">
-      <div class="stat-icon info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <div class="stat-header">
+        <span class="stat-title">أدوار النظام</span>
+        <div class="stat-icon info"><i class="fa-solid fa-shield-halved"></i></div>
+      </div>
       <div class="stat-body">
         <div class="stat-value">7</div>
-        <div class="stat-title">أدوار النظام</div>
+        <div class="stat-meta">
+          <span class="stat-desc">دور مختلف</span>
+        </div>
       </div>
     </div>
   </div>
@@ -65,8 +91,8 @@
           }
         </select>
         <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" placeholder="ابحث باسم المستخدم أو البريد الإلكتروني..." />
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="ابحث باسم المستخدم أو البريد..." />
         </div>
       </div>
     </div>
@@ -88,7 +114,9 @@
               <td>
                 <div class="user-cell">
                   <div class="user-avatar-sm">{{ user.avatar }}</div>
-                  <div class="user-name-cell">{{ user.name }}</div>
+                  <div class="user-info">
+                    <div class="user-name-cell">{{ user.name }}</div>
+                  </div>
                 </div>
               </td>
               <td class="text-muted">{{ user.email }}</td>
@@ -96,20 +124,20 @@
               <td class="text-muted">{{ user.joined }}</td>
               <td>
                 @if (user.status === 'active') {
-                  <span class="badge badge-success">نشط</span>
+                  <span class="badge badge-success"><i class="fa-solid fa-circle" style="font-size:6px"></i> نشط</span>
                 } @else if (user.status === 'pending') {
-                  <span class="badge badge-warning">معلق</span>
+                  <span class="badge badge-warning"><i class="fa-solid fa-circle" style="font-size:6px"></i> معلق</span>
                 } @else {
-                  <span class="badge badge-danger">غير نشط</span>
+                  <span class="badge badge-danger"><i class="fa-solid fa-circle" style="font-size:6px"></i> غير نشط</span>
                 }
               </td>
               <td>
                 <div class="action-btns">
-                  <button class="action-btn edit" title="تعديل" (click)="openEditModal(user)">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  <button class="action-btn edit" title="تعديل الدور" (click)="openEditModal(user)">
+                    <i class="fa-solid fa-pen-to-square"></i>
                   </button>
-                  <button class="action-btn delete" title="حذف" (click)="onDeleteUser(user)">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                  <button class="action-btn delete" title="حذف المستخدم" (click)="onDeleteUser(user)">
+                    <i class="fa-solid fa-trash-can"></i>
                   </button>
                 </div>
               </td>
@@ -121,70 +149,187 @@
   </div>
 </div>
 
-<!-- Add User Modal -->
-<div class="modal-overlay" [class.active]="showAddModal()">
-  <div class="modal-container">
+<!-- ═══════════════════════════════════════════════
+     ADD USER MODAL — Professional Design
+     ═══════════════════════════════════════════════ -->
+<div class="modal-overlay" [class.active]="showAddModal()" (click)="closeAddModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
     <div class="modal-header">
-      <h3>إضافة مستخدم جديد</h3>
-      <button class="modal-close-btn" (click)="closeAddModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
-    <form (ngSubmit)="onAddUser()">
-      <div class="modal-body">
-        <div class="form-group-modal">
-          <label>الاسم الكامل</label>
-          <input type="text" [(ngModel)]="newFullName" name="newFullName" required placeholder="مثال: أحمد العتيبي" />
+      <div class="modal-title-group">
+        <div class="modal-icon-badge">
+          <i class="fa-solid fa-user-plus"></i>
         </div>
-        <div class="form-group-modal">
-          <label>البريد الإلكتروني</label>
-          <input type="email" [(ngModel)]="newEmail" name="newEmail" required placeholder="name@example.com" style="text-align: left; direction: ltr;" />
-        </div>
-        <div class="form-group-modal">
-          <label>كلمة المرور</label>
-          <input type="password" [(ngModel)]="newPassword" name="newPassword" required placeholder="••••••••" />
-        </div>
-        <div class="form-group-modal">
-          <label>الدور الوظيفي</label>
-          <select [(ngModel)]="newRoleId" name="newRoleId">
-            @for (role of selectableRoles(); track role.id) {
-              <option [value]="role.id">{{ role.label }}</option>
-            }
-          </select>
+        <div>
+          <h3>إضافة مستخدم جديد</h3>
+          <p class="modal-subtitle">أدخل بيانات المستخدم لمنحه صلاحية الوصول</p>
         </div>
       </div>
+      <button class="modal-close-btn" (click)="closeAddModal()" type="button">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onAddUser()">
+      <div class="modal-body">
+
+        <!-- Full Name -->
+        <div class="form-group-modal">
+          <label for="newFullName">
+            <i class="fa-solid fa-id-card-clip"></i>
+            الاسم الكامل
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user input-icon"></i>
+            <input
+              id="newFullName"
+              type="text"
+              [(ngModel)]="newFullName"
+              name="newFullName"
+              required
+              placeholder="مثال: أحمد محمد العتيبي"
+              autocomplete="name"
+            />
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group-modal">
+          <label for="newEmail">
+            <i class="fa-solid fa-envelope"></i>
+            البريد الإلكتروني
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-at input-icon"></i>
+            <input
+              id="newEmail"
+              type="email"
+              [(ngModel)]="newEmail"
+              name="newEmail"
+              required
+              placeholder="name@company.com"
+              style="text-align:left; direction:ltr"
+              autocomplete="email"
+            />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group-modal">
+          <label for="newPassword">
+            <i class="fa-solid fa-lock"></i>
+            كلمة المرور
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-key input-icon"></i>
+            <input
+              id="newPassword"
+              type="password"
+              [(ngModel)]="newPassword"
+              name="newPassword"
+              required
+              placeholder="••••••••••"
+              autocomplete="new-password"
+            />
+          </div>
+          <span class="field-hint">
+            <i class="fa-solid fa-circle-info"></i>
+            8 أحرف على الأقل تشمل أرقاماً وحروفاً
+          </span>
+        </div>
+
+        <!-- Role -->
+        <div class="form-group-modal">
+          <label for="newRoleId">
+            <i class="fa-solid fa-shield-halved"></i>
+            الدور الوظيفي والصلاحيات
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-briefcase input-icon"></i>
+            <select
+              id="newRoleId"
+              [(ngModel)]="newRoleId"
+              name="newRoleId"
+            >
+              @for (role of selectableRoles(); track role.id) {
+                <option [value]="role.id">{{ role.label }}</option>
+              }
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeAddModal()">إلغاء</button>
-        <button type="submit" class="btn btn-primary">إضافة المستخدم</button>
+        <button type="button" class="btn btn-ghost" (click)="closeAddModal()">
+          <i class="fa-solid fa-arrow-right"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-user-check"></i>
+          إضافة المستخدم
+        </button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Edit User Role Modal -->
-<div class="modal-overlay" [class.active]="showEditModal()">
-  <div class="modal-container">
+<!-- ═══════════════════════════════════════════════
+     EDIT ROLE MODAL
+     ═══════════════════════════════════════════════ -->
+<div class="modal-overlay" [class.active]="showEditModal()" (click)="closeEditModal()">
+  <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+
     <div class="modal-header">
-      <h3>تعديل الدور الوظيفي</h3>
-      <button class="modal-close-btn" (click)="closeEditModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
-    <form (ngSubmit)="onUpdateRole()">
-      <div class="modal-body">
-        <p style="color: var(--text-body); font-size: 0.9rem; margin-bottom: 8px;">تعديل الصلاحيات الممنوحة للمستخدم: <strong style="color: var(--text-title);">{{ selectedUserName }}</strong></p>
-        <div class="form-group-modal">
-          <label>الدور الوظيفي الجديد</label>
-          <select [(ngModel)]="editRoleId" name="editRoleId">
-            @for (role of selectableRoles(); track role.id) {
-              <option [value]="role.id">{{ role.label }}</option>
-            }
-          </select>
+      <div class="modal-title-group">
+        <div class="modal-icon-badge warning">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+        <div>
+          <h3>تعديل الدور الوظيفي</h3>
+          <p class="modal-subtitle">تغيير صلاحيات المستخدم: <strong>{{ selectedUserName }}</strong></p>
         </div>
       </div>
+      <button class="modal-close-btn" (click)="closeEditModal()" type="button">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onUpdateRole()">
+      <div class="modal-body">
+        <div class="form-group-modal">
+          <label for="editRoleId">
+            <i class="fa-solid fa-shield-halved"></i>
+            الدور الوظيفي الجديد
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-briefcase input-icon"></i>
+            <select
+              id="editRoleId"
+              [(ngModel)]="editRoleId"
+              name="editRoleId"
+            >
+              @for (role of selectableRoles(); track role.id) {
+                <option [value]="role.id">{{ role.label }}</option>
+              }
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
+          </div>
+        </div>
+      </div>
+
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeEditModal()">إلغاء</button>
-        <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+        <button type="button" class="btn btn-ghost" (click)="closeEditModal()">
+          <i class="fa-solid fa-arrow-right"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          حفظ التعديلات
+        </button>
       </div>
     </form>
   </div>

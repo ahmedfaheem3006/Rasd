@@ -19,9 +19,24 @@
 
   <div class="stats-grid animate-reveal">
     @for (s of stats(); track s.label) {
-      <div class="stat-card" [ngClass]="'accent-' + s.color">
-        <div class="stat-value">{{ s.value }}</div>
-        <div class="stat-label">{{ s.label }}</div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">{{ s.label }}</span>
+          <div class="stat-icon" [ngClass]="s.color">
+            @if (s.color === 'primary') {
+              <i class="fa-solid fa-building"></i>
+            } @else if (s.color === 'success') {
+              <i class="fa-solid fa-circle-check"></i>
+            } @else if (s.color === 'warning') {
+              <i class="fa-solid fa-circle-xmark"></i>
+            } @else {
+              <i class="fa-solid fa-money-bill-trend-up"></i>
+            }
+          </div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ s.value }}</div>
+        </div>
       </div>
     }
   </div>

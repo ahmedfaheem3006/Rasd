@@ -172,10 +172,162 @@ export class Dashboard implements OnInit {
   }
 
   onExport() {
-    this.toastService.success(
-      this.i18n.currentLang() === 'ar' ? 'تم تصدير تقرير لوحة التحكم بنجاح' : 'Dashboard report exported successfully',
-      this.i18n.currentLang() === 'ar' ? 'تصدير' : 'Export'
-    );
+    const isAr = this.i18n.currentLang() === 'ar';
+    const statsData = this.stats();
+    const dealsData = this.recentDeals();
+    const employeesData = this.topEmployees();
+    const now = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    const statRows = statsData.map(s => `
+      <div class="pdf-stat-card">
+        <div class="pdf-stat-title">${s.title}</div>
+        <div class="pdf-stat-value">${s.value}</div>
+        <div class="pdf-stat-change ${s.isPositive ? 'positive' : 'negative'}">${s.change}</div>
+        <div class="pdf-stat-desc">${s.desc}</div>
+      </div>
+    `).join('');
+
+    const dealRows = dealsData.map(d => `
+      <tr>
+        <td>${d.client}</td>
+        <td>${d.amount}</td>
+        <td>${d.stage}</td>
+        <td>${d.date}</td>
+        <td class="status-${d.status}">${
+          d.status === 'completed' ? (isAr ? 'مكتملة' : 'Won') :
+          d.status === 'failed' ? (isAr ? 'خسارة' : 'Lost') :
+          (isAr ? 'نشطة' : 'Active')
+        }</td>
+      </tr>
+    `).join('');
+
+    const empRows = employeesData.map(e => `
+      <tr>
+        <td>${e.name}</td>
+        <td>${e.role}</td>
+        <td>${e.progress}%</td>
+        <td>${e.sales}</td>
+      </tr>
+    `).join('');
+
+    const html = `
+<!DOCTYPE html>
+<html dir="${isAr ? 'rtl' : 'ltr'}" lang="${isAr ? 'ar' : 'en'}">
+<head>
+  <meta charset="UTF-8">
+  <title>${isAr ? 'تقرير لوحة التحكم' : 'Dashboard Report'} - RASD AI</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Cairo', Arial, sans-serif; background: #fff; color: #1b2559; font-size: 13px; padding: 0; }
+    
+    .pdf-header { background: linear-gradient(135deg, #4318ff 0%, #868cff 100%); color: white; padding: 36px 40px; display: flex; justify-content: space-between; align-items: center; }
+    .pdf-logo { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .pdf-logo span { opacity: 0.7; font-weight: 400; font-size: 14px; display: block; margin-top: 4px; }
+    .pdf-meta { text-align: ${isAr ? 'left' : 'right'}; opacity: 0.9; font-size: 12px; line-height: 1.8; }
+    
+    .pdf-body { padding: 32px 40px; }
+    
+    .section-title { font-size: 15px; font-weight: 700; color: #1b2559; margin: 28px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #4318ff; display: flex; align-items: center; gap: 8px; }
+    .section-title::before { content: ''; display: inline-block; width: 4px; height: 18px; background: #4318ff; border-radius: 2px; }
+    
+    .pdf-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 8px; }
+    .pdf-stat-card { background: #f8f9ff; border: 1px solid #e8edff; border-radius: 12px; padding: 18px 16px; }
+    .pdf-stat-title { font-size: 11px; font-weight: 600; color: #718096; margin-bottom: 8px; }
+    .pdf-stat-value { font-size: 22px; font-weight: 800; color: #1b2559; margin-bottom: 6px; }
+    .pdf-stat-change { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; display: inline-block; margin-bottom: 4px; }
+    .pdf-stat-change.positive { background: #e6faf2; color: #01b574; }
+    .pdf-stat-change.negative { background: #fdecea; color: #e31a1a; }
+    .pdf-stat-desc { font-size: 10px; color: #a0aec0; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead tr { background: #4318ff; color: white; }
+    thead th { padding: 10px 14px; font-weight: 600; text-align: ${isAr ? 'right' : 'left'}; }
+    tbody tr { border-bottom: 1px solid #f0f2f5; }
+    tbody tr:nth-child(even) { background: #f8f9ff; }
+    tbody td { padding: 10px 14px; color: #4a5568; }
+    tbody td:first-child { font-weight: 700; color: #1b2559; }
+    .status-completed { color: #01b574; font-weight: 700; }
+    .status-failed { color: #e31a1a; font-weight: 700; }
+    .status-active { color: #4318ff; font-weight: 700; }
+    
+    .pdf-footer { background: #f8f9ff; border-top: 1px solid #e8edff; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #a0aec0; margin-top: 40px; }
+    
+    @media print {
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pdf-header { -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pdf-header">
+    <div class="pdf-logo">
+      RASD AI
+      <span>${isAr ? 'نظام إدارة الأعمال الذكي' : 'Smart Business Management System'}</span>
+    </div>
+    <div class="pdf-meta">
+      <div><strong>${isAr ? 'تقرير لوحة التحكم' : 'Dashboard Report'}</strong></div>
+      <div>${isAr ? 'تاريخ الإصدار:' : 'Generated:'} ${now}</div>
+      <div>${isAr ? 'النظام: راصد للذكاء الاصطناعي' : 'System: RASD AI Platform'}</div>
+    </div>
+  </div>
+  
+  <div class="pdf-body">
+    <div class="section-title">${isAr ? 'ملخص الأداء' : 'Performance Summary'}</div>
+    <div class="pdf-stats-grid">${statRows}</div>
+    
+    <div class="section-title">${isAr ? 'أحدث الصفقات' : 'Recent Deals'}</div>
+    <table>
+      <thead><tr>
+        <th>${isAr ? 'العميل' : 'Client'}</th>
+        <th>${isAr ? 'المبلغ' : 'Amount'}</th>
+        <th>${isAr ? 'المرحلة' : 'Stage'}</th>
+        <th>${isAr ? 'التاريخ' : 'Date'}</th>
+        <th>${isAr ? 'الحالة' : 'Status'}</th>
+      </tr></thead>
+      <tbody>${dealRows || `<tr><td colspan="5" style="text-align:center;color:#a0aec0;padding:20px">${isAr ? 'لا توجد بيانات' : 'No data available'}</td></tr>`}</tbody>
+    </table>
+    
+    <div class="section-title">${isAr ? 'أبرز الموظفين' : 'Top Employees'}</div>
+    <table>
+      <thead><tr>
+        <th>${isAr ? 'الاسم' : 'Name'}</th>
+        <th>${isAr ? 'الدور الوظيفي' : 'Role'}</th>
+        <th>${isAr ? 'نسبة الإنجاز' : 'Progress'}</th>
+        <th>${isAr ? 'حالة المبيعات' : 'Sales Status'}</th>
+      </tr></thead>
+      <tbody>${empRows || `<tr><td colspan="4" style="text-align:center;color:#a0aec0;padding:20px">${isAr ? 'لا توجد بيانات' : 'No data available'}</td></tr>`}</tbody>
+    </table>
+  </div>
+  
+  <div class="pdf-footer">
+    <span>RASD AI © ${new Date().getFullYear()}</span>
+    <span>${isAr ? 'هذا التقرير سري ومخصص للاستخدام الداخلي فقط' : 'This report is confidential and for internal use only'}</span>
+    <span>${isAr ? 'صفحة 1 من 1' : 'Page 1 of 1'}</span>
+  </div>
+</body>
+</html>`;
+
+    const printWindow = window.open('', '_blank', 'width=1100,height=850');
+    if (!printWindow) {
+      this.toastService.warning(
+        isAr ? 'يرجى السماح بالنوافذ المنبثقة لتصدير PDF' : 'Please allow popups to export PDF',
+        isAr ? 'تحذير' : 'Warning'
+      );
+      return;
+    }
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      this.toastService.success(
+        isAr ? 'تم فتح نافذة تصدير PDF بنجاح' : 'PDF export window opened successfully',
+        isAr ? 'تصدير PDF' : 'PDF Export'
+      );
+    }, 600);
   }
 
   onCreateInvoice() {
