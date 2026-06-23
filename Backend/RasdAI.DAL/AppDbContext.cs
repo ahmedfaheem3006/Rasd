@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
     public DbSet<Note> Notes { get; set; } = null!;
     public DbSet<AIConversation> AIConversations { get; set; } = null!;
     public DbSet<SupportIssue> SupportIssues { get; set; } = null!;
+    public DbSet<ContactMessage> ContactMessages { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -299,6 +300,14 @@ public class AppDbContext : DbContext
             }
         );
 
+        modelBuilder.Entity<ContactMessage>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.FirstName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.LastName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Email).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.Message).IsRequired().HasMaxLength(2000);
+        });
     }
 
     public Guid? CurrentTenantId => _tenantProvider?.TenantId;
