@@ -3606,13 +3606,14 @@ html.light-theme .logo-light {
 .faq-title {
   font-size: clamp(32px, 4vw, 44px);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -1.5px;
+  line-height: 1.35;
+  letter-spacing: normal;
   background: linear-gradient(140deg, #ffffff 20%, #60a5fa 80%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   margin: 0 0 16px;
+  padding: 4px 0;
 }
 
 .faq-subtitle {
@@ -4027,11 +4028,13 @@ html.light-theme .cta-button {
 .faq-title {
   font-size: 48px;
   font-weight: 800;
+  line-height: 1.35;
   background: linear-gradient(135deg, #ffffff 0%, #3b82f6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin: 12px 0;
-  letter-spacing: -1px;
+  letter-spacing: normal;
+  padding: 4px 0;
 }
 
 .faq-subtitle {
@@ -5262,6 +5265,17 @@ html.light-theme .form-control:focus {
 
 html.light-theme .form-control::placeholder {
   color: #94a3b8;
+}
+
+html.light-theme .btn-submit-contact {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25) !important;
+}
+
+html.light-theme .btn-submit-contact:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.35) !important;
 }
 
 /* ═══════════════ BACK TO TOP BUTTON ═══════════════ */
