@@ -225,3 +225,132 @@
     padding-inline-start: 4px;
   }
 }
+
+/* ── Notifications Dropdown ── */
+.notifications-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 320px;
+  max-height: 400px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(5px);
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.2s ease-out;
+}
+
+[dir="rtl"] .notifications-dropdown {
+  right: auto;
+  left: 0;
+}
+
+.notifications-dropdown.active {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dropdown-header {
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card-hover);
+}
+
+.dropdown-header h4 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-title);
+  font-weight: 700;
+}
+
+.btn-mark-all {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  transition: background 0.2s;
+}
+
+.btn-mark-all:hover {
+  background: var(--bg-input);
+}
+
+.dropdown-body {
+  overflow-y: auto;
+  flex: 1;
+  max-height: 330px;
+}
+
+.empty-state {
+  padding: var(--space-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.notification-item {
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+  cursor: pointer;
+  border-inline-start: 3px solid transparent;
+  text-align: right;
+}
+
+[dir="ltr"] .notification-item {
+  text-align: left;
+}
+
+.notification-item:hover {
+  background: var(--bg-card-hover);
+}
+
+.notification-item.unread {
+  background: var(--bg-input);
+}
+
+.notification-item.border-success {
+  border-inline-start-color: var(--success);
+}
+
+.notification-item.border-warning {
+  border-inline-start-color: var(--warning);
+}
+
+.notification-item.border-danger {
+  border-inline-start-color: var(--danger);
+}
+
+.item-title {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+
+.item-desc {
+  font-size: 11px;
+  color: var(--text-body);
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.item-time {
+  font-size: 10px;
+  color: var(--text-muted);
+}

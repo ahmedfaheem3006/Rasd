@@ -192,6 +192,10 @@ export class AuthService {
     return this.http.post<any>(`${this.baseUrl}/reset-password`, { email, otp, newPassword });
   }
 
+  changePassword(currentPassword: string, newPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/change-password`, { currentPassword, newPassword });
+  }
+
   private mapRole(apiRole: string): User['role'] {
     switch (apiRole?.toLowerCase()) {
       case 'systemadmin': return 'system-admin';

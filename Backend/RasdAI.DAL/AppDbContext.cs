@@ -24,6 +24,7 @@ public class AppDbContext : DbContext
     public DbSet<Contract> Contracts { get; set; } = null!;
     public DbSet<Note> Notes { get; set; } = null!;
     public DbSet<AIConversation> AIConversations { get; set; } = null!;
+    public DbSet<SupportIssue> SupportIssues { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -252,7 +253,12 @@ public class AppDbContext : DbContext
                 CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                 IsActive = true,
                 Price = 0.0m,
-                AiLimit = 99999
+                AiLimit = 99999,
+                IsCrmEnabled = true,
+                IsInvoicesEnabled = true,
+                IsTasksEnabled = true,
+                IsMeetingsEnabled = true,
+                IsAiEnabled = true
             }
         );
 
@@ -266,6 +272,30 @@ public class AppDbContext : DbContext
                 FullName = "مدير النظام العام",
                 Email = "faheem.admin@gmail.com",
                 PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
+            }
+        );
+
+        // Seed SupportIssues
+        modelBuilder.Entity<SupportIssue>().HasData(
+            new SupportIssue
+            {
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+                TenantId = Guid.Parse("33333333-3333-3333-3333-333333333333"),
+                TenantName = "رصد للتقنية",
+                IssueDescription = "استهلاك مساحة القرص الصلب تجاوز 95% على الخادم الرئيسي للشركة.",
+                CreatedAt = new DateTime(2026, 6, 21, 14, 30, 0, DateTimeKind.Utc),
+                Status = "Pending",
+                AiActionDetails = "اكتشف الذكاء الاصطناعي ملفات سجلات (logs) ضخمة غير مضغوطة. الإجراء المقترح: ضغط وحذف ملفات السجلات القديمة تلقائياً لتوفير 40GB من المساحة."
+            },
+            new SupportIssue
+            {
+                Id = Guid.Parse("33333333-3333-3333-3333-333333333333"),
+                TenantId = Guid.Parse("44444444-4444-4444-4444-444444444444"),
+                TenantName = "مؤسسة القمة",
+                IssueDescription = "فشل متكرر في إرسال البريد الإلكتروني الخاص بالفواتير للعملاء.",
+                CreatedAt = new DateTime(2026, 6, 22, 10, 0, 0, DateTimeKind.Utc),
+                Status = "Pending",
+                AiActionDetails = "اكتشف الذكاء الاصطناعي خطأ في الاتصال مع سيرفر SMTP بسبب انتهاء صلاحية الرمز المميز (Token). الإجراء المقترح: إعادة الاتصال وإصدار توكن جديد لإرسال الفواتير المعلقة."
             }
         );
 

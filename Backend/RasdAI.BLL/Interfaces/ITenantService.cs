@@ -15,4 +15,6 @@ public interface ITenantService
     Task<TenantDto> CreateTenantByAdminAsync(CreateTenantAdminDto createTenantAdminDto);
     Task<bool> UpdateTenantStatusAsync(Guid tenantId, bool isActive);
     Task<bool> UpdateTenantPricingAsync(Guid tenantId, decimal price, int aiLimit);
+    Task<bool> UpdateTenantPermissionsAsync(Guid tenantId, TenantPermissionsDto permissionsDto);
+    Task<bool> DeleteTenantAsync(Guid id);
 }

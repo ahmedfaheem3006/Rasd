@@ -51,6 +51,30 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['system-admin'] }
       },
+      {
+        path: 'sys-admin/management',
+        loadComponent: () => import('./pages/system-admin/management/management').then(m => m.Management),
+        canActivate: [roleGuard],
+        data: { roles: ['system-admin'] }
+      },
+      {
+        path: 'sys-admin/support-ai',
+        loadComponent: () => import('./pages/system-admin/support-ai/support-ai').then(m => m.SupportAi),
+        canActivate: [roleGuard],
+        data: { roles: ['system-admin'] }
+      },
+      {
+        path: 'sys-admin/add-tenant',
+        loadComponent: () => import('./pages/system-admin/add-tenant/add-tenant').then(m => m.AddTenant),
+        canActivate: [roleGuard],
+        data: { roles: ['system-admin'] }
+      },
+      {
+        path: 'sys-admin/settings',
+        loadComponent: () => import('./pages/system-admin/settings/settings').then(m => m.Settings),
+        canActivate: [roleGuard],
+        data: { roles: ['system-admin'] }
+      },
 
       // ── Owner / Admin ─────────────────────────────────────────────────────
       {
