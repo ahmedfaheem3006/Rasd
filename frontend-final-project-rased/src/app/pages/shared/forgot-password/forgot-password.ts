@@ -1,10 +1,11 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, HostBinding } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
 import { I18nService } from '../../../services/i18n.service';
 import { ToastService } from '../../../services/toast.service';
+import { ThemeService } from '../../../services/theme.service';
 
 @Component({
   selector: 'app-forgot-password',
@@ -18,6 +19,11 @@ export class ForgotPassword {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   public i18n = inject(I18nService);
+  public themeService = inject(ThemeService);
+
+  @HostBinding('class.light-theme') get isLightTheme() {
+    return !this.themeService.isDark();
+  }
 
   email = '';
   otp = '';
