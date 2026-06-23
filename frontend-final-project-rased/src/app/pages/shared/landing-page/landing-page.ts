@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { I18nService } from '../../../services/i18n.service';
 import { ThemeService } from '../../../services/theme.service';
-import { LandingNavbarComponent } from './components/landing-navbar/landing-navbar.component';
+
 import { TypewriterDirective } from './directives/typewriter.directive';
 
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink, CommonModule, LandingNavbarComponent, TypewriterDirective],
+  standalone: true,
+  imports: [RouterLink, CommonModule, TypewriterDirective],
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.css',
   encapsulation: ViewEncapsulation.None
@@ -19,6 +20,106 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
 
   isHeaderScrolled = signal(false);
   activeFaqIndex = signal<number | null>(null);
+  // Show back‑to‑top button after scrolling down
+  showBackToTop = signal<boolean>(false);
+
+  // FAQ data – 12 enterprise‑grade items
+  faqs = [
+    {
+      icon: 'fa-solid fa-question-circle',
+      qAr: 'ما هو Rasd؟',
+      qEn: 'What is Rasd?',
+      aAr: 'Rasd هو نظام تشغيل أعمال مدعوم بالذكاء الاصطناعي يدمج CRM، HR، المالية، إدارة المشاريع، التحليلات، والمزيد في لوحة تحكم موحدة، ما يتيح للشركات توحيد عملياتها وزيادة الكفاءة.',
+      aEn: 'Rasd is an AI‑powered business operating system that unifies CRM, HR, Finance, Project Management, Analytics, and more into a single dashboard, enabling companies to streamline operations and boost efficiency.'
+    },
+    {
+      icon: 'fa-solid fa-users',
+      qAr: 'من هو المستهدف من Rasd؟',
+      qEn: 'Who is Rasd for?',
+      aAr: 'Rasd موجه إلى الشركات المتوسطة والكبيرة التي تحتاج إلى منصة مركزية لإدارة فرق المبيعات، الموارد البشرية، المالية، والبيانات التحليلية، بالإضافة إلى الشركات الناشئة التي تتطلع إلى بنية تحتية قابلة للتوسع.',
+      aEn: 'Rasd is built for midsize to enterprise‑level organizations that need a central platform to manage sales teams, HR, finance, and analytics, as well as fast‑growing startups seeking scalable infrastructure.'
+    },
+    {
+      icon: 'fa-solid fa-building',
+      qAr: 'هل يمكنني إدارة عدة شركات من حساب واحد؟',
+      qEn: 'Can I manage multiple companies?',
+      aAr: 'نعم، يدعم Rasd تعدد الشركات (Multi‑Tenant) داخل نفس حساب المستخدم مع عزل البيانات وإعدادات كل شركة على حدة.',
+      aEn: 'Yes. Rasd supports multi‑tenant management, allowing a single user account to oversee multiple companies with isolated data and configurations for each.'
+    },
+    {
+      icon: 'fa-solid fa-robot',
+      qAr: 'هل تدعم Rasd أتمتة الذكاء الاصطناعي؟',
+      qEn: 'Does Rasd support AI automation?',
+      aAr: 'تقدم Rasd أتمتة مدعومة بالذكاء الاصطناعي لإنشاء تقارير ذكية، توقعات المبيعات، وإجراءات سير العمل التلقائية التي تقلل من الأعمال اليدوية.',
+      aEn: 'Rasd provides AI‑driven automation to generate smart reports, sales forecasts, and trigger workflow actions automatically, reducing manual effort.'
+    },
+    {
+      icon: 'fa-solid fa-user-tie',
+      qAr: 'هل يمكنني إدارة الموظفين والموارد البشرية؟',
+      qEn: 'Can I manage employees and HR?',
+      aAr: 'نعم، يوفر Rasd وحدة HR شاملة لإدارة سجلات الموظفين، الإجازات، الرواتب، وتقييم الأداء، مع تدفقات موافقة مخصصة.',
+      aEn: 'Yes. Rasd includes a full‑featured HR module for employee records, leave management, payroll, and performance reviews, complete with customizable approval flows.'
+    },
+    {
+      icon: 'fa-solid fa-address-book',
+      qAr: 'هل يتضمن Rasd نظام CRM؟',
+      qEn: 'Does Rasd include CRM?',
+      aAr: 'يشتمل Rasd على نظام CRM متكامل لتتبع العملاء، فرص المبيعات، وإدارة العلاقات مع العملاء عبر لوحة واحدة.',
+      aEn: 'Rasd includes an integrated CRM to track leads, opportunities, and manage customer relationships from a single interface.'
+    },
+    {
+      icon: 'fa-solid fa-file-invoice-dollar',
+      qAr: 'هل يمكنني إنشاء فواتير وتقارير مالية؟',
+      qEn: 'Can I create invoices and financial reports?',
+      aAr: 'نعم، يتيح Rasd إنشاء فواتير احترافية، تقارير مالية مخصصة، وتتبع التدفقات النقدية، مع إمكانيات تصدير إلى PDF و Excel.',
+      aEn: 'Yes. Rasd enables creation of professional invoices, custom financial reports, cash‑flow tracking, and export to PDF or Excel.'
+    },
+    {
+      icon: 'fa-solid fa-chart-line',
+      qAr: 'هل تدعم Rasd لوحات تحليلات متقدمة؟',
+      qEn: 'Does Rasd support analytics dashboards?',
+      aAr: 'توفر Rasd لوحات تحليلات مرئية مع مقاييس مخصصة، تقارير AI‑driven، ومؤشرات KPI تفاعلية تدعم اتخاذ القرار.',
+      aEn: 'Rasd provides visual analytics dashboards with custom metrics, AI‑driven insights, and interactive KPI widgets to aid decision‑making.'
+    },
+    {
+      icon: 'fa-solid fa-shield-alt',
+      qAr: 'هل بياناتي آمنة؟',
+      qEn: 'Is my data secure?',
+      aAr: 'نُطبق تشفير AES‑256 في جميع مراحل النقل والتخزين، مع امتثال لمعايير SOC 2 و GDPR لضمان أعلى مستويات الأمان والسرية.',
+      aEn: 'We employ AES‑256 encryption at rest and in transit, fully compliant with SOC 2 and GDPR standards to guarantee top‑level security and confidentiality.'
+    },
+    {
+      icon: 'fa-solid fa-user-shield',
+      qAr: 'هل تدعم Rasd صلاحيات مبنية على الأدوار (RBAC)؟',
+      qEn: 'Does Rasd support role‑based permissions (RBAC)?',
+      aAr: 'نعم، يدعم Rasd نظام RBAC يتيح تعيين أدوار تفصيلية (مشرف، مالك، محاسب، مدير مبيعات، إلخ) مع تحكم دقيق في الوصول إلى الوحدات والبيانات.',
+      aEn: 'Yes. Rasd features a robust RBAC system allowing granular role definitions (Admin, Owner, Accountant, Sales Manager, etc.) with precise access control over modules and data.'
+    },
+    {
+      icon: 'fa-solid fa-plug',
+      qAr: 'هل يمكن تكامل Rasd مع أنظمة خارجية؟',
+      qEn: 'Can Rasd integrate with external systems?',
+      aAr: 'تقدم Rasd واجهات RESTful APIs، ويب هوكس، وإضافات جاهزة لدمج مع ERP، أدوات التسويق، وأنظمة الدفع لتوسيع الوظائف بسهولة.',
+      aEn: 'Rasd offers RESTful APIs, webhooks, and ready‑made connectors to integrate with ERP, marketing tools, and payment gateways, extending functionality effortlessly.'
+    },
+    {
+      icon: 'fa-solid fa-headset',
+      qAr: 'ما هي خيارات الدعم المتاحة للعملاء؟',
+      qEn: 'What customer support options are available?',
+      aAr: 'نوفر دعمًا عبر البريد الإلكتروني 24/7، قاعدة معرفة شاملة، جلسات تدريبية مخصصة، وخط دعم مباشر للمشتركين في الخطة الاحترافية.',
+      aEn: 'We provide 24/7 email support, a comprehensive knowledge base, bespoke training sessions, and live chat for Professional‑plan subscribers.'
+    }
+  ];
+
+  toggleFaq(idx: number) {
+    const current = this.activeFaqIndex();
+    this.activeFaqIndex.set(current === idx ? null : idx);
+  }
+
+  scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
 
   // AI Simulator States
   isTyping = signal(false);
@@ -38,6 +139,55 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
   private problemObserver: IntersectionObserver | null = null;
   // Separate observer for the features-cards cascade animation
   private featuresObserver: IntersectionObserver | null = null;
+  // Separate observer for the workflow-cards slide-in animation
+  private workflowObserver: IntersectionObserver | null = null;
+
+  // --- Testimonials Carousel State ---
+  testimonials = [
+    {
+      stars: '★★★★★',
+      textAr: 'ساعدتنا منصة رصد في تنظيم صفقاتنا وتتبع مهام مندوبي المبيعات بشكل دقيق للغاية. أداة المساعد الذكي وفرت علينا ساعات من كتابة التقارير.',
+      textEn: 'RasdAI helped us organize our deals pipeline and accurately track sales activities. The AI assistant saved us hours of compiling reports.',
+      avatar: 'AM',
+      nameAr: 'أحمد المنصوري',
+      nameEn: 'Ahmed Al-Mansoori',
+      titleAr: 'مالك ومؤسس، شركة المنصوري للتجارة',
+      titleEn: 'Owner & Founder, Mansoori Trading'
+    },
+    {
+      stars: '★★★★★',
+      textAr: 'نظام المهام والموافقة المباشرة على الإجازات والتدقيق المالي التلقائي جعل إدارة شركتي أسهل بكثير. الموظفون ينجزون مهامهم الآن بشكل أسرع.',
+      textEn: 'The automated task manager, leave approval sheets, and instant financial audits made company management so clean. Highly recommended.',
+      avatar: 'SA',
+      nameAr: 'سارة الفهد',
+      nameEn: 'Sarah Al-Fahad',
+      titleAr: 'الرئيس التنفيذي، الفهد للخدمات اللوجستية',
+      titleEn: 'CEO, Fahad Logistics'
+    },
+    {
+      stars: '★★★★★',
+      textAr: 'كانت تجربة الربط مع أنظمتنا المحاسبية سلسة جداً. تمكنا من ربط رصد مع تخطيط موارد المؤسسة لدينا في غضون ساعات قليلة بدلاً من أسابيع.',
+      textEn: 'The API integration was flawless. We connected our ERP to Rasd AI in hours, not weeks. Truly an enterprise-grade experience.',
+      avatar: 'OS',
+      nameAr: 'عمر السيد',
+      nameEn: 'Omar Al-Sayed',
+      titleAr: 'المدير التقني، تيك فيجن',
+      titleEn: 'CTO, TechVision'
+    },
+    {
+      stars: '★★★★★',
+      textAr: 'دقة توقعات الذكاء الاصطناعي مذهلة حقاً. لقد غيرت تماماً كيفية تعاملنا مع المخزون وتحديد أهداف المبيعات الفصلية.',
+      textEn: 'The AI forecasting accuracy is mind-blowing. It has completely changed how we handle our inventory and sales targets.',
+      avatar: 'LH',
+      nameAr: 'ليلى حسن',
+      nameEn: 'Layla Hassan',
+      titleAr: 'مديرة العمليات، أبيكس للتجزئة',
+      titleEn: 'Head of Operations, Apex Retail'
+    }
+  ];
+  
+  currentTestimonialIndex = signal(0);
+  private testimonialInterval: any;
 
   // Prompts and responses for AI Simulation (Arabic)
   promptsAr = [
@@ -67,18 +217,24 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit() {
     // Header scroll check
-    this.scrollHandler = () => {
-      this.isHeaderScrolled.set(window.scrollY > 50);
-    };
+      this.scrollHandler = () => {
+        this.isHeaderScrolled.set(window.scrollY > 50);
+        // Show/hide back‑to‑top button
+        this.showBackToTop.set(window.scrollY > 300);
+      };
     window.addEventListener('scroll', this.scrollHandler, { passive: true });
 
     // Trigger first prompt by default on load
     setTimeout(() => {
       this.runAiSimulation(0);
     }, 1000);
+
+    // Start auto-playing the testimonials carousel
+    this.startTestimonialAutoPlay();
   }
 
   ngOnDestroy() {
+    this.stopTestimonialAutoPlay();
     if (this.scrollHandler) {
       window.removeEventListener('scroll', this.scrollHandler);
     }
@@ -92,6 +248,10 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
     // Clean up features-grid observer
     if (this.featuresObserver) {
       this.featuresObserver.disconnect();
+    }
+    // Clean up workflow-grid observer
+    if (this.workflowObserver) {
+      this.workflowObserver.disconnect();
     }
   }
 
@@ -163,6 +323,24 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
     if (featuresGrid) {
       this.featuresObserver.observe(featuresGrid);
     }
+
+    // ── Workflow-cards slide-in observer ───────────────────────────
+    this.workflowObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { root: null, rootMargin: '0px', threshold: 0.15 }
+    );
+
+    const workflowGrid = document.getElementById('workflow-grid-anim');
+    if (workflowGrid) {
+      this.workflowObserver.observe(workflowGrid);
+    }
   }
 
   animateStats() {
@@ -230,9 +408,7 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
     }, 30);
   }
 
-  toggleFaq(index: number) {
-    this.activeFaqIndex.update(current => current === index ? null : index);
-  }
+
 
   toggleTheme() {
     console.log('toggleTheme called! Current theme before:', this.themeService.currentTheme());
@@ -246,5 +422,52 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
     const activeIndex = this.selectedPromptIndex() ?? 0;
     this.isTyping.set(false);
     setTimeout(() => this.runAiSimulation(activeIndex), 200);
+  }
+
+  openSupport() {
+    // Simple support action – open mail client or support page
+    window.open('mailto:support@rasd.com', '_blank');
+  }
+
+  // --- Testimonials Carousel Logic ---
+  startTestimonialAutoPlay() {
+    this.stopTestimonialAutoPlay();
+    this.testimonialInterval = setInterval(() => {
+      this.nextTestimonial();
+    }, 5000); // switch every 5 seconds
+  }
+
+  stopTestimonialAutoPlay() {
+    if (this.testimonialInterval) {
+      clearInterval(this.testimonialInterval);
+      this.testimonialInterval = null;
+    }
+  }
+
+  nextTestimonial() {
+    const isMobile = window.innerWidth <= 900;
+    // On desktop we show 2 cards at a time, so max index is length - 2
+    // On mobile we show 1 card, so max index is length - 1
+    const maxIndex = isMobile ? this.testimonials.length - 1 : Math.max(0, this.testimonials.length - 2);
+    
+    this.currentTestimonialIndex.update(idx => (idx >= maxIndex) ? 0 : idx + 1);
+  }
+
+  prevTestimonial() {
+    const isMobile = window.innerWidth <= 900;
+    const maxIndex = isMobile ? this.testimonials.length - 1 : Math.max(0, this.testimonials.length - 2);
+    
+    this.currentTestimonialIndex.update(idx => idx === 0 ? maxIndex : idx - 1);
+  }
+
+  goToTestimonial(index: number) {
+    const isMobile = window.innerWidth <= 900;
+    const maxIndex = isMobile ? this.testimonials.length - 1 : Math.max(0, this.testimonials.length - 2);
+    
+    if (index > maxIndex) {
+      index = maxIndex;
+    }
+    this.currentTestimonialIndex.set(index);
+    this.startTestimonialAutoPlay();
   }
 }
