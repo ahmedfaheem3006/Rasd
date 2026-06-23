@@ -20,11 +20,13 @@ public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
     private readonly IConfiguration _config;
+    private readonly IEmailService _emailService;
 
-    public AuthService(AppDbContext context, IConfiguration config)
+    public AuthService(AppDbContext context, IConfiguration config, IEmailService emailService)
     {
         _context = context;
         _config = config;
+        _emailService = emailService;
     }
 
     public async Task<AuthResponseDto> LoginAsync(LoginDto loginDto)
@@ -207,6 +209,88 @@ public class AuthService : IAuthService
 
         _context.Users.Remove(user);
         await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> GeneratePasswordResetOtpAsync(string email)
+    {
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Email == email);
+
+        if (user == null)
+        {
+            // Return true even if user not found to prevent email enumeration
+            return true;
+        }
+
+        var otp = new Random().Next(100000, 999999).ToString();
+        user.OtpCode = otp;
+        user.OtpExpiryTime = DateTime.UtcNow.AddMinutes(10);
+        await _context.SaveChangesAsync();
+
+        // Send actual email
+        var subject = "رمز إعادة تعيين كلمة المرور - Rasd AI";
+        var body = $@"
+            <div dir='rtl' style='font-family: Arial, sans-serif; padding: 20px; line-height: 1.6;'>
+                <h2>مرحباً {user.FullName}،</h2>
+                <p>لقد طلبت إعادة تعيين كلمة المرور الخاصة بك.</p>
+                <p>رمز التحقق (OTP) الخاص بك هو: <strong style='font-size: 24px; color: #8b5cf6;'>{otp}</strong></p>
+                <p>الرمز صالح لمدة 10 دقائق.</p>
+                <br />
+                <p>إذا لم تطلب هذا الرمز، يمكنك تجاهل هذه الرسالة.</p>
+                <p>شكراً,<br />فريق Rasd AI</p>
+            </div>
+        ";
+        await _emailService.SendEmailAsync(email, subject, body);
+
+        // Keep mock print for dev reference
+        Console.WriteLine("═══════════════════════════════════════════");
+        Console.WriteLine($"  📧 OTP Code for {email}: {otp}");
+        Console.WriteLine($"  ⏰ Expires at: {user.OtpExpiryTime:HH:mm:ss} UTC");
+        Console.WriteLine("═══════════════════════════════════════════");
+
+        return true;
+    }
+
+    public async Task<bool> VerifyOtpAsync(string email, string otp)
+    {
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Email == email);
+
+        if (user == null)
+            throw new Exception("البريد الإلكتروني غير مسجل");
+
+        if (user.OtpCode != otp)
+            throw new Exception("رمز التحقق غير صحيح");
+
+        if (user.OtpExpiryTime == null || user.OtpExpiryTime < DateTime.UtcNow)
+            throw new Exception("رمز التحقق منتهي الصلاحية");
+
+        return true;
+    }
+
+    public async Task<bool> ResetPasswordAsync(string email, string otp, string newPassword)
+    {
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Email == email);
+
+        if (user == null)
+            throw new Exception("البريد الإلكتروني غير مسجل");
+
+        if (user.OtpCode != otp)
+            throw new Exception("رمز التحقق غير صحيح");
+
+        if (user.OtpExpiryTime == null || user.OtpExpiryTime < DateTime.UtcNow)
+            throw new Exception("رمز التحقق منتهي الصلاحية");
+
+        user.PasswordHash = HashPassword(newPassword);
+        user.OtpCode = null;
+        user.OtpExpiryTime = null;
+        await _context.SaveChangesAsync();
+
         return true;
     }
 }

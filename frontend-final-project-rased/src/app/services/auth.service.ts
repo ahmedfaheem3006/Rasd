@@ -180,6 +180,18 @@ export class AuthService {
     return this.http.delete<any>(`${this.baseUrl}/users/${userId}`);
   }
 
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/forgot-password`, { email });
+  }
+
+  verifyOtp(email: string, otp: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/verify-otp`, { email, otp });
+  }
+
+  resetPassword(email: string, otp: string, newPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/reset-password`, { email, otp, newPassword });
+  }
+
   private mapRole(apiRole: string): User['role'] {
     switch (apiRole?.toLowerCase()) {
       case 'systemadmin': return 'system-admin';

@@ -13,4 +13,7 @@ public interface IAuthService
     Task<List<UserDto>> GetTenantUsersAsync(Guid tenantId);
     Task<bool> UpdateUserRoleAsync(int targetUserId, int newRoleId, Guid tenantId, int currentUserId);
     Task<bool> DeleteUserAsync(int userId, Guid tenantId, int currentUserId);
+    Task<bool> GeneratePasswordResetOtpAsync(string email);
+    Task<bool> VerifyOtpAsync(string email, string otp);
+    Task<bool> ResetPasswordAsync(string email, string otp, string newPassword);
 }

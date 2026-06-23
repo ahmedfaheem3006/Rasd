@@ -265,7 +265,7 @@ export class I18nService {
       'landing.footer.contact': 'Contact Admissions',
 
       // ── Auth ──
-      'auth.login.title': 'Welcome Back!',
+      'auth.login.title': 'Welcome back!',
       'auth.login.subtitle': 'Sign in to access your dashboard',
       'auth.login.email': 'Email',
       'auth.login.email.placeholder': 'Enter your email',
