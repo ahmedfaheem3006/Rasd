@@ -73,52 +73,124 @@
 </div>
 
 <!-- Schedule Meeting Modal -->
-<div class="modal-overlay" [class.active]="showModal()">
-  <div class="modal-container">
+<div class="modal-overlay" [class.active]="showModal()" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>جدولة اجتماع جديد</h3>
-      <button class="modal-close-btn" (click)="closeModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      <div class="modal-title-group">
+        <div class="modal-icon-badge">
+          <i class="fa-solid fa-calendar-plus"></i>
+        </div>
+        <div>
+          <h3>جدولة اجتماع جديد</h3>
+          <p class="modal-subtitle">إعداد وتنسيق تفاصيل الاجتماع وتحديد المشاركين</p>
+        </div>
+      </div>
+      <button class="modal-close-btn" (click)="closeModal()" type="button">
+        <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
     <form (ngSubmit)="saveMeeting()">
       <div class="modal-body">
+        
+        <!-- Meeting Title -->
         <div class="form-group-modal">
-          <label>عنوان الاجتماع</label>
-          <input type="text" [(ngModel)]="newMeetingTitle" name="newMeetingTitle" required placeholder="مثال: مراجعة المبيعات الأسبوعية" />
+          <label>
+            <i class="fa-solid fa-heading"></i>
+            عنوان الاجتماع
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-font input-icon"></i>
+            <input type="text" [(ngModel)]="newMeetingTitle" name="newMeetingTitle" required placeholder="مثال: مراجعة المبيعات الأسبوعية" />
+          </div>
         </div>
+
+        <!-- Meeting Date -->
         <div class="form-group-modal">
-          <label>تاريخ الاجتماع</label>
-          <input type="text" [(ngModel)]="newMeetingDate" name="newMeetingDate" required placeholder="مثال: غداً، أو 20 يونيو 2026" />
+          <label>
+            <i class="fa-solid fa-calendar-days"></i>
+            تاريخ الاجتماع
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-calendar-day input-icon"></i>
+            <input type="text" [(ngModel)]="newMeetingDate" name="newMeetingDate" required placeholder="مثال: غداً، أو 20 يونيو 2026" />
+          </div>
         </div>
+
+        <!-- Meeting Time -->
         <div class="form-group-modal">
-          <label>الوقت</label>
-          <input type="text" [(ngModel)]="newMeetingTime" name="newMeetingTime" required placeholder="مثال: 10:00 ص" />
+          <label>
+            <i class="fa-solid fa-clock"></i>
+            الوقت
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-stopwatch input-icon"></i>
+            <input type="text" [(ngModel)]="newMeetingTime" name="newMeetingTime" required placeholder="مثال: 10:00 ص" />
+          </div>
         </div>
+
+        <!-- Meeting Duration -->
         <div class="form-group-modal">
-          <label>المدة</label>
-          <input type="text" [(ngModel)]="newMeetingDuration" name="newMeetingDuration" placeholder="مثال: 60 دقيقة" />
+          <label>
+            <i class="fa-solid fa-hourglass-half"></i>
+            المدة
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-hourglass input-icon"></i>
+            <input type="text" [(ngModel)]="newMeetingDuration" name="newMeetingDuration" placeholder="مثال: 60 دقيقة" />
+          </div>
         </div>
+
+        <!-- Meeting Location -->
         <div class="form-group-modal">
-          <label>الموقع / المنصة</label>
-          <input type="text" [(ngModel)]="newMeetingLocation" name="newMeetingLocation" placeholder="مثال: قاعة الاجتماعات A، أو Zoom" />
+          <label>
+            <i class="fa-solid fa-map-location-dot"></i>
+            الموقع / المنصة
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-location-crosshairs input-icon"></i>
+            <input type="text" [(ngModel)]="newMeetingLocation" name="newMeetingLocation" placeholder="مثال: قاعة الاجتماعات A، أو Zoom" />
+          </div>
         </div>
+
+        <!-- Meeting Attendees -->
         <div class="form-group-modal">
-          <label>الحضور (أسماء مفصولة بفاصلة)</label>
-          <input type="text" [(ngModel)]="newMeetingAttendees" name="newMeetingAttendees" placeholder="مثال: FM, SQ, KD" />
+          <label>
+            <i class="fa-solid fa-users"></i>
+            الحضور (أسماء مفصولة بفاصلة)
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user-group input-icon"></i>
+            <input type="text" [(ngModel)]="newMeetingAttendees" name="newMeetingAttendees" placeholder="مثال: FM, SQ, KD" />
+          </div>
         </div>
+
+        <!-- Meeting Type -->
         <div class="form-group-modal">
-          <label>نوع الاجتماع</label>
-          <select [(ngModel)]="newMeetingType" name="newMeetingType">
-            <option value="internal">داخلي (Internal)</option>
-            <option value="client">مع العميل (Client)</option>
-            <option value="strategic">استراتيجي (Strategic)</option>
-          </select>
+          <label>
+            <i class="fa-solid fa-tags"></i>
+            نوع الاجتماع
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-tag input-icon"></i>
+            <select [(ngModel)]="newMeetingType" name="newMeetingType">
+              <option value="internal">داخلي (Internal)</option>
+              <option value="client">مع العميل (Client)</option>
+              <option value="strategic">استراتيجي (Strategic)</option>
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
+          </div>
         </div>
+
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeModal()">إلغاء</button>
-        <button type="submit" class="btn btn-primary">جدولة الاجتماع</button>
+        <button type="button" class="btn btn-ghost" (click)="closeModal()">
+          <i class="fa-solid fa-arrow-right"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-calendar-check"></i>
+          جدولة الاجتماع
+        </button>
       </div>
     </form>
   </div>

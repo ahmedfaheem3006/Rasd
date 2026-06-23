@@ -65,78 +65,154 @@
 </div>
 
 <!-- Add Deal Modal -->
-<div class="modal-overlay" [class.active]="showAddDealModal()">
-  <div class="modal-container">
+<div class="modal-overlay" [class.active]="showAddDealModal()" (click)="closeAddModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>صفقة جديدة</h3>
-      <button class="modal-close-btn" (click)="closeAddModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      <div class="modal-title-group">
+        <div class="modal-icon-badge">
+          <i class="fa-solid fa-folder-plus"></i>
+        </div>
+        <div>
+          <h3>صفقة جديدة</h3>
+          <p class="modal-subtitle">إضافة صفقة بيعية جديدة لخط سير العمل</p>
+        </div>
+      </div>
+      <button class="modal-close-btn" (click)="closeAddModal()" type="button">
+        <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
     <form (ngSubmit)="onAddDeal()">
       <div class="modal-body">
+        
+        <!-- Client -->
         <div class="form-group-modal">
-          <label>العميل</label>
-          <select [(ngModel)]="newDealClientId" name="newDealClientId" required>
-            @for (client of clientsList(); track client.id) {
-              <option [value]="client.id">{{ client.name }}</option>
-            }
-          </select>
+          <label>
+            <i class="fa-solid fa-user-tie"></i>
+            العميل
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-address-card input-icon"></i>
+            <select [(ngModel)]="newDealClientId" name="newDealClientId" required>
+              @for (client of clientsList(); track client.id) {
+                <option [value]="client.id">{{ client.name }}</option>
+              }
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
+          </div>
         </div>
+
+        <!-- Deal Value -->
         <div class="form-group-modal">
-          <label>قيمة الصفقة (USD)</label>
-          <input type="number" [(ngModel)]="newDealAmount" name="newDealAmount" required placeholder="مثال: 5000" />
+          <label>
+            <i class="fa-solid fa-sack-dollar"></i>
+            قيمة الصفقة (USD)
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-dollar-sign input-icon"></i>
+            <input type="number" [(ngModel)]="newDealAmount" name="newDealAmount" required placeholder="مثال: 5000" />
+          </div>
         </div>
+
+        <!-- Responsible Agent -->
         <div class="form-group-modal">
-          <label>المسؤول عن الصفقة</label>
-          <select [(ngModel)]="newDealAssignedUserId" name="newDealAssignedUserId">
-            @for (user of usersList(); track user.id) {
-              <option [value]="user.id">{{ user.fullName }}</option>
-            }
-          </select>
+          <label>
+            <i class="fa-solid fa-user-gear"></i>
+            المسؤول عن الصفقة
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-user-shield input-icon"></i>
+            <select [(ngModel)]="newDealAssignedUserId" name="newDealAssignedUserId">
+              @for (user of usersList(); track user.id) {
+                <option [value]="user.id">{{ user.fullName }}</option>
+              }
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
+          </div>
         </div>
+
+        <!-- Deal Stage -->
         <div class="form-group-modal">
-          <label>المرحلة البيعية</label>
-          <select [(ngModel)]="newDealStatus" name="newDealStatus">
-            <option value="Proposal">العملاء المحتملون (Proposal)</option>
-            <option value="Negotiation">مرحلة التفاوض (Negotiation)</option>
-            <option value="Won">الصفقات المغلقة (Won)</option>
-          </select>
+          <label>
+            <i class="fa-solid fa-chart-line"></i>
+            المرحلة البيعية
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-magnifying-glass-chart input-icon"></i>
+            <select [(ngModel)]="newDealStatus" name="newDealStatus">
+              <option value="Proposal">العملاء المحتملون (Proposal)</option>
+              <option value="Negotiation">مرحلة التفاوض (Negotiation)</option>
+              <option value="Won">الصفقات المغلقة (Won)</option>
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
+          </div>
         </div>
+
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeAddModal()">إلغاء</button>
-        <button type="submit" class="btn btn-primary">إنشاء الصفقة</button>
+        <button type="button" class="btn btn-ghost" (click)="closeAddModal()">
+          <i class="fa-solid fa-arrow-right"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-circle-plus"></i>
+          إنشاء الصفقة
+        </button>
       </div>
     </form>
   </div>
 </div>
 
 <!-- Edit Deal Status Modal -->
-<div class="modal-overlay" [class.active]="showEditDealModal()">
-  <div class="modal-container">
+<div class="modal-overlay" [class.active]="showEditDealModal()" (click)="closeEditModal()">
+  <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>تحديث مرحلة الصفقة</h3>
-      <button class="modal-close-btn" (click)="closeEditModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      <div class="modal-title-group">
+        <div class="modal-icon-badge warning">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+        <div>
+          <h3>تحديث مرحلة الصفقة</h3>
+          <p class="modal-subtitle">تعديل حالة ومسار صفقة العميل الحالية</p>
+        </div>
+      </div>
+      <button class="modal-close-btn" (click)="closeEditModal()" type="button">
+        <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
     <form (ngSubmit)="onUpdateDealStatus()">
       <div class="modal-body">
-        <p style="color: var(--text-body); font-size: 0.9rem; margin-bottom: 8px;">تحديث المرحلة الحالية لصفقة العميل: <strong style="color: var(--text-title);">{{ selectedDealClient }}</strong></p>
+        <div style="background: rgba(245, 158, 11, 0.08); border-right: 4px solid var(--warning); padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;">
+          <p style="color: var(--text-body); font-size: 0.88rem; margin: 0; line-height: 1.5;">
+            تحديث المرحلة الحالية لصفقة العميل: <strong style="color: var(--text-title);">{{ selectedDealClient }}</strong>
+          </p>
+        </div>
+        
         <div class="form-group-modal">
-          <label>المرحلة الحالية</label>
-          <select [(ngModel)]="editDealStatus" name="editDealStatus">
-            <option value="Proposal">العملاء المحتملون (Proposal)</option>
-            <option value="Negotiation">مرحلة التفاوض (Negotiation)</option>
-            <option value="Won">الصفقات المغلقة (Won)</option>
-            <option value="Lost">صفقة خاسرة (Lost)</option>
-          </select>
+          <label>
+            <i class="fa-solid fa-chart-line"></i>
+            المرحلة الحالية
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-shuffle input-icon"></i>
+            <select [(ngModel)]="editDealStatus" name="editDealStatus">
+              <option value="Proposal">العملاء المحتملون (Proposal)</option>
+              <option value="Negotiation">مرحلة التفاوض (Negotiation)</option>
+              <option value="Won">الصفقات المغلقة (Won)</option>
+              <option value="Lost">صفقة خاسرة (Lost)</option>
+            </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeEditModal()">إلغاء</button>
-        <button type="submit" class="btn btn-primary">تحديث</button>
+        <button type="button" class="btn btn-ghost" (click)="closeEditModal()">
+          <i class="fa-solid fa-arrow-right"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-rotate"></i>
+          تحديث
+        </button>
       </div>
     </form>
   </div>
