@@ -31,4 +31,20 @@ export class SystemAdminService {
   updateTenantPricing(id: string, payload: { price: number; aiLimit: number }): Observable<any> {
     return this.http.put<any>(`${this.baseUrl}/tenants/${id}/pricing`, payload);
   }
+
+  updateTenantPermissions(id: string, permissions: any): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/tenants/${id}/permissions`, permissions);
+  }
+
+  deleteTenant(id: string): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/tenants/${id}`);
+  }
+
+  getSupportIssues(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/issues`);
+  }
+
+  resolveIssue(id: string, action: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/issues/${id}/action`, { action });
+  }
 }

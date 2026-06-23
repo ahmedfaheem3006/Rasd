@@ -323,6 +323,61 @@ namespace RasdAI.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RasdAI.DAL.Entities.SupportIssue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AiActionDetails")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IssueDescription")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TenantName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SupportIssues");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            AiActionDetails = "اكتشف الذكاء الاصطناعي ملفات سجلات (logs) ضخمة غير مضغوطة. الإجراء المقترح: ضغط وحذف ملفات السجلات القديمة تلقائياً لتوفير 40GB من المساحة.",
+                            CreatedAt = new DateTime(2026, 6, 21, 14, 30, 0, 0, DateTimeKind.Utc),
+                            IssueDescription = "استهلاك مساحة القرص الصلب تجاوز 95% على الخادم الرئيسي للشركة.",
+                            Status = "Pending",
+                            TenantId = new Guid("33333333-3333-3333-3333-333333333333"),
+                            TenantName = "رصد للتقنية"
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333333"),
+                            AiActionDetails = "اكتشف الذكاء الاصطناعي خطأ في الاتصال مع سيرفر SMTP بسبب انتهاء صلاحية الرمز المميز (Token). الإجراء المقترح: إعادة الاتصال وإصدار توكن جديد لإرسال الفواتير المعلقة.",
+                            CreatedAt = new DateTime(2026, 6, 22, 10, 0, 0, 0, DateTimeKind.Utc),
+                            IssueDescription = "فشل متكرر في إرسال البريد الإلكتروني الخاص بالفواتير للعملاء.",
+                            Status = "Pending",
+                            TenantId = new Guid("44444444-4444-4444-4444-444444444444"),
+                            TenantName = "مؤسسة القمة"
+                        });
+                });
+
             modelBuilder.Entity("RasdAI.DAL.Entities.TaskItem", b =>
                 {
                     b.Property<int>("Id")
@@ -382,6 +437,21 @@ namespace RasdAI.DAL.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsAiEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCrmEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsInvoicesEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMeetingsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsTasksEnabled")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -402,6 +472,11 @@ namespace RasdAI.DAL.Migrations
                             AiLimit = 99999,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
+                            IsAiEnabled = true,
+                            IsCrmEnabled = true,
+                            IsInvoicesEnabled = true,
+                            IsMeetingsEnabled = true,
+                            IsTasksEnabled = true,
                             Name = "System Administration",
                             Price = 0.0m
                         });

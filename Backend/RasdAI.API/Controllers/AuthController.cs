@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -178,4 +179,34 @@ public class AuthController : ControllerBase
             return BadRequest(new { success = false, message = ex.Message });
         }
     }
+
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
+    {
+        if (_tenantContext.UserId == null)
+        {
+            return Unauthorized(new { success = false, message = "المستخدم غير مصرح له" });
+        }
+
+        try
+        {
+            await _authService.ChangePasswordAsync(_tenantContext.UserId.Value, dto.CurrentPassword, dto.NewPassword);
+            return Ok(new { success = true, message = "تم تغيير كلمة المرور بنجاح" });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { success = false, message = ex.Message });
+        }
+    }
+}
+
+public class ChangePasswordDto
+{
+    [Required(ErrorMessage = "كلمة المرور الحالية مطلوبة")]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "كلمة المرور الجديدة مطلوبة")]
+    [MinLength(6, ErrorMessage = "كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف")]
+    public string NewPassword { get; set; } = string.Empty;
 }

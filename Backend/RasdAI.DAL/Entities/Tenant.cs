@@ -12,6 +12,13 @@ public class Tenant
     public decimal Price { get; set; } = 0.0m;
     public int AiLimit { get; set; } = 100;
 
+    // Feature toggles for Tenant Access Control
+    public bool IsCrmEnabled { get; set; } = true;
+    public bool IsInvoicesEnabled { get; set; } = true;
+    public bool IsTasksEnabled { get; set; } = true;
+    public bool IsMeetingsEnabled { get; set; } = true;
+    public bool IsAiEnabled { get; set; } = true;
+
     // Navigation properties
     public ICollection<User> Users { get; set; } = new List<User>();
     public ICollection<Client> Clients { get; set; } = new List<Client>();
