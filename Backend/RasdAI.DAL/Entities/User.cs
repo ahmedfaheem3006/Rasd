@@ -12,6 +12,8 @@ public class User : ITenantEntity
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
+    public string? OtpCode { get; set; }
+    public DateTime? OtpExpiryTime { get; set; }
 
     // Navigation properties
     public Tenant Tenant { get; set; } = null!;

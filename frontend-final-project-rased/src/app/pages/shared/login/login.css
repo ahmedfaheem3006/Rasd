@@ -1,14 +1,117 @@
+/* ═══════════════════════════════════════════════════════════════
+   RASD AI — Modern Glassmorphism Login Page
+   Refined: Theme custom variables for optimal color contrast & animations
+   ═══════════════════════════════════════════════════════════════ */
+
+:host {
+  /* Default: Dark theme variables for the component */
+  --accent-color: #8b5cf6;       /* Bright violet for dark mode links, borders, focus */
+  --accent-glow: rgba(139, 92, 246, 0.35);
+  --accent-glow-subtle: rgba(139, 92, 246, 0.15);
+  --text-link: #a78bfa;          /* Vibrant purple for links in dark mode */
+  --text-muted-custom: #8a99ad;  /* Better contrast muted text in dark mode */
+  --blob-blend: screen;
+  --blob-opacity: 0.45;
+  --blob-blur: 120px;
+}
+
+:host-context(.light-theme) {
+  /* Light theme overrides */
+  --accent-color: #4318ff;       /* Deep purple for light mode links, borders, focus */
+  --accent-glow: rgba(67, 24, 255, 0.25);
+  --accent-glow-subtle: rgba(67, 24, 255, 0.1);
+  --text-link: #4318ff;          /* Deep purple for links in light mode */
+  --text-muted-custom: #5c6b84;  /* Darker gray for better contrast in light mode */
+  --blob-blend: normal;
+  --blob-opacity: 0.18;          /* Clean visible pastel glow */
+  --blob-blur: 100px;
+}
+
 .login-wrapper {
+  position: relative;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   min-height: 100vh;
   width: 100vw;
-  background-color: var(--bg-card);
-  direction: rtl;
+  background-color: var(--bg-base);
+  overflow: hidden;
 }
 
-/* Left Form Area */
+/* ─── Background Animated Blobs (Nebula Effect) ─── */
+.bg-blobs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(var(--blob-blur));
+  opacity: var(--blob-opacity);
+  mix-blend-mode: var(--blob-blend);
+  transition: filter 0.5s ease, opacity 0.5s ease, mix-blend-mode 0.5s ease;
+}
+
+.blob-1 {
+  top: -15%;
+  left: -10%;
+  width: 55vw;
+  height: 55vw;
+  background: radial-gradient(circle, #4318ff 0%, rgba(67, 24, 255, 0) 70%);
+  animation: float-blob-1 25s infinite alternate ease-in-out;
+}
+
+.blob-2 {
+  bottom: -20%;
+  right: -8%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, #0ea5e9 0%, rgba(14, 165, 233, 0) 70%);
+  animation: float-blob-2 20s infinite alternate ease-in-out;
+}
+
+.blob-3 {
+  top: 35%;
+  left: 25%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, #9f7aea 0%, rgba(159, 122, 234, 0) 70%);
+  animation: float-blob-3 22s infinite alternate ease-in-out;
+}
+
+@keyframes float-blob-1 {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(10%, 8%) scale(1.15); }
+  66% { transform: translate(-5%, 12%) scale(0.9); }
+  100% { transform: translate(-8%, -5%) scale(1.05); }
+}
+
+@keyframes float-blob-2 {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-12%, -6%) scale(0.85); }
+  66% { transform: translate(8%, -10%) scale(1.1); }
+  100% { transform: translate(5%, 5%) scale(0.95); }
+}
+
+@keyframes float-blob-3 {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(6%, -15%) scale(1.2); }
+  66% { transform: translate(-10%, 5%) scale(0.85); }
+  100% { transform: translate(-6%, 10%) scale(1.1); }
+}
+
+/* ─── Left Form Area ─── */
 .form-container {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   padding: 40px;
@@ -29,11 +132,29 @@
   gap: 8px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-muted-custom);
+  transition: color 0.2s ease;
+  text-decoration: none;
 }
 
 .back-link:hover {
-  color: var(--primary);
+  color: var(--accent-color);
+}
+
+.back-link svg {
+  transition: transform 0.2s ease;
+}
+
+[dir="rtl"] .back-link svg {
+  transform: rotate(180deg);
+}
+
+.back-link:hover svg {
+  transform: translateX(-4px);
+}
+
+[dir="rtl"] .back-link:hover svg {
+  transform: translateX(4px);
 }
 
 .brand-badge {
@@ -51,20 +172,32 @@
   gap: 6px;
 }
 
-.brand-badge small {
-  font-size: 0.85rem;
-  color: var(--primary);
-  font-weight: 700;
-}
-
-/* Form Body */
+/* ─── Form Body — Glassmorphic Card ─── */
 .form-body {
-  max-width: 440px;
+  max-width: 450px;
   width: 100%;
-  margin: 60px auto;
+  margin: auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  background: var(--bg-glass-thick);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  box-shadow: var(--shadow-xl);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              box-shadow 0.3s ease;
+}
+
+.form-body:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+}
+
+:host-context(.light-theme) .form-body:hover {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08);
 }
 
 .form-body h2 {
@@ -77,9 +210,10 @@
 .form-body .subtitle {
   color: var(--text-body);
   font-size: 0.95rem;
-  margin-bottom: 36px;
+  margin-bottom: 30px;
 }
 
+/* ─── Login Form ─── */
 .login-form {
   width: 100%;
   display: flex;
@@ -104,44 +238,70 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
 }
 
 .forgot-link {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--text-link);
+  transition: opacity 0.2s ease, color 0.2s ease;
 }
 
+.forgot-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+/* ─── Input Fields ─── */
 .input-wrapper {
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .input-icon {
   position: absolute;
-  right: 14px;
-  color: var(--text-muted);
+  inset-inline-end: 14px;
+  color: var(--text-muted-custom);
   pointer-events: none;
+  transition: color 0.25s ease, filter 0.25s ease;
 }
 
 .input-wrapper input {
   width: 100%;
-  padding: 12px 42px 12px 14px;
+  padding: 12px 14px;
+  padding-inline-end: 42px;
   font-size: 0.9rem;
   border-radius: var(--radius-sm);
-  background-color: var(--border-light);
+  background-color: var(--bg-card-solid);
   border: 1px solid var(--border);
   color: var(--text-title);
+  transition: all 0.25s ease;
+}
+
+.input-wrapper input::placeholder {
+  color: var(--text-muted-custom);
+}
+
+.input-wrapper input:hover {
+  border-color: var(--border-hover);
 }
 
 .input-wrapper input:focus {
-  background-color: var(--bg-card);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  outline: none;
+  background-color: var(--bg-card-solid);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-glow-subtle), 0 0 20px var(--accent-glow-subtle);
 }
 
-/* Checkbox remember me */
+.input-wrapper:focus-within .input-icon {
+  color: var(--accent-color);
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+
+/* ─── Checkbox — Remember Me ─── */
 .remember-me {
   margin: 4px 0;
 }
@@ -166,20 +326,20 @@
 .checkmark {
   height: 18px;
   width: 18px;
-  background-color: var(--border-light);
+  background-color: var(--bg-card-solid);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   position: relative;
-  transition: var(--transition-fast);
+  transition: all 0.15s ease;
 }
 
 .checkbox-container:hover input ~ .checkmark {
-  background-color: var(--border-hover);
+  border-color: var(--border-hover);
 }
 
 .checkbox-container input:checked ~ .checkmark {
-  background-color: var(--primary);
-  border-color: var(--primary);
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
 }
 
 .checkmark:after {
@@ -204,6 +364,7 @@
   color: var(--text-body);
 }
 
+/* ─── Submit Button with Shimmer ─── */
 .btn-submit {
   width: 100%;
   padding: 14px;
@@ -211,9 +372,40 @@
   font-weight: 700;
   margin-top: 10px;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Form footer */
+.btn-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+  z-index: -1;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(92, 77, 255, 0.4);
+}
+
+.btn-submit:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-submit:hover::after {
+  transform: translateX(100%);
+}
+
+/* ─── Form Footer ─── */
 .form-footer {
   width: 100%;
   display: flex;
@@ -230,18 +422,30 @@
 
 .register-link {
   font-weight: 700;
-  color: var(--primary);
+  color: var(--text-link);
+  transition: color 0.2s ease;
 }
 
-/* Right Decor Area */
+.register-link:hover {
+  text-decoration: underline;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Right Decorative Area
+   ═══════════════════════════════════════════════════════════════ */
 .decor-container {
   position: relative;
-  background-color: var(--bg-sidebar);
+  z-index: 2;
+  background: linear-gradient(135deg, #090d2a 0%, #030514 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 80px;
   overflow: hidden;
+}
+
+:host-context(.light-theme) .decor-container {
+  background: linear-gradient(135deg, #e0e7ff 0%, #dbeafe 100%);
 }
 
 .decor-overlay {
@@ -250,8 +454,12 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 70% 30%, rgba(92, 77, 255, 0.15) 0%, rgba(0, 0, 0, 0) 60%);
+  background: radial-gradient(circle at 70% 30%, rgba(92, 77, 255, 0.15) 0%, transparent 60%);
   pointer-events: none;
+}
+
+:host-context(.light-theme) .decor-overlay {
+  background: radial-gradient(circle at 70% 30%, rgba(67, 24, 255, 0.06) 0%, transparent 70%);
 }
 
 .decor-content {
@@ -274,6 +482,11 @@
   margin-bottom: 24px;
 }
 
+:host-context(.light-theme) .decor-tag {
+  background-color: rgba(67, 24, 255, 0.1);
+  color: #4318ff;
+}
+
 .decor-content h3 {
   font-size: 2.25rem;
   font-weight: 800;
@@ -282,31 +495,54 @@
   margin-bottom: 16px;
 }
 
+:host-context(.light-theme) .decor-content h3 {
+  color: #1e1b4b;
+}
+
 .decor-content p {
-  color: var(--text-sidebar);
+  color: rgba(160, 174, 192, 0.9);
   font-size: 1.05rem;
   line-height: 1.6;
   margin-bottom: 40px;
 }
 
-/* Floating Card inside Decor */
+:host-context(.light-theme) .decor-content p {
+  color: #475569;
+}
+
+/* ─── Floating Card inside Decor ─── */
 .floating-card {
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   padding: 24px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-  animation: pulse-glow 4s infinite ease-in-out;
+  animation: float-card 6s ease-in-out infinite;
+}
+
+:host-context(.light-theme) .floating-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+}
+
+@keyframes float-card {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 .floating-card .card-title {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-sidebar);
+  color: rgba(160, 174, 192, 0.8);
   text-transform: uppercase;
   margin-bottom: 8px;
+}
+
+:host-context(.light-theme) .floating-card .card-title {
+  color: #6366f1;
 }
 
 .floating-card .card-value {
@@ -316,6 +552,10 @@
   margin-bottom: 16px;
 }
 
+:host-context(.light-theme) .floating-card .card-value {
+  color: #1e1b4b;
+}
+
 .floating-card .card-progress {
   height: 6px;
   width: 100%;
@@ -323,6 +563,10 @@
   border-radius: 3px;
   overflow: hidden;
   margin-bottom: 12px;
+}
+
+:host-context(.light-theme) .floating-card .card-progress {
+  background-color: rgba(0, 0, 0, 0.06);
 }
 
 .floating-card .progress-bar {
@@ -337,32 +581,7 @@
   font-weight: 600;
 }
 
-/* Responsive adjustments */
-@media (max-width: 1024px) {
-  .login-wrapper {
-    grid-template-columns: 1fr;
-  }
-  
-  .decor-container {
-    display: none !important; /* Hide decorative column on tablet & mobile */
-  }
-}
-
-@media (max-width: 480px) {
-  .form-container {
-    padding: 24px;
-  }
-  
-  .form-body {
-    margin: 40px auto;
-  }
-  
-  .form-body h2 {
-    font-size: 1.75rem;
-  }
-}
-
-/* Demo accounts styling */
+/* ─── Demo accounts styling ─── */
 .demo-accounts-section {
   width: 100%;
   margin-top: 32px;
@@ -373,7 +592,7 @@
 .demo-title {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-muted-custom);
   margin-bottom: 12px;
 }
 
@@ -388,16 +607,16 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  background-color: var(--bg-base);
+  background-color: var(--bg-card-solid);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   text-align: right;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   cursor: pointer;
 }
 
 .demo-acc-btn:hover {
-  border-color: var(--primary);
+  border-color: var(--accent-color);
   background-color: var(--primary-light);
   transform: translateY(-2px);
 }
@@ -416,7 +635,7 @@
 
 .acc-email {
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: var(--text-muted-custom);
   font-family: monospace;
 }
 
@@ -427,12 +646,25 @@
   border-radius: 4px;
   text-transform: uppercase;
   background-color: var(--border);
-  color: var(--text-muted);
+  color: var(--text-muted-custom);
 }
 
 .demo-acc-btn:hover .role-badge {
-  background-color: var(--primary);
+  background-color: var(--accent-color);
   color: white;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Responsive
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .login-wrapper {
+    grid-template-columns: 1fr;
+  }
+  
+  .decor-container {
+    display: none !important;
+  }
 }
 
 @media (max-width: 640px) {
@@ -441,3 +673,25 @@
   }
 }
 
+@media (max-width: 480px) {
+  .form-container {
+    padding: 20px 16px;
+  }
+  
+  .form-body {
+    padding: 24px;
+  }
+  
+  .form-body h2 {
+    font-size: 1.75rem;
+  }
+}
+
+@keyframes formSlideUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.login-form {
+  animation: formSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}

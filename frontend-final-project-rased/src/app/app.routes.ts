@@ -17,6 +17,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/shared/register-company/register-company').then(m => m.RegisterCompany)
   },
   {
+    path: 'forgot-password',
+    loadComponent: () => import('./pages/shared/forgot-password/forgot-password').then(m => m.ForgotPassword)
+  },
+  {
     path: 'unauthorized',
     loadComponent: () => import('./pages/shared/unauthorized/unauthorized').then(m => m.Unauthorized)
   },

@@ -1,4 +1,11 @@
 <div class="register-wrapper">
+  <!-- Background Blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
   <!-- Left Side: Form Container -->
   <div class="form-container">
     <div class="form-header">
@@ -7,24 +14,30 @@
         <span>{{ i18n.t('common.back') }}</span>
       </a>
       
-      <div class="brand-badge">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M2 17L12 22L22 17" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M2 12L12 17L22 12" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <defs>
-            <linearGradient id="reg-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#8b5cf6" />
-              <stop offset="1" stop-color="#5c4dff" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <span class="brand-text">{{ i18n.t('sidebar.brand') }}</span>
+      <div class="header-actions" style="display: flex; align-items: center; gap: 16px;">
+        <button type="button" class="lang-toggle-btn" (click)="i18n.toggleLang()" style="background: none; border: none; color: var(--text-muted-custom); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='var(--text-muted-custom)'">
+          {{ i18n.currentLang() === 'ar' ? 'English' : 'العربية' }}
+        </button>
+
+        <div class="brand-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="url(#reg-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="reg-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#5c4dff" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-text">{{ i18n.t('sidebar.brand') }}</span>
+        </div>
       </div>
     </div>
 
     <div class="form-body animate-fade-in">
-      <h2>{{ i18n.t('auth.register.title') }} 🚀</h2>
+      <h2>{{ i18n.t('auth.register.title') }}</h2>
       <p class="subtitle">{{ i18n.t('auth.register.subtitle') }}</p>
 
       <form class="register-form" (ngSubmit)="onSubmit()">
