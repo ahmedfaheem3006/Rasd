@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, inject, signal, ViewEncapsulation } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { I18nService } from '../../../services/i18n.service';
 import { ThemeService } from '../../../services/theme.service';
 
@@ -9,7 +11,7 @@ import { TypewriterDirective } from './directives/typewriter.directive';
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [RouterLink, CommonModule, TypewriterDirective],
+  imports: [RouterLink, CommonModule, FormsModule, TypewriterDirective],
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.css',
   encapsulation: ViewEncapsulation.None
@@ -17,6 +19,7 @@ import { TypewriterDirective } from './directives/typewriter.directive';
 export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
   i18n = inject(I18nService);
   themeService = inject(ThemeService);
+  http = inject(HttpClient);
 
   isHeaderScrolled = signal(false);
   activeFaqIndex = signal<number | null>(null);
@@ -427,6 +430,50 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
   openSupport() {
     // Simple support action – open mail client or support page
     window.open('mailto:support@rasd.com', '_blank');
+  }
+
+  contactData = { firstName: '', lastName: '', email: '', message: '' };
+  isSubmittingContact = signal(false);
+  contactFeedbackMessage = signal('');
+  contactFeedbackSuccess = signal(true);
+
+  onSubmitContactForm(event: Event) {
+    event.preventDefault();
+    if (!this.contactData.firstName || !this.contactData.lastName || !this.contactData.email || !this.contactData.message) {
+      this.contactFeedbackMessage.set(this.i18n.currentLang() === 'ar' ? 'يرجى ملء جميع الحقول المطلوبة' : 'Please fill all required fields');
+      this.contactFeedbackSuccess.set(false);
+      return;
+    }
+
+    this.isSubmittingContact.set(true);
+    this.contactFeedbackMessage.set('');
+
+    const payload = {
+      firstName: this.contactData.firstName,
+      lastName: this.contactData.lastName,
+      email: this.contactData.email,
+      message: this.contactData.message
+    };
+
+    this.http.post<any>('http://localhost:5092/api/Contact/submit', payload).subscribe({
+      next: (res) => {
+        this.isSubmittingContact.set(false);
+        this.contactFeedbackSuccess.set(true);
+        this.contactFeedbackMessage.set(this.i18n.currentLang() === 'ar' 
+          ? 'تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.' 
+          : 'Your message has been sent successfully! We will contact you soon.');
+        // Reset form
+        this.contactData = { firstName: '', lastName: '', email: '', message: '' };
+      },
+      error: (err) => {
+        this.isSubmittingContact.set(false);
+        this.contactFeedbackSuccess.set(false);
+        const errMsg = err.error?.message || (this.i18n.currentLang() === 'ar' 
+          ? 'حدث خطأ أثناء إرسال الرسالة، يرجى المحاولة لاحقاً.' 
+          : 'An error occurred while sending the message. Please try again later.');
+        this.contactFeedbackMessage.set(errMsg);
+      }
+    });
   }
 
   // --- Testimonials Carousel Logic ---
