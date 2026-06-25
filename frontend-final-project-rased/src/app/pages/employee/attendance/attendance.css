@@ -39,3 +39,32 @@
 .badge-muted { background: var(--border-light); color: var(--text-muted); }
 @media (max-width: 1200px) { .stats-grid, .today-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .stats-grid, .today-grid { grid-template-columns: 1fr; } .page-header { flex-direction: column; align-items: flex-start; gap: 16px; } }
+
+@media (max-width: 480px) {
+  .page-container { gap: 20px; }
+  .stat-card { padding: 14px; gap: 12px; }
+  .stat-icon { width: 34px; height: 34px; }
+  .stat-value { font-size: 1.2rem; }
+  .stat-title { font-size: 0.75rem; }
+  .today-item { padding: 12px; }
+  .today-value { font-size: 1.1rem; }
+  .today-label { font-size: 0.72rem; }
+  .btn-clock { font-size: 0.82rem; padding: 12px; }
+  .data-table th, .data-table td { padding: 10px 14px; font-size: 0.78rem; }
+  .header-info h1 { font-size: 1.2rem; }
+}
+
+@media (max-width: 375px) {
+  .stat-card { padding: 10px; gap: 8px; }
+  .stat-icon { width: 28px; height: 28px; }
+  .stat-value { font-size: 1.05rem; }
+  .data-table th, .data-table td { padding: 8px 10px; font-size: 0.72rem; }
+  .header-info h1 { font-size: 1.1rem; }
+  .today-value { font-size: 1rem; }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 { font-size: 1rem; }
+  .stat-value { font-size: 0.95rem; }
+  .data-table th, .data-table td { padding: 6px 8px; font-size: 0.65rem; }
+}

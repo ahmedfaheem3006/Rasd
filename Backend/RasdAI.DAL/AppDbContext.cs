@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
     public DbSet<Note> Notes { get; set; } = null!;
     public DbSet<AIConversation> AIConversations { get; set; } = null!;
     public DbSet<SupportIssue> SupportIssues { get; set; } = null!;
+    public DbSet<LeaveRequest> LeaveRequests { get; set; } = null!;
     public DbSet<ContactMessage> ContactMessages { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -229,6 +230,36 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // 12. LeaveRequests configuration
+        modelBuilder.Entity<LeaveRequest>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.LeaveType).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Reason).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.RejectionReason).HasColumnType("nvarchar(max)");
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany()
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Employee)
+                .WithMany()
+                .HasForeignKey(e => e.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Role)
+                .WithMany()
+                .HasForeignKey(e => e.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.ApprovedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.ApprovedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         // ==========================================
         // DATA SEEDING (للتجربة والتهيئة الأولية)
         // ==========================================
@@ -274,6 +305,51 @@ public class AppDbContext : DbContext
                 Email = "faheem.admin@gmail.com",
                 PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
             }
+        );
+
+        // ==========================================
+        // DEMO SEED DATA للمعاينة والتجربة
+        // ==========================================
+        var demoTenantId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        modelBuilder.Entity<Tenant>().HasData(
+            new Tenant
+            {
+                TenantId = demoTenantId,
+                Name = "شركة رصد للتطوير والاستشارات",
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                IsActive = true,
+                Price = 499.99m,
+                AiLimit = 1000,
+                IsCrmEnabled = true,
+                IsInvoicesEnabled = true,
+                IsTasksEnabled = true,
+                IsMeetingsEnabled = true,
+                IsAiEnabled = true
+            }
+        );
+
+        var demoPassHash = "jZae727K08KaOmKSgOaGzww/XVqGr/PKEgIMkjrcbJI="; // SHA256("123456")
+
+        modelBuilder.Entity<User>().HasData(
+            new User { Id = 100, TenantId = demoTenantId, RoleId = 2, FullName = "أحمد فهيم (المالك)", Email = "owner@rasd.com", PasswordHash = demoPassHash },
+            new User { Id = 101, TenantId = demoTenantId, RoleId = 5, FullName = "عمر البائع (مندوب مبيعات)", Email = "sales@rasd.com", PasswordHash = demoPassHash },
+            new User { Id = 102, TenantId = demoTenantId, RoleId = 3, FullName = "منى الحسابات (المحاسب)", Email = "accountant@rasd.com", PasswordHash = demoPassHash },
+            new User { Id = 103, TenantId = demoTenantId, RoleId = 4, FullName = "محمد المبيعات (مدير المبيعات)", Email = "salesmgr@rasd.com", PasswordHash = demoPassHash }
+        );
+
+        modelBuilder.Entity<Client>().HasData(
+            new Client { Id = 100, TenantId = demoTenantId, CreatedByUserId = 101, Name = "شركة المقاولات العربية", Email = "contact@arabian.com", Phone = "01099998888", CreatedAt = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc) },
+            new Client { Id = 101, TenantId = demoTenantId, CreatedByUserId = 101, Name = "مجموعة الفتح التجارية", Email = "info@alfath.com", Phone = "01288887777", CreatedAt = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Deal>().HasData(
+            new Deal { Id = 100, TenantId = demoTenantId, ClientId = 100, AssignedUserId = 101, Amount = 150000m, Status = "Won", CreatedAt = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc) },
+            new Deal { Id = 101, TenantId = demoTenantId, ClientId = 101, AssignedUserId = 101, Amount = 75000m, Status = "Won", CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Invoice>().HasData(
+            new Invoice { Id = 100, TenantId = demoTenantId, DealId = 100, TotalAmount = 150000m, Status = "Paid", DueDate = new DateTime(2026, 4, 15, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 101, TenantId = demoTenantId, DealId = 101, TotalAmount = 75000m, Status = "Paid", DueDate = new DateTime(2026, 6, 10, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc) }
         );
 
         // Seed SupportIssues

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -19,6 +19,8 @@ export class Navbar implements OnInit {
   themeService = inject(ThemeService);
   i18n = inject(I18nService);
   notificationService = inject(NotificationService);
+
+  @Output() toggleSidebar = new EventEmitter<void>();
 
   currentUser = this.authService.currentUser;
   currentTitle = 'sidebar.dashboard';

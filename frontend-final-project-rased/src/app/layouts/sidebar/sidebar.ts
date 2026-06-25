@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, effect } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { I18nService } from '../../services/i18n.service';
@@ -19,6 +19,18 @@ export class Sidebar {
   role = this.authService.userRole;
   isCollapsed = signal(false);
   isMobileOpen = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (this.isMobileOpen()) {
+        document.body.style.overflow = 'hidden';
+        document.body.classList.add('mobile-drawer-open');
+      } else {
+        document.body.style.overflow = '';
+        document.body.classList.remove('mobile-drawer-open');
+      }
+    });
+  }
 
   logout() {
     this.authService.logout();
