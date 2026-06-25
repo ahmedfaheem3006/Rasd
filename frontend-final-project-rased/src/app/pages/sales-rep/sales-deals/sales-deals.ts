@@ -2,6 +2,7 @@ import { Component, signal, ViewChild, ElementRef, effect, Renderer2, HostListen
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ThemeService } from '../../../services/theme.service';
+import { I18nService } from '../../../services/i18n.service';
 
 interface Deal {
   id: number;
@@ -18,6 +19,7 @@ interface Deal {
   styleUrl: './sales-deals.css'
 })
 export class SalesDeals {
+  public i18n = inject(I18nService);
   private renderer = inject(Renderer2);
   private themeService = inject(ThemeService);
 
@@ -47,19 +49,19 @@ export class SalesDeals {
   }
 
   deals = signal<Deal[]>([
-    { id: 1, client: 'مجموعة التكامل التقني', value: 12500, date: 'اليوم', stage: 'prospects' },
-    { id: 2, client: 'شركة الأمل للاستشارات', value: 8800, date: 'أمس', stage: 'prospects' },
-    { id: 3, client: 'سعودي كورب للخدمات', value: 24000, date: 'اليوم', stage: 'negotiation' },
-    { id: 4, client: 'منظومة الأعمال الذكية', value: 18500, date: '10 يونيو', stage: 'negotiation' },
-    { id: 5, client: 'الشركة الوطنية للحلول', value: 15000, date: 'أمس', stage: 'proposal' },
-    { id: 6, client: 'شركة الفوزان للتوزيع', value: 31000, date: '5 يونيو', stage: 'closed' }
+    { id: 1, client: 'Al-Takamul Al-Taqani Group', value: 12500, date: 'today', stage: 'prospects' },
+    { id: 2, client: 'Al-Amal Consulting Company', value: 8800, date: 'yesterday', stage: 'prospects' },
+    { id: 3, client: 'Saudi Corp Services', value: 24000, date: 'today', stage: 'negotiation' },
+    { id: 4, client: 'Smart Business Systems', value: 18500, date: '10 Jun', stage: 'negotiation' },
+    { id: 5, client: 'National Solutions Company', value: 15000, date: 'yesterday', stage: 'proposal' },
+    { id: 6, client: 'Al-Fozan Distribution', value: 31000, date: '5 Jun', stage: 'closed' }
   ]);
 
   stages = [
-    { key: 'prospects', name: 'العملاء المحتملون', color: 'primary' },
-    { key: 'negotiation', name: 'مرحلة التفاوض', color: 'warning' },
-    { key: 'proposal', name: 'إرسال العروض', color: 'info' },
-    { key: 'closed', name: 'الصفقات المغلقة', color: 'success' }
+    { key: 'prospects', name: 'sales_deals.stage.prospects', color: 'primary' },
+    { key: 'negotiation', name: 'sales_deals.stage.negotiation', color: 'warning' },
+    { key: 'proposal', name: 'sales_deals.stage.proposal', color: 'info' },
+    { key: 'closed', name: 'sales_deals.stage.closed', color: 'success' }
   ];
 
   isModalOpen = signal(false);
@@ -119,7 +121,7 @@ export class SalesDeals {
 
   addDeal() {
     if (!this.newClient || !this.newValue) {
-      alert('يرجى إدخال اسم العميل وقيمة الصفقة');
+      alert(this.i18n.t('sales_deals.alert.validate'));
       return;
     }
 
@@ -129,7 +131,7 @@ export class SalesDeals {
       id: Date.now(),
       client: this.newClient,
       value: this.newValue,
-      date: 'اليوم',
+      date: 'today',
       stage: this.newStage
     };
 
@@ -140,10 +142,15 @@ export class SalesDeals {
     }, 600);
   }
 
+  getDateLabel(date: string): string {
+    if (date === 'today') return this.i18n.t('dashboard.today');
+    if (date === 'yesterday') return this.i18n.t('dashboard.yesterday');
+    return date;
+  }
+
   private resetForm() {
     this.newClient = '';
     this.newValue = null;
     this.newStage = 'prospects';
   }
 }
-

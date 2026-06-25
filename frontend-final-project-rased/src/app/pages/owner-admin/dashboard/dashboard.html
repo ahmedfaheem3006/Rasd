@@ -52,8 +52,8 @@
             <span class="stat-desc">
               {{ 
                 stat.color === 'primary' ? i18n.t('dashboard.since_last_month') :
-                stat.color === 'warning' ? (i18n.currentLang() === 'ar' ? 'بانتظار السداد الفوري' : 'Awaiting payment') :
-                stat.color === 'success' ? (i18n.currentLang() === 'ar' ? 'متوسط حضور الموظفين' : 'Avg employee attendance') :
+                stat.color === 'warning' ? i18n.t('dashboard.stat.desc.awaiting_payment') :
+                stat.color === 'success' ? i18n.t('dashboard.stat.desc.avg_attendance') :
                 stat.desc
               }}
             </span>

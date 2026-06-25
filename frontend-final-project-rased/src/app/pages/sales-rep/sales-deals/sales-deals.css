@@ -1,5 +1,4 @@
 .pipeline-container {
-  direction: rtl;
   display: flex;
   flex-direction: column;
   gap: 30px;
@@ -41,7 +40,7 @@
 
 .pipeline-stat-card {
   background-color: var(--bg-card);
-  border-right: 4px solid var(--border);
+  border-inline-start: 4px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 16px 20px;
   box-shadow: var(--shadow-sm);
@@ -50,10 +49,10 @@
   gap: 6px;
 }
 
-.pipeline-stat-card.border-primary { border-right-color: var(--primary); }
-.pipeline-stat-card.border-warning { border-right-color: var(--warning); }
-.pipeline-stat-card.border-info { border-right-color: var(--info); }
-.pipeline-stat-card.border-success { border-right-color: var(--success); }
+.pipeline-stat-card.border-primary { border-inline-start-color: var(--primary); }
+.pipeline-stat-card.border-warning { border-inline-start-color: var(--warning); }
+.pipeline-stat-card.border-info { border-inline-start-color: var(--info); }
+.pipeline-stat-card.border-success { border-inline-start-color: var(--success); }
 
 .pstat-label {
   font-size: 0.8rem;
@@ -203,6 +202,10 @@
   border-color: var(--primary);
 }
 
+html[dir="rtl"] .k-btn svg {
+  transform: scaleX(-1);
+}
+
 .empty-column-state {
   text-align: center;
   padding: 30px 10px;
@@ -287,7 +290,7 @@
   transition:
     opacity 0.25s ease,
     transform 0.25s ease !important;
-  direction: rtl !important;
+  direction: inherit !important;
 }
 
 .premium-modal::after {

@@ -3,7 +3,6 @@ import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 import { catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
 import { ToastService } from '../services/toast.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -15,9 +14,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const publicUrls = ['/api/auth/login', '/api/auth/forgot-password', '/api/auth/verify-otp', '/api/auth/reset-password'];
   const isPublic = publicUrls.some(url => req.url.toLowerCase().includes(url.toLowerCase()));
 
-  let authReq = req;
   if (token && !isPublic) {
-    authReq = req.clone({
+    const authReq = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`
       }
@@ -33,15 +31,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => err);
       })
     );
-  };
+  }
 
-//   return next(authReq).pipe(
-//     catchError((error: HttpErrorResponse) => {
-//       if (error.status === 401) {
-//         // Automatically logout and redirect to login if token is expired or unauthorized
-//         authService.logout();
-//       }
-//       return throwError(() => error);
-//     })
-//   );
-// };
+  return next(req);
+};

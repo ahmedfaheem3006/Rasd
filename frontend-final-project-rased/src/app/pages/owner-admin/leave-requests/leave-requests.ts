@@ -5,6 +5,7 @@ import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
 import { LeaveService } from '../../../services/leave.service';
 import { ThemeService } from '../../../services/theme.service';
+import { I18nService } from '../../../services/i18n.service';
 
 interface PremiumStatCard {
   label: string;
@@ -23,6 +24,7 @@ interface PremiumStatCard {
   styleUrl: './leave-requests.css'
 })
 export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
+  public i18n = inject(I18nService);
   private toastService = inject(ToastService);
   private authService = inject(AuthService);
   private leaveService = inject(LeaveService);
@@ -317,20 +319,20 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
     const approved = list.filter(r => r.status === 'Approved').length;
     const rejected = list.filter(r => r.status === 'Rejected').length;
     this.stats.set([
-      { label: 'إجمالي الطلبات', value: total, color: 'primary' },
-      { label: 'قيد الانتظار', value: pending, color: 'warning' },
-      { label: 'معتمدة', value: approved, color: 'success' },
-      { label: 'مرفوضة', value: rejected, color: 'danger' },
+      { label: 'leaves.stats.total', value: total, color: 'primary' },
+      { label: 'leaves.stats.pending', value: pending, color: 'warning' },
+      { label: 'leaves.stats.approved', value: approved, color: 'success' },
+      { label: 'leaves.stats.rejected', value: rejected, color: 'danger' },
     ]);
     this.startCardAnimation();
   }
 
   private getIconForLabel(label: string): string {
     switch (label) {
-      case 'إجمالي الطلبات': return 'fa-clipboard-list';
-      case 'قيد الانتظار': return 'fa-clock';
-      case 'معتمدة': return 'fa-circle-check';
-      case 'مرفوضة': return 'fa-circle-xmark';
+      case 'leaves.stats.total': return 'fa-clipboard-list';
+      case 'leaves.stats.pending': return 'fa-clock';
+      case 'leaves.stats.approved': return 'fa-circle-check';
+      case 'leaves.stats.rejected': return 'fa-circle-xmark';
       default: return 'fa-chart-simple';
     }
   }
@@ -358,11 +360,11 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
       this.premiumStats.set(targetCards.map(c => {
         const currentValue = Math.round(c.value * eased);
         let trendText = '';
-        if (c.label !== 'إجمالي الطلبات') {
+        if (c.label !== 'leaves.stats.total') {
           const pct = c.value > 0 && total > 0 ? Math.round(c.value / total * 100) : 0;
           trendText = `${pct}%`;
         } else {
-          trendText = 'الإجمالي';
+          trendText = this.i18n.t('leaves.error.stats_total');
         }
         return { ...c, displayValue: currentValue, trendLabel: trendText, trendUp: true };
       }));

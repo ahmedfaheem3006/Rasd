@@ -1,14 +1,14 @@
 <div class="page-container">
   <header class="page-header animate-fade-in">
     <div class="header-info">
-      <div class="breadcrumbs">الإدارة / طلبات الإجازات</div>
-      <h1>طلبات الإجازات</h1>
-      <p class="subtitle">مراجعة واعتماد طلبات الإجازات الواردة من موظفي الشركة</p>
+      <div class="breadcrumbs">{{ i18n.t('leaves.breadcrumbs') }}</div>
+      <h1>{{ i18n.t('leaves.title') }}</h1>
+      <p class="subtitle">{{ i18n.t('leaves.subtitle') }}</p>
     </div>
     <div class="header-actions">
       <button class="btn btn-primary" (click)="openModal()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>طلب إجازة جديد</span>
+        <span>{{ i18n.t('leaves.btn.new') }}</span>
       </button>
     </div>
   </header>
@@ -46,7 +46,7 @@
               </span>
             </div>
             <div class="premium-stat-value">{{ card.displayValue }}</div>
-            <div class="premium-stat-label">{{ card.label }}</div>
+            <div class="premium-stat-label">{{ i18n.t(card.label) }}</div>
           </div>
         </div>
       }
@@ -57,19 +57,19 @@
   <div class="card animate-reveal">
     <div class="card-header">
       <div>
-        <h3>قائمة طلبات الإجازة</h3>
-        <p class="subtitle">جميع الطلبات المقدمة مرتبة حسب تاريخ التقديم</p>
+        <h3>{{ i18n.t('leaves.list.title') }}</h3>
+        <p class="subtitle">{{ i18n.t('leaves.list.subtitle') }}</p>
       </div>
       <div class="filters-row">
         <div class="search-box">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" placeholder="بحث..." (input)="onSearch($event)" />
+          <input type="text" [placeholder]="i18n.t('leaves.search.placeholder')" (input)="onSearch($event)" />
         </div>
         <div class="filter-tabs">
-          <button class="filter-tab" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">الكل</button>
-          <button class="filter-tab" [class.active]="activeFilter() === 'Pending'" (click)="setFilter('Pending')">قيد الانتظار</button>
-          <button class="filter-tab" [class.active]="activeFilter() === 'Approved'" (click)="setFilter('Approved')">معتمدة</button>
-          <button class="filter-tab" [class.active]="activeFilter() === 'Rejected'" (click)="setFilter('Rejected')">مرفوضة</button>
+          <button class="filter-tab" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">{{ i18n.t('leaves.filter.all') }}</button>
+          <button class="filter-tab" [class.active]="activeFilter() === 'Pending'" (click)="setFilter('Pending')">{{ i18n.t('leaves.filter.pending') }}</button>
+          <button class="filter-tab" [class.active]="activeFilter() === 'Approved'" (click)="setFilter('Approved')">{{ i18n.t('leaves.filter.approved') }}</button>
+          <button class="filter-tab" [class.active]="activeFilter() === 'Rejected'" (click)="setFilter('Rejected')">{{ i18n.t('leaves.filter.rejected') }}</button>
         </div>
       </div>
     </div>
@@ -77,14 +77,14 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>الموظف</th>
-            <th>نوع الإجازة</th>
-            <th>من</th>
-            <th>إلى</th>
-            <th>الأيام</th>
-            <th>تاريخ التقديم</th>
-            <th>الحالة</th>
-            <th>الإجراءات</th>
+            <th>{{ i18n.t('leaves.table.employee') }}</th>
+            <th>{{ i18n.t('leaves.table.type') }}</th>
+            <th>{{ i18n.t('leaves.table.from') }}</th>
+            <th>{{ i18n.t('leaves.table.to') }}</th>
+            <th>{{ i18n.t('leaves.table.days') }}</th>
+            <th>{{ i18n.t('leaves.table.date') }}</th>
+            <th>{{ i18n.t('leaves.table.status') }}</th>
+            <th>{{ i18n.t('leaves.table.actions') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -93,7 +93,7 @@
               <td colspan="8" style="text-align:center;padding:40px">
                 <div class="table-state">
                   <i class="fa-solid fa-spinner fa-spin"></i>
-                  <p>جاري تحميل الطلبات...</p>
+                  <p>{{ i18n.t('leaves.loading') }}</p>
                 </div>
               </td>
             </tr>
@@ -102,7 +102,7 @@
               <td colspan="8" style="text-align:center;padding:40px">
                 <div class="table-state">
                   <i class="fa-solid fa-inbox"></i>
-                  <p>لا توجد طلبات إجازة</p>
+                  <p>{{ i18n.t('leaves.no_data') }}</p>
                 </div>
               </td>
             </tr>
@@ -121,28 +121,28 @@
                 <td><span class="leave-type-badge">{{ translateLeaveType(req.leaveType) }}</span></td>
                 <td class="text-muted">{{ formatDate(req.startDate) }}</td>
                 <td class="text-muted">{{ formatDate(req.endDate) }}</td>
-                <td><span class="days-badge">{{ req.totalDays }} أيام</span></td>
+                <td><span class="days-badge">{{ req.totalDays }} {{ i18n.t('leaves.days') }}</span></td>
                 <td class="text-muted">{{ formatDate(req.createdAt) }}</td>
                 <td>
                   @if (req.status === 'Approved') {
-                    <span class="badge badge-success">معتمدة</span>
+                    <span class="badge badge-success">{{ i18n.t('leaves.status.approved') }}</span>
                   } @else if (req.status === 'Pending') {
-                    <span class="badge badge-warning">قيد الانتظار</span>
+                    <span class="badge badge-warning">{{ i18n.t('leaves.status.pending') }}</span>
                   } @else {
-                    <span class="badge badge-danger">مرفوضة</span>
+                    <span class="badge badge-danger">{{ i18n.t('leaves.status.rejected') }}</span>
                   }
                 </td>
                 <td>
                   <div class="action-btns">
                     @if (req.status === 'Pending') {
-                      <button class="action-btn approve" title="اعتماد" (click)="onApproveLeave(req)">
+                      <button class="action-btn approve" [title]="i18n.t('leaves.action.approve')" (click)="onApproveLeave(req)">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                       </button>
-                      <button class="action-btn reject" title="رفض" (click)="onRejectLeave(req)">
+                      <button class="action-btn reject" [title]="i18n.t('leaves.action.reject')" (click)="onRejectLeave(req)">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                       </button>
                     }
-                    <button class="action-btn delete" title="حذف" (click)="onDeleteRequest(req)">
+                    <button class="action-btn delete" [title]="i18n.t('leaves.action.delete')" (click)="onDeleteRequest(req)">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                   </div>
@@ -155,9 +155,9 @@
     </div>
     @if (totalPages() > 1) {
       <div class="pagination">
-        <button class="page-btn" [class.disabled]="currentPage() === 1" (click)="prevPage()">السابق</button>
-        <span class="page-info">صفحة {{ currentPage() }} من {{ totalPages() }}</span>
-        <button class="page-btn" [class.disabled]="currentPage() === totalPages()" (click)="nextPage()">التالي</button>
+        <button class="page-btn" [class.disabled]="currentPage() === 1" (click)="prevPage()">{{ i18n.t('leaves.pagination.prev') }}</button>
+        <span class="page-info">{{ i18n.currentLang() === 'ar' ? 'صفحة ' + currentPage() + ' من ' + totalPages() : 'Page ' + currentPage() + ' of ' + totalPages() }}</span>
+        <button class="page-btn" [class.disabled]="currentPage() === totalPages()" (click)="nextPage()">{{ i18n.t('leaves.pagination.next') }}</button>
       </div>
     }
   </div>
@@ -167,7 +167,7 @@
      ADD LEAVE REQUEST MODAL — Premium Enterprise Design
      ═══════════════════════════════════════════════ -->
 <div #modalOverlay class="premium-modal-overlay" [class.active]="showModal()" [class.light]="isLightTheme" (click)="closeModal()">
-  <div #premiumModal class="premium-modal" [class.active]="showModal()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="تقديم طلب إجازة للموظف">
+  <div #premiumModal class="premium-modal" [class.active]="showModal()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="i18n.t('leaves.add_aria')">
 
     <!-- ═══ Header ═══ -->
     <div class="premium-header">
@@ -176,8 +176,8 @@
           <i class="fa-solid fa-file-signature"></i>
         </div>
         <div class="premium-header-text">
-          <h2 class="premium-title">تقديم طلب إجازة للموظف</h2>
-          <p class="premium-subtitle">تسجيل وتوثيق طلب إجازة جديد في النظام</p>
+          <h2 class="premium-title">{{ i18n.t('leaves.modal.title') }}</h2>
+          <p class="premium-subtitle">{{ i18n.t('leaves.modal.subtitle') }}</p>
         </div>
       </div>
       <button class="premium-close-btn" (click)="closeModal()" type="button">
@@ -192,7 +192,7 @@
 
         <!-- Employee Autocomplete -->
         <div class="form-group-modal">
-          <label><i class="fa-solid fa-user"></i> اسم الموظف</label>
+          <label><i class="fa-solid fa-user"></i> {{ i18n.t('leaves.form.employee') }}</label>
           <div class="autocomplete-wrapper">
             <div class="input-wrapper">
               <i class="fa-solid fa-user-tag input-icon"></i>
@@ -200,7 +200,7 @@
                 [ngModel]="searchTerm()"
                 (ngModelChange)="onSearchInput($event)"
                 name="employeeSearch" required
-                placeholder="ابحث باسم الموظف..."
+                [placeholder]="i18n.t('leaves.form.search_employee')"
                 autocomplete="off"
                 (focus)="onSearchFocus()" (blur)="onSearchBlur()"
                 (keydown)="onDropdownKeydown($event)">
@@ -225,7 +225,7 @@
                 } @else {
                   <div class="autocomplete-empty">
                     <i class="fa-solid fa-user-slash"></i>
-                    <span>لا يوجد موظف بهذا الاسم في النظام</span>
+                    <span>{{ i18n.t('leaves.form.no_employee') }}</span>
                   </div>
                 }
               </div>
@@ -241,24 +241,24 @@
 
         <!-- Role (read-only) -->
         <div class="form-group-modal">
-          <label><i class="fa-solid fa-briefcase"></i> الدور الوظيفي</label>
+          <label><i class="fa-solid fa-briefcase"></i> {{ i18n.t('leaves.form.role') }}</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-id-card input-icon"></i>
-            <input type="text" [ngModel]="newRole" name="newRole" readonly class="role-readonly" placeholder="اختر موظفاً أولاً">
+            <input type="text" [ngModel]="newRole" name="newRole" readonly class="role-readonly" [placeholder]="i18n.t('leaves.form.role_placeholder')">
           </div>
         </div>
 
         <!-- Leave Type -->
         <div class="form-group-modal">
-          <label><i class="fa-solid fa-business-time"></i> نوع الإجازة</label>
+          <label><i class="fa-solid fa-business-time"></i> {{ i18n.t('leaves.form.type') }}</label>
           <div class="input-wrapper select-wrapper">
             <i class="fa-solid fa-clock-rotate-left input-icon"></i>
             <select [(ngModel)]="newType" name="newType">
-              <option>إجازة سنوية</option>
-              <option>إجازة مرضية</option>
-              <option>إجازة طارئة</option>
-              <option>إجازة شخصية</option>
-              <option>إجازة غير مدفوعة</option>
+              <option>{{ i18n.t('leaves.type.annual') }}</option>
+              <option>{{ i18n.t('leaves.type.sick') }}</option>
+              <option>{{ i18n.t('leaves.type.emergency') }}</option>
+              <option>{{ i18n.t('leaves.type.personal') }}</option>
+              <option>{{ i18n.t('leaves.type.unpaid') }}</option>
             </select>
             <i class="fa-solid fa-chevron-down select-arrow"></i>
           </div>
@@ -266,7 +266,7 @@
 
         <!-- Start Date -->
         <div class="form-group-modal">
-          <label><i class="fa-solid fa-calendar-days"></i> تاريخ البدء (من)</label>
+          <label><i class="fa-solid fa-calendar-days"></i> {{ i18n.t('leaves.form.start_date') }}</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-calendar-plus input-icon"></i>
             <input type="date" [(ngModel)]="newStartDate" name="newStartDate" required>
@@ -275,7 +275,7 @@
 
         <!-- End Date -->
         <div class="form-group-modal">
-          <label><i class="fa-solid fa-calendar-days"></i> تاريخ الانتهاء (إلى)</label>
+          <label><i class="fa-solid fa-calendar-days"></i> {{ i18n.t('leaves.form.end_date') }}</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-calendar-minus input-icon"></i>
             <input type="date" [(ngModel)]="newEndDate" name="newEndDate" required>
@@ -284,10 +284,10 @@
 
         <!-- Reason -->
         <div class="form-group-modal">
-          <label><i class="fa-solid fa-pen"></i> سبب الإجازة</label>
+          <label><i class="fa-solid fa-pen"></i> {{ i18n.t('leaves.form.reason') }}</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-align-left input-icon"></i>
-            <input type="text" [(ngModel)]="newReason" name="newReason" placeholder="سبب الإجازة (اختياري)">
+            <input type="text" [(ngModel)]="newReason" name="newReason" [placeholder]="i18n.t('leaves.form.reason') + ' (' + i18n.t('common.optional') + ')'">
           </div>
         </div>
       </div>
@@ -296,15 +296,15 @@
       <div class="premium-footer">
         <button type="button" class="premium-btn premium-btn-ghost" (click)="closeModal()">
           <i class="fa-solid fa-xmark"></i>
-          إلغاء
+          {{ i18n.t('common.cancel') }}
         </button>
         <button type="submit" class="premium-btn premium-btn-primary" [disabled]="isSubmitting()">
           @if (isSubmitting()) {
             <span class="premium-btn-loader"></span>
-            جاري التقديم...
+            {{ i18n.t('common.loading') }}
           } @else {
             <i class="fa-solid fa-paper-plane"></i>
-            تقديم الطلب
+            {{ i18n.t('common.submit') }}
           }
         </button>
       </div>

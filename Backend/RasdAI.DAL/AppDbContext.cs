@@ -387,6 +387,30 @@ public class AppDbContext : DbContext
             new Invoice { Id = 101, TenantId = demoTenantId, DealId = 101, TotalAmount = 75000m, Status = "Paid", DueDate = new DateTime(2026, 6, 10, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc) }
         );
 
+        // ==========================================
+        // JOE TENANT SEED DATA
+        // ==========================================
+        var joeTenantId = Guid.Parse("76E445E1-6232-431E-A152-15A18C36E1A9");
+        var joePassHash = "0ocFH8CB123YXvwpHXdNY00CYOXsehVfYI7i3qOWcGY="; // SHA256("123456") placeholder
+
+        modelBuilder.Entity<Client>().HasData(
+            new Client { Id = 102, TenantId = joeTenantId, CreatedByUserId = 7, Name = "شركة التقنية المتطورة", Email = "info@techco.com", Phone = "+966501234567", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Client { Id = 103, TenantId = joeTenantId, CreatedByUserId = 7, Name = "مؤسسة الخدمات اللوجستية", Email = "contact@logistics.com", Phone = "+966507654321", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Deal>().HasData(
+            new Deal { Id = 102, TenantId = joeTenantId, ClientId = 102, AssignedUserId = 19, Amount = 200000m, Status = "Won", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Deal { Id = 103, TenantId = joeTenantId, ClientId = 102, AssignedUserId = 20, Amount = 85000m, Status = "Proposal", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Deal { Id = 104, TenantId = joeTenantId, ClientId = 103, AssignedUserId = null, Amount = 120000m, Status = "Contacted", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Invoice>().HasData(
+            new Invoice { Id = 102, TenantId = joeTenantId, DealId = 102, TotalAmount = 200000m, Status = "Paid", DueDate = new DateTime(2026, 7, 25, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 103, TenantId = joeTenantId, DealId = 102, TotalAmount = 50000m, Status = "Unpaid", DueDate = new DateTime(2026, 7, 10, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 104, TenantId = joeTenantId, DealId = 103, TotalAmount = 85000m, Status = "Unpaid", DueDate = new DateTime(2026, 8, 9, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 105, TenantId = joeTenantId, DealId = 104, TotalAmount = 120000m, Status = "Overdue", DueDate = new DateTime(2026, 6, 15, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
         // Seed SupportIssues
         modelBuilder.Entity<SupportIssue>().HasData(
             new SupportIssue

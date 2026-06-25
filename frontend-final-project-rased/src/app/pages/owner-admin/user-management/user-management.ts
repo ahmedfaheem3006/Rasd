@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 import { ThemeService } from '../../../services/theme.service';
+import { I18nService } from '../../../services/i18n.service';
 
 interface PremiumStatCard {
   label: string;
@@ -30,6 +31,7 @@ interface RoleCard {
   styleUrl: './user-management.css'
 })
 export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
+  public i18n = inject(I18nService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private themeService = inject(ThemeService);
@@ -213,10 +215,10 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
         if (res && res.success && res.data) {
           const d = res.data;
           const cards = [
-            { label: 'إجمالي المستخدمين', value: d.totalUsers, color: 'primary' },
-            { label: 'مستخدمون نشطون', value: d.activeUsers, color: 'success' },
-            { label: 'بانتظار التفعيل', value: d.pendingUsers, color: 'warning' },
-            { label: 'أدوار النظام', value: d.rolesCount, color: 'info' },
+            { label: 'users.stats.total', value: d.totalUsers, color: 'primary' },
+            { label: 'users.stats.active', value: d.activeUsers, color: 'success' },
+            { label: 'users.stats.pending', value: d.pendingUsers, color: 'warning' },
+            { label: 'users.stats.roles', value: d.rolesCount, color: 'info' },
           ];
           this.startCardAnimation(cards);
         }
@@ -247,11 +249,11 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
       this.premiumStats.set(targetCards.map(c => {
         const currentValue = Math.round(c.value * eased);
         let trendText = '';
-        if (c.label !== 'إجمالي المستخدمين') {
+        if (c.label !== 'users.stats.total') {
           const pct = c.value > 0 && total > 0 ? Math.round(c.value / total * 100) : 0;
           trendText = `${pct}%`;
         } else {
-          trendText = 'الإجمالي';
+          trendText = this.i18n.t('users.stats.trend_total');
         }
         return { ...c, displayValue: currentValue, trendLabel: trendText, trendUp: true };
       }));
@@ -262,10 +264,10 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
 
   private getIconForLabel(label: string): string {
     switch (label) {
-      case 'إجمالي المستخدمين': return 'fa-users';
-      case 'مستخدمون نشطون': return 'fa-circle-check';
-      case 'بانتظار التفعيل': return 'fa-hourglass-half';
-      case 'أدوار النظام': return 'fa-shield-halved';
+      case 'users.stats.total': return 'fa-users';
+      case 'users.stats.active': return 'fa-circle-check';
+      case 'users.stats.pending': return 'fa-hourglass-half';
+      case 'users.stats.roles': return 'fa-shield-halved';
       default: return 'fa-chart-simple';
     }
   }

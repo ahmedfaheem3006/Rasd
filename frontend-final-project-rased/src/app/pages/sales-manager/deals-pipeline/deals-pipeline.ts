@@ -84,19 +84,19 @@ export class SalesManagerDealsPipeline {
   stages = signal([
     {
       name: 'العملاء المحتملون', color: 'primary', count: 0, value: '$0',
-      deals: []
+      deals: [] as Deal[]
     },
     {
       name: 'مرحلة التفاوض', color: 'warning', count: 0, value: '$0',
-      deals: []
+      deals: [] as Deal[]
     },
     {
       name: 'إرسال العروض', color: 'info', count: 0, value: '$0',
-      deals: []
+      deals: [] as Deal[]
     },
     {
       name: 'الصفقات المغلقة', color: 'success', count: 0, value: '$0',
-      deals: []
+      deals: [] as Deal[]
     },
   ]);
 }

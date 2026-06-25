@@ -116,6 +116,26 @@ namespace RasdAI.DAL.Migrations
                             Name = "مجموعة الفتح التجارية",
                             Phone = "01288887777",
                             TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = 7,
+                            Email = "info@techco.com",
+                            Name = "شركة التقنية المتطورة",
+                            Phone = "+966501234567",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        },
+                        new
+                        {
+                            Id = 103,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = 7,
+                            Email = "contact@logistics.com",
+                            Name = "مؤسسة الخدمات اللوجستية",
+                            Phone = "+966507654321",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
                         });
                 });
 
@@ -239,6 +259,35 @@ namespace RasdAI.DAL.Migrations
                             CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, 0, DateTimeKind.Utc),
                             Status = "Won",
                             TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 102,
+                            Amount = 200000m,
+                            AssignedUserId = 19,
+                            ClientId = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Won",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        },
+                        new
+                        {
+                            Id = 103,
+                            Amount = 85000m,
+                            AssignedUserId = 20,
+                            ClientId = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Proposal",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        },
+                        new
+                        {
+                            Id = 104,
+                            Amount = 120000m,
+                            ClientId = 103,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Contacted",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
                         });
                 });
 
@@ -299,6 +348,46 @@ namespace RasdAI.DAL.Migrations
                             Status = "Paid",
                             TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
                             TotalAmount = 75000m
+                        },
+                        new
+                        {
+                            Id = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 102,
+                            DueDate = new DateTime(2026, 7, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Paid",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 200000m
+                        },
+                        new
+                        {
+                            Id = 103,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 102,
+                            DueDate = new DateTime(2026, 7, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Unpaid",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 50000m
+                        },
+                        new
+                        {
+                            Id = 104,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 103,
+                            DueDate = new DateTime(2026, 8, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Unpaid",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 85000m
+                        },
+                        new
+                        {
+                            Id = 105,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 104,
+                            DueDate = new DateTime(2026, 6, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Overdue",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 120000m
                         });
                 });
 
