@@ -416,3 +416,12 @@
   filter: drop-shadow(0 4px 15px rgba(0, 102, 255, 0.6));
 }
 
+/* AI Font Awesome Icon Gradient Styling */
+.ai-icon i {
+  font-size: 1.15rem;
+  background: linear-gradient(135deg, #21d4fd 0%, #868cff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+

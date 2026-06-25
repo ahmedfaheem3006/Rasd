@@ -33,6 +33,8 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IAiService, AiService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IMeetingService, MeetingService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
@@ -81,10 +83,149 @@ using (var scope = app.Services.CreateScope())
     try
     {
         dbContext.Database.Migrate();
+
+        // Seed development/testing data if not present
+        var devTenantId = Guid.Parse("33333333-3333-3333-3333-333333333333");
+        var devTenant = dbContext.Tenants.IgnoreQueryFilters().FirstOrDefault(t => t.TenantId == devTenantId);
+        if (devTenant == null)
+        {
+            devTenant = new RasdAI.DAL.Entities.Tenant
+            {
+                TenantId = devTenantId,
+                Name = "مؤسسة رصد لتقنية المعلومات",
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true,
+                Price = 100.0m,
+                AiLimit = 5000,
+                IsCrmEnabled = true,
+                IsInvoicesEnabled = true,
+                IsTasksEnabled = true,
+                IsMeetingsEnabled = true,
+                IsAiEnabled = true
+            };
+            dbContext.Tenants.Add(devTenant);
+            dbContext.SaveChanges();
+        }
+
+        // Seed default users if they don't exist
+        var usersToSeed = new List<RasdAI.DAL.Entities.User>
+        {
+            new RasdAI.DAL.Entities.User
+            {
+                TenantId = devTenantId,
+                FullName = "أحمد فهيم",
+                Email = "owner@rasd.com",
+                RoleId = 2, // Owner
+                PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
+            },
+            new RasdAI.DAL.Entities.User
+            {
+                TenantId = devTenantId,
+                FullName = "سارة محمود",
+                Email = "accountant@rasd.com",
+                RoleId = 3, // Accountant
+                PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
+            },
+            new RasdAI.DAL.Entities.User
+            {
+                TenantId = devTenantId,
+                FullName = "خالد منصور",
+                Email = "salesmgr@rasd.com",
+                RoleId = 4, // SalesManager
+                PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
+            },
+            new RasdAI.DAL.Entities.User
+            {
+                TenantId = devTenantId,
+                FullName = "عمر فاروق",
+                Email = "empmgr@rasd.com",
+                RoleId = 6, // EmployeeManager
+                PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
+            },
+            new RasdAI.DAL.Entities.User
+            {
+                TenantId = devTenantId,
+                FullName = "يوسف حسن",
+                Email = "employee@rasd.com",
+                RoleId = 7, // Employee
+                PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
+            },
+            new RasdAI.DAL.Entities.User
+            {
+                TenantId = devTenantId,
+                FullName = "رنا علي",
+                Email = "sales@rasd.com",
+                RoleId = 5, // Sales (rep)
+                PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
+            }
+        };
+
+        foreach (var u in usersToSeed)
+        {
+            var exists = dbContext.Users.IgnoreQueryFilters().Any(existingUser => existingUser.Email == u.Email);
+            if (!exists)
+            {
+                dbContext.Users.Add(u);
+            }
+        }
+        dbContext.SaveChanges();
+
+        // Seed some sample meetings for owner if none exist
+        var hasMeetings = dbContext.MeetingSchedules.IgnoreQueryFilters().Any(m => m.TenantId == devTenantId);
+        if (!hasMeetings)
+        {
+            dbContext.MeetingSchedules.AddRange(
+                new RasdAI.DAL.Entities.MeetingSchedule
+                {
+                    TenantId = devTenantId,
+                    Title = "مراجعة المبيعات الأسبوعية",
+                    MeetingDate = DateTime.UtcNow.AddDays(1).Date,
+                    MeetingTime = "10:00 ص",
+                    Duration = "45 دقيقة",
+                    MeetingType = "internal",
+                    Location = "غرفة الاجتماعات الرئيسية",
+                    Attendees = "أف, خم, رع",
+                    VirtualLink = "https://meet.google.com/abc-defg-hij"
+                },
+                new RasdAI.DAL.Entities.MeetingSchedule
+                {
+                    TenantId = devTenantId,
+                    Title = "مناقشة العقد مع مجموعة الفوزان",
+                    MeetingDate = DateTime.UtcNow.AddDays(2).Date,
+                    MeetingTime = "01:30 م",
+                    Duration = "60 دقيقة",
+                    MeetingType = "client",
+                    Location = "Zoom Link",
+                    Attendees = "أف, رع",
+                    VirtualLink = "https://zoom.us/j/9876543210"
+                },
+                new RasdAI.DAL.Entities.MeetingSchedule
+                {
+                    TenantId = devTenantId,
+                    Title = "التخطيط الاستراتيجي للربع الثالث",
+                    MeetingDate = DateTime.UtcNow.AddDays(5).Date,
+                    MeetingTime = "11:00 ص",
+                    Duration = "120 دقيقة",
+                    MeetingType = "strategic",
+                    Location = "قاعة المؤتمرات الكبرى",
+                    Attendees = "أف, خم, سم, عف",
+                    VirtualLink = "https://meet.google.com/xyz-uvwx-123"
+                }
+            );
+            dbContext.SaveChanges();
+        }
+
+        // Remove report seeding and clear existing reports for devTenantId so only user-created reports are shown
+        var existingReports = dbContext.Reports.IgnoreQueryFilters().Where(r => r.TenantId == devTenantId).ToList();
+        if (existingReports.Any())
+        {
+            dbContext.Reports.RemoveRange(existingReports);
+            dbContext.SaveChanges();
+        }
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"[Auto-Migration Error]: {ex.Message}");
+        Console.WriteLine($"[Auto-Migration/Seed Error]: {ex.Message}");
     }
 }
 

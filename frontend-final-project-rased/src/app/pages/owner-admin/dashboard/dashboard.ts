@@ -87,6 +87,7 @@ export class Dashboard implements OnInit, OnDestroy {
       next: (res) => {
         if (res?.success && res.data) {
           const apiDeals = res.data;
+          // Map to recentDeals signal
           const mappedDeals = apiDeals.slice(0, 4).map((d: any) => ({
             client: d.clientName || d.client?.name || 'عميل غير معروف',
             amount: `$${Number(d.amount).toLocaleString()}`,
@@ -95,12 +96,35 @@ export class Dashboard implements OnInit, OnDestroy {
             status: d.status?.toLowerCase() === 'won' ? 'completed' : d.status?.toLowerCase() === 'lost' ? 'failed' : 'active'
           }));
           this.recentDeals.set(mappedDeals);
+
+          // Update Sales Stat
+          const totalWon = apiDeals
+            .filter((d: any) => d.status?.toLowerCase() === 'won')
+            .reduce((sum: number, d: any) => sum + d.amount, 0);
+
+          this.updateStatValue('إجمالي المبيعات والصفقات', `$${totalWon.toLocaleString()}`);
         }
       },
       error: (err) => console.error('Dashboard Deals fetch failed', err)
     });
   }
 
+    // 2. Fetch Invoices
+    this.invoiceService.getInvoices().subscribe({
+      next: (res) => {
+        if (res && res.success && res.data) {
+          const apiInvoices = res.data;
+          const unpaidTotal = apiInvoices
+            .filter((inv: any) => inv.status?.toLowerCase() === 'unpaid')
+            .reduce((sum: number, inv: any) => sum + inv.totalAmount, 0);
+
+          this.updateStatValue('الفواتير المعلقة', `$${unpaidTotal.toLocaleString()}`);
+        }
+      },
+      error: (err) => console.error('Dashboard Invoices fetch failed', err)
+    });
+
+    // 3. Fetch Tasks
   private loadTasks() {
     this.taskService.getTasks().subscribe({
       next: (res) => {
@@ -259,11 +283,10 @@ export class Dashboard implements OnInit, OnDestroy {
         <td>${d.amount}</td>
         <td>${d.stage}</td>
         <td>${d.date}</td>
-        <td class="status-${d.status}">${
-          d.status === 'completed' ? (isAr ? 'مكتملة' : 'Won') :
-          d.status === 'failed' ? (isAr ? 'خسارة' : 'Lost') :
+        <td class="status-${d.status}">${d.status === 'completed' ? (isAr ? 'مكتملة' : 'Won') :
+        d.status === 'failed' ? (isAr ? 'خسارة' : 'Lost') :
           (isAr ? 'نشطة' : 'Active')
-        }</td>
+      }</td>
       </tr>
     `).join('');
 

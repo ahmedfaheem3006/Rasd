@@ -81,6 +81,8 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
   }
 
   users = signal<any[]>([]);
+
+  // List of roles for select menus (Role ID + Label)
   filterRoleId = signal<number | null>(null);
 
   filteredUsers = computed(() => {
