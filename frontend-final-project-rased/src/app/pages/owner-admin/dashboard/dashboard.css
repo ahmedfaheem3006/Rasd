@@ -114,6 +114,74 @@
 
 .chart-content {
   width: 100%;
+  position: relative;
+}
+
+/* Empty State */
+.chart-empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  z-index: 1;
+}
+
+.chart-empty-state p {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.chart-hidden {
+  visibility: hidden;
+}
+
+/* Growth Badge */
+.growth-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.growth-badge.positive {
+  background: rgba(1, 181, 116, 0.1);
+  color: #01b574;
+}
+
+.growth-badge.negative {
+  background: rgba(227, 26, 26, 0.1);
+  color: #e31a1a;
+}
+
+.growth-badge.positive::before {
+  content: '▲';
+  font-size: 0.65rem;
+}
+
+.growth-badge.negative::before {
+  content: '▼';
+  font-size: 0.65rem;
+}
+
+/* Chart Dot Hover */
+.chart-dot {
+  transition: r 0.2s ease;
+}
+
+.chart-dot:hover {
+  r: 7;
+}
+
+/* Chart Line Animation */
+.chart-line {
+  transition: d 0.5s ease;
 }
 
 .svg-dashboard-chart {
@@ -350,5 +418,63 @@
   
   .header-actions .btn {
     flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    gap: 20px;
+  }
+  .main-column, .side-column {
+    gap: 20px;
+  }
+  .quick-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .action-grid-btn {
+    padding: 14px 8px;
+    gap: 8px;
+  }
+  .action-grid-btn .icon-box {
+    width: 36px;
+    height: 36px;
+  }
+  .action-title {
+    font-size: 0.75rem;
+  }
+  .card-header h3 {
+    font-size: 0.95rem;
+  }
+  .dashboard-table th,
+  .dashboard-table td {
+    padding: 10px 14px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 375px) {
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+  .header-info h1 {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 {
+    font-size: 1rem;
+  }
+  .dashboard-table th,
+  .dashboard-table td {
+    padding: 8px 10px;
+    font-size: 0.7rem;
+  }
+  .employee-item {
+    gap: 8px;
+  }
+  .emp-meta {
+    gap: 8px;
   }
 }

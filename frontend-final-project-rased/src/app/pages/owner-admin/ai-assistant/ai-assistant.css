@@ -73,6 +73,137 @@
 @keyframes pulse-glow {
   0%, 100% { opacity: 1; box-shadow: 0 0 4px currentColor; }
   50% { opacity: 0.6; box-shadow: 0 0 10px currentColor; }
+@media (max-width: 1000px) { .ai-layout { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .page-header { flex-direction: column; align-items: flex-start; gap: 12px; } }
+
+@media (max-width: 480px) {
+  .ai-container {
+    gap: 20px;
+  }
+  .ai-model-badge {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
+  .chat-window {
+    min-height: 300px;
+  }
+  .chat-messages {
+    padding: 14px;
+    gap: 14px;
+    min-height: 250px;
+    max-height: 350px;
+  }
+  .msg-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.65rem;
+  }
+  .msg-bubble {
+    max-width: 90%;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
+  .chat-input-area {
+    padding: 12px 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chat-input {
+    min-width: 100%;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+  .input-actions {
+    order: -1;
+  }
+  .input-action-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .send-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px;
+  }
+  .ai-sidebar {
+    gap: 14px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .suggestion-btn {
+    padding: 8px 12px;
+    font-size: 0.75rem;
+  }
+  .cap-item {
+    font-size: 0.78rem;
+  }
+  .header-info h1 {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 375px) {
+  .chat-messages {
+    padding: 10px;
+    gap: 10px;
+    min-height: 200px;
+    max-height: 300px;
+  }
+  .msg-bubble {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+  .header-info h1 {
+    font-size: 1.1rem;
+  }
+  .ai-container {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 {
+    font-size: 1rem;
+  }
+  .chat-input-area {
+    padding: 8px 10px;
+  }
+  .input-action-btn {
+    width: 30px;
+    height: 30px;
+  }
+}
+.chat-input-area {
+  position: relative;
+  align-items: center;
+}
+
+.input-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+.input-action-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: var(--border-light);
+  border: 1px solid var(--border);
+  color: var(--text-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.input-action-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
 }
 
 @media (max-width: 1000px) { .ai-layout { grid-template-columns: 1fr; } }

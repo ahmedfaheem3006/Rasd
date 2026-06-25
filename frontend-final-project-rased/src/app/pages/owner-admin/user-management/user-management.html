@@ -21,60 +21,51 @@
     </div>
   </header>
 
-  <!-- Stats Row -->
-  <div class="stats-grid animate-reveal">
-    <div class="stat-card">
-      <div class="stat-header">
-        <span class="stat-title">إجمالي المستخدمين</span>
-        <div class="stat-icon primary"><i class="fa-solid fa-users"></i></div>
-      </div>
-      <div class="stat-body">
-        <div class="stat-value">24</div>
-        <div class="stat-meta">
-          <span class="stat-badge positive"><i class="fa-solid fa-arrow-trend-up"></i> +2</span>
-          <span class="stat-desc">هذا الشهر</span>
+  <!-- Premium Stats Row -->
+  @if (loadingStats()) {
+    <div class="premium-stats-grid">
+      @for (s of [1,2,3,4]; track s) {
+        <div class="premium-stat-card skeleton">
+          <div class="premium-stat-content">
+            <div class="premium-stat-top">
+              <div class="skeleton-icon"></div>
+              <div class="skeleton-badge"></div>
+            </div>
+            <div class="skeleton-value"></div>
+            <div class="skeleton-label"></div>
+          </div>
         </div>
-      </div>
+      }
     </div>
-    <div class="stat-card">
-      <div class="stat-header">
-        <span class="stat-title">مستخدمون نشطون</span>
-        <div class="stat-icon success"><i class="fa-solid fa-circle-check"></i></div>
-      </div>
-      <div class="stat-body">
-        <div class="stat-value">20</div>
-        <div class="stat-meta">
-          <span class="stat-badge positive"><i class="fa-solid fa-arrow-trend-up"></i> 83%</span>
-          <span class="stat-desc">من الإجمالي</span>
+  } @else {
+    <div class="premium-stats-grid animate-reveal">
+      @for (card of premiumStats(); track card.label; let i = $index) {
+        <div class="premium-stat-card accent-{{ card.color }}">
+          <div class="premium-stat-glow"></div>
+          <div class="premium-stat-gradient-bar"></div>
+          <div class="premium-stat-content">
+            <div class="premium-stat-top">
+              <div class="premium-stat-icon-wrap icon-{{ card.color }}">
+                <i class="fa-solid {{ card.icon }}"></i>
+              </div>
+              <span class="premium-stat-trend"
+                [class.trend-up]="card.trendUp"
+                [class.trend-down]="!card.trendUp">
+                @if (card.trendUp) {
+                  <i class="fa-solid fa-arrow-trend-up"></i>
+                } @else {
+                  <i class="fa-solid fa-arrow-trend-down"></i>
+                }
+                {{ card.trendLabel }}
+              </span>
+            </div>
+            <div class="premium-stat-value">{{ card.displayValue }}</div>
+            <div class="premium-stat-label">{{ card.label }}</div>
+          </div>
         </div>
-      </div>
+      }
     </div>
-    <div class="stat-card">
-      <div class="stat-header">
-        <span class="stat-title">بانتظار التفعيل</span>
-        <div class="stat-icon warning"><i class="fa-solid fa-hourglass-half"></i></div>
-      </div>
-      <div class="stat-body">
-        <div class="stat-value">3</div>
-        <div class="stat-meta">
-          <span class="stat-badge negative"><i class="fa-solid fa-clock"></i></span>
-          <span class="stat-desc">طلبات معلقة</span>
-        </div>
-      </div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-header">
-        <span class="stat-title">أدوار النظام</span>
-        <div class="stat-icon info"><i class="fa-solid fa-shield-halved"></i></div>
-      </div>
-      <div class="stat-body">
-        <div class="stat-value">7</div>
-        <div class="stat-meta">
-          <span class="stat-desc">دور مختلف</span>
-        </div>
-      </div>
-    </div>
-  </div>
+  }
 
   <!-- Users Table Card -->
   <div class="card table-card animate-reveal">
@@ -84,12 +75,14 @@
         <p class="subtitle">إدارة كامل صلاحيات وأدوار مستخدمي المنظومة</p>
       </div>
       <div class="filters-row">
-        <select class="filter-select">
-          <option>جميع الأدوار</option>
-          @for (role of availableRoles(); track role.id) {
-            <option>{{ role.label }}</option>
-          }
-        </select>
+          <select class="filter-select"
+            [value]="filterRoleId()"
+            (change)="onFilterChange($event)">
+            <option value="">جميع الأدوار التشغيلية</option>
+            @for (role of selectableRoles(); track role.id) {
+              <option [value]="role.id">{{ role.label }}</option>
+            }
+          </select>
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="text" placeholder="ابحث باسم المستخدم أو البريد..." />
@@ -109,39 +102,76 @@
           </tr>
         </thead>
         <tbody>
-          @for (user of users(); track user.email) {
+          @if (usersLoading()) {
             <tr>
-              <td>
-                <div class="user-cell">
-                  <div class="user-avatar-sm">{{ user.avatar }}</div>
-                  <div class="user-info">
-                    <div class="user-name-cell">{{ user.name }}</div>
-                  </div>
-                </div>
-              </td>
-              <td class="text-muted">{{ user.email }}</td>
-              <td><span class="role-tag">{{ user.role }}</span></td>
-              <td class="text-muted">{{ user.joined }}</td>
-              <td>
-                @if (user.status === 'active') {
-                  <span class="badge badge-success"><i class="fa-solid fa-circle" style="font-size:6px"></i> نشط</span>
-                } @else if (user.status === 'pending') {
-                  <span class="badge badge-warning"><i class="fa-solid fa-circle" style="font-size:6px"></i> معلق</span>
-                } @else {
-                  <span class="badge badge-danger"><i class="fa-solid fa-circle" style="font-size:6px"></i> غير نشط</span>
-                }
-              </td>
-              <td>
-                <div class="action-btns">
-                  <button class="action-btn edit" title="تعديل الدور" (click)="openEditModal(user)">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                  </button>
-                  <button class="action-btn delete" title="حذف المستخدم" (click)="onDeleteUser(user)">
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>
+              <td colspan="6" style="text-align:center;padding:40px 20px">
+                <div class="table-state">
+                  <i class="fa-solid fa-spinner fa-spin" style="font-size:1.4rem;color:var(--text-muted)"></i>
+                  <p style="margin:10px 0 0;color:var(--text-muted);font-size:0.9rem">جاري تحميل المستخدمين...</p>
                 </div>
               </td>
             </tr>
+          } @else if (filteredUsers().length === 0) {
+            <tr>
+              <td colspan="6" style="text-align:center;padding:40px 20px">
+                <div class="table-state">
+                  <i class="fa-solid fa-users-slash" style="font-size:1.4rem;color:var(--text-muted)"></i>
+                  <p style="margin:10px 0 0;color:var(--text-muted);font-size:0.9rem">لا يوجد مستخدمون لعرضهم</p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (user of filteredUsers(); track user.email) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar-sm">{{ user.avatar }}</div>
+                    <div class="user-info">
+                      <div class="user-name-cell">{{ user.name }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-muted">{{ user.email }}</td>
+                <td>
+                  @if (isPrivilegedUser(user)) {
+                    <span class="badge badge-protected">
+                      <i class="fa-solid fa-shield-halved"></i>
+                      دور محمي
+                    </span>
+                  } @else {
+                    <span class="role-tag">{{ user.role }}</span>
+                  }
+                </td>
+                <td class="text-muted">{{ user.joined }}</td>
+                <td>
+                  @if (user.status === 'active') {
+                    <span class="badge badge-success"><i class="fa-solid fa-circle" style="font-size:6px"></i> نشط</span>
+                  } @else if (user.status === 'pending') {
+                    <span class="badge badge-warning"><i class="fa-solid fa-circle" style="font-size:6px"></i> معلق</span>
+                  } @else {
+                    <span class="badge badge-danger"><i class="fa-solid fa-circle" style="font-size:6px"></i> غير نشط</span>
+                  }
+                </td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn edit"
+                      [class.disabled]="isPrivilegedUser(user)"
+                      [disabled]="isPrivilegedUser(user)"
+                      [title]="isPrivilegedUser(user) ? 'هذا الحساب محمي ولا يمكن تعديله' : 'تعديل الدور'"
+                      (click)="!isPrivilegedUser(user) && openEditModal(user)">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button class="action-btn delete"
+                      [class.disabled]="isPrivilegedUser(user)"
+                      [disabled]="isPrivilegedUser(user)"
+                      [title]="isPrivilegedUser(user) ? 'هذا الحساب محمي ولا يمكن حذفه' : 'حذف المستخدم'"
+                      (click)="!isPrivilegedUser(user) && onDeleteUser(user)">
+                      <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>
@@ -150,130 +180,357 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════
-     ADD USER MODAL — Professional Design
+     ADD USER MODAL — Premium Enterprise Design
      ═══════════════════════════════════════════════ -->
-<div class="modal-overlay" [class.active]="showAddModal()" (click)="closeAddModal()">
-  <div class="modal-container" (click)="$event.stopPropagation()">
+<div #modalOverlay class="premium-modal-overlay" [class.active]="showAddModal()" [class.light]="isLightTheme" (click)="closeAddModal()">
+  <div #premiumModal class="premium-modal" [class.active]="showAddModal()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="إضافة مستخدم جديد">
 
-    <!-- Modal Header -->
-    <div class="modal-header">
-      <div class="modal-title-group">
-        <div class="modal-icon-badge">
-          <i class="fa-solid fa-user-plus"></i>
+    <!-- ═══ Success State — Premium Enterprise ═══ -->
+    @if (showSuccess()) {
+      <div class="premium-success">
+        <!-- Decorative particles -->
+        <div class="success-particles">
+          <span class="particle p1"></span>
+          <span class="particle p2"></span>
+          <span class="particle p3"></span>
         </div>
-        <div>
-          <h3>إضافة مستخدم جديد</h3>
-          <p class="modal-subtitle">أدخل بيانات المستخدم لمنحه صلاحية الوصول</p>
+
+        <!-- Animated success icon -->
+        <div class="success-icon-wrap">
+          <div class="success-glow"></div>
+          <div class="success-ring"></div>
+          <div class="success-circle">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 12 10 16 18 8" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Status badge -->
+        <div class="success-badge">✓ تمت العملية بنجاح</div>
+
+        <!-- Title & description -->
+        <h3 class="success-title">تم إنشاء المستخدم بنجاح</h3>
+        <p class="success-desc">تمت إضافة المستخدم وتحديث قائمة المستخدمين تلقائياً</p>
+
+        <!-- Divider -->
+        <div class="success-divider"></div>
+
+        <!-- Action buttons -->
+        <div class="success-actions">
+          <button class="success-btn success-btn-primary" (click)="closeAddModal()">
+            <i class="fa-solid fa-users"></i>
+            عرض المستخدمين
+          </button>
+          <button class="success-btn success-btn-ghost" (click)="closeAddModal()">
+            إغلاق
+          </button>
         </div>
       </div>
-      <button class="modal-close-btn" (click)="closeAddModal()" type="button">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <form (ngSubmit)="onAddUser()">
-      <div class="modal-body">
-
-        <!-- Full Name -->
-        <div class="form-group-modal">
-          <label for="newFullName">
-            <i class="fa-solid fa-id-card-clip"></i>
-            الاسم الكامل
-          </label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-user input-icon"></i>
-            <input
-              id="newFullName"
-              type="text"
-              [(ngModel)]="newFullName"
-              name="newFullName"
-              required
-              placeholder="مثال: أحمد محمد العتيبي"
-              autocomplete="name"
-            />
+    } @else {
+      <!-- ═══ Header ═══ -->
+      <div class="premium-header">
+        <div class="premium-header-left">
+          <div class="premium-header-icon">
+            <i class="fa-solid fa-user-plus"></i>
+          </div>
+          <div class="premium-header-text">
+            <h2 class="premium-title">إضافة مستخدم جديد</h2>
+            <p class="premium-subtitle">قم بإنشاء حساب جديد وتحديد الصلاحيات المناسبة للمستخدم.</p>
           </div>
         </div>
+        <button class="premium-close-btn" (click)="closeAddModal()" type="button">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="premium-header-divider"></div>
 
-        <!-- Email -->
-        <div class="form-group-modal">
-          <label for="newEmail">
-            <i class="fa-solid fa-envelope"></i>
-            البريد الإلكتروني
-          </label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-at input-icon"></i>
-            <input
-              id="newEmail"
-              type="email"
-              [(ngModel)]="newEmail"
-              name="newEmail"
-              required
-              placeholder="name@company.com"
-              style="text-align:left; direction:ltr"
-              autocomplete="email"
-            />
+      <form (ngSubmit)="onAddUser()">
+        <!-- ═══ Scrollable Body ═══ -->
+        <div class="premium-body">
+
+          <!-- ─── 2-Column Form Grid ─── -->
+          <div class="premium-form-grid">
+
+            <!-- Full Name -->
+            <div class="premium-field">
+              <div class="premium-input-group">
+                <div class="premium-input-wrapper">
+                  <i class="fa-solid fa-user premium-input-icon"></i>
+                  <input
+                    id="newFullName"
+                    type="text"
+                    [(ngModel)]="newFullName"
+                    name="newFullName"
+                    required
+                    placeholder=" "
+                    autocomplete="name"
+                    class="premium-input"
+                  />
+                  <label for="newFullName" class="premium-label">الاسم الكامل</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="premium-field">
+              <div class="premium-input-group">
+                <div class="premium-input-wrapper">
+                  <i class="fa-solid fa-envelope premium-input-icon"></i>
+                  <input
+                    id="newEmail"
+                    type="email"
+                    [(ngModel)]="newEmail"
+                    name="newEmail"
+                    required
+                    placeholder=" "
+                    autocomplete="email"
+                    class="premium-input"
+                    dir="ltr"
+                  />
+                  <label for="newEmail" class="premium-label">البريد الإلكتروني</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="premium-field">
+              <div class="premium-input-group">
+                <div class="premium-input-wrapper">
+                  <i class="fa-solid fa-phone premium-input-icon"></i>
+                  <input
+                    id="newPhone"
+                    type="tel"
+                    [(ngModel)]="newPhone"
+                    name="newPhone"
+                    placeholder=" "
+                    autocomplete="tel"
+                    class="premium-input"
+                    dir="ltr"
+                  />
+                  <label for="newPhone" class="premium-label">رقم الهاتف</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Role / Department (placeholder) -->
+            <div class="premium-field">
+              <div class="premium-input-group">
+                <div class="premium-input-wrapper">
+                  <i class="fa-solid fa-building premium-input-icon"></i>
+                  <input
+                    id="newDepartment"
+                    type="text"
+                    placeholder=" "
+                    class="premium-input"
+                  />
+                  <label for="newDepartment" class="premium-label">القسم</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="premium-field">
+              <div class="premium-input-group">
+                <div class="premium-input-wrapper">
+                  <i class="fa-solid fa-lock premium-input-icon"></i>
+                  <input
+                    id="newPassword"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    [(ngModel)]="newPassword"
+                    name="newPassword"
+                    required
+                    placeholder=" "
+                    autocomplete="new-password"
+                    class="premium-input"
+                    (input)="onPasswordChange()"
+                  />
+                  <label for="newPassword" class="premium-label">كلمة المرور</label>
+                  <button type="button" class="premium-password-toggle" (click)="togglePassword()" tabindex="-1">
+                    @if (showPassword()) {
+                      <i class="fa-solid fa-eye-slash"></i>
+                    } @else {
+                      <i class="fa-solid fa-eye"></i>
+                    }
+                  </button>
+                </div>
+                @if (newPassword) {
+                  <div class="premium-strength-meter">
+                    <div class="premium-strength-bar">
+                      <div class="premium-strength-fill" [style.width.%]="passwordStrength()"
+                        [class.weak]="passwordStrength() < 40"
+                        [class.medium]="passwordStrength() >= 40 && passwordStrength() < 70"
+                        [class.strong]="passwordStrength() >= 70">
+                      </div>
+                    </div>
+                    <span class="premium-strength-label"
+                      [class.weak]="passwordStrength() < 40"
+                      [class.medium]="passwordStrength() >= 40 && passwordStrength() < 70"
+                      [class.strong]="passwordStrength() >= 70">
+                      {{ passwordStrengthLabel() }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="premium-field">
+              <div class="premium-input-group">
+                <div class="premium-input-wrapper">
+                  <i class="fa-solid fa-shield premium-input-icon"></i>
+                  <input
+                    id="confirmPassword"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    [(ngModel)]="confirmPassword"
+                    name="confirmPassword"
+                    required
+                    placeholder=" "
+                    autocomplete="new-password"
+                    class="premium-input"
+                    [class.error]="confirmPassword && newPassword !== confirmPassword"
+                    [class.success]="confirmPassword && newPassword === confirmPassword"
+                  />
+                  <label for="confirmPassword" class="premium-label">تأكيد كلمة المرور</label>
+                  @if (confirmPassword && newPassword !== confirmPassword) {
+                    <i class="fa-solid fa-circle-exclamation premium-input-error-icon"></i>
+                  }
+                  @if (confirmPassword && newPassword === confirmPassword) {
+                    <i class="fa-solid fa-circle-check premium-input-success-icon"></i>
+                  }
+                </div>
+                @if (confirmPassword && newPassword !== confirmPassword) {
+                  <span class="premium-field-error">كلمة المرور غير متطابقة</span>
+                }
+              </div>
+            </div>
+
           </div>
-        </div>
 
-        <!-- Password -->
-        <div class="form-group-modal">
-          <label for="newPassword">
-            <i class="fa-solid fa-lock"></i>
-            كلمة المرور
-          </label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-key input-icon"></i>
-            <input
-              id="newPassword"
-              type="password"
-              [(ngModel)]="newPassword"
-              name="newPassword"
-              required
-              placeholder="••••••••••"
-              autocomplete="new-password"
-            />
-          </div>
-          <span class="field-hint">
-            <i class="fa-solid fa-circle-info"></i>
-            8 أحرف على الأقل تشمل أرقاماً وحروفاً
-          </span>
-        </div>
-
-        <!-- Role -->
-        <div class="form-group-modal">
-          <label for="newRoleId">
-            <i class="fa-solid fa-shield-halved"></i>
-            الدور الوظيفي والصلاحيات
-          </label>
-          <div class="input-wrapper select-wrapper">
-            <i class="fa-solid fa-briefcase input-icon"></i>
-            <select
-              id="newRoleId"
-              [(ngModel)]="newRoleId"
-              name="newRoleId"
-            >
-              @for (role of selectableRoles(); track role.id) {
-                <option [value]="role.id">{{ role.label }}</option>
+          <!-- ─── Section: الدور الوظيفي ─── -->
+          <div class="premium-section">
+            <div class="premium-section-header">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>الدور الوظيفي والصلاحيات</span>
+            </div>
+            <div class="premium-role-grid">
+              @for (role of roleCards; track role.id) {
+                <div class="premium-role-card"
+                  [class.selected]="selectedRoleCard === role.id"
+                  (click)="selectRole(role.id)">
+                  <div class="premium-role-card-icon" [class.selected]="selectedRoleCard === role.id">
+                    <i class="fa-solid {{ role.icon }}"></i>
+                  </div>
+                  <div class="premium-role-card-info">
+                    <span class="premium-role-card-title">{{ role.label }}</span>
+                    <span class="premium-role-card-desc">{{ role.description }}</span>
+                  </div>
+                  @if (selectedRoleCard === role.id) {
+                    <div class="premium-role-card-check">
+                      <i class="fa-solid fa-check"></i>
+                    </div>
+                  }
+                </div>
               }
-            </select>
-            <i class="fa-solid fa-chevron-down select-arrow"></i>
+            </div>
           </div>
+
+          <!-- ─── Section: الصلاحيات ─── -->
+          <div class="premium-section">
+            <div class="premium-section-header collapsible" (click)="showPermissions.set(!showPermissions())">
+              <div class="premium-section-header-left">
+                <i class="fa-solid fa-lock"></i>
+                <span>الصلاحيات</span>
+              </div>
+              <i class="fa-solid fa-chevron-down premium-section-arrow"
+                [class.open]="showPermissions()"></i>
+            </div>
+            @if (showPermissions()) {
+              <div class="premium-permissions-grid">
+                <div class="premium-permission-item">
+                  <div class="premium-permission-info">
+                    <i class="fa-solid fa-address-book"></i>
+                    <span>CRM</span>
+                  </div>
+                  <label class="premium-toggle">
+                    <input type="checkbox" [checked]="permissions['crm']" (change)="togglePermission('crm')"/>
+                    <span class="premium-toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="premium-permission-item">
+                  <div class="premium-permission-info">
+                    <i class="fa-solid fa-users"></i>
+                    <span>المستخدمين</span>
+                  </div>
+                  <label class="premium-toggle">
+                    <input type="checkbox" [checked]="permissions['users']" (change)="togglePermission('users')"/>
+                    <span class="premium-toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="premium-permission-item">
+                  <div class="premium-permission-info">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <span>الفواتير</span>
+                  </div>
+                  <label class="premium-toggle">
+                    <input type="checkbox" [checked]="permissions['invoices']" (change)="togglePermission('invoices')"/>
+                    <span class="premium-toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="premium-permission-item">
+                  <div class="premium-permission-info">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>المهام</span>
+                  </div>
+                  <label class="premium-toggle">
+                    <input type="checkbox" [checked]="permissions['tasks']" (change)="togglePermission('tasks')"/>
+                    <span class="premium-toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="premium-permission-item">
+                  <div class="premium-permission-info">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>التقارير</span>
+                  </div>
+                  <label class="premium-toggle">
+                    <input type="checkbox" [checked]="permissions['reports']" (change)="togglePermission('reports')"/>
+                    <span class="premium-toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="premium-permission-item">
+                  <div class="premium-permission-info">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>المساعد الذكي</span>
+                  </div>
+                  <label class="premium-toggle">
+                    <input type="checkbox" [checked]="permissions['aiAssistant']" (change)="togglePermission('aiAssistant')"/>
+                    <span class="premium-toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+            }
+          </div>
+
         </div>
 
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="modal-footer">
-        <button type="button" class="btn btn-ghost" (click)="closeAddModal()">
-          <i class="fa-solid fa-arrow-right"></i>
-          إلغاء
-        </button>
-        <button type="submit" class="btn btn-primary">
-          <i class="fa-solid fa-user-check"></i>
-          إضافة المستخدم
-        </button>
-      </div>
-    </form>
+        <!-- ═══ Sticky Footer ═══ -->
+        <div class="premium-footer">
+          <button type="button" class="premium-btn premium-btn-ghost" (click)="closeAddModal()">
+            <i class="fa-solid fa-xmark"></i>
+            إلغاء
+          </button>
+          <button type="submit" class="premium-btn premium-btn-primary" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span class="premium-btn-loader"></span>
+              جاري الإنشاء...
+            } @else {
+              <i class="fa-solid fa-user-check"></i>
+              إنشاء المستخدم
+            }
+          </button>
+        </div>
+      </form>
+    }
   </div>
 </div>
 

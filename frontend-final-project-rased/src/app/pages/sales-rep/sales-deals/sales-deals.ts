@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ViewChild, ElementRef, effect, Renderer2, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ThemeService } from '../../../services/theme.service';
 
 interface Deal {
   id: number;
@@ -17,7 +18,42 @@ interface Deal {
   styleUrl: './sales-deals.css'
 })
 export class SalesDeals {
-  deals = signal<Deal[]>([]);
+  private renderer = inject(Renderer2);
+  private themeService = inject(ThemeService);
+
+  isLightTheme = false;
+
+  @ViewChild('premiumModalOverlay', { static: false }) modalOverlayRef!: ElementRef;
+  @ViewChild('premiumModal', { static: false }) premiumModalRef!: ElementRef;
+
+  isSubmitting = signal(false);
+
+  constructor() {
+    this.isLightTheme = !this.themeService.isDark();
+    effect(() => {
+      if (this.isModalOpen() && this.premiumModalRef?.nativeElement) {
+        this.renderer.appendChild(document.body, this.modalOverlayRef.nativeElement);
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => this.premiumModalRef?.nativeElement?.focus(), 100);
+      } else if (!this.isModalOpen() && this.premiumModalRef?.nativeElement) {
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.isModalOpen()) this.closeModal();
+  }
+
+  deals = signal<Deal[]>([
+    { id: 1, client: 'مجموعة التكامل التقني', value: 12500, date: 'اليوم', stage: 'prospects' },
+    { id: 2, client: 'شركة الأمل للاستشارات', value: 8800, date: 'أمس', stage: 'prospects' },
+    { id: 3, client: 'سعودي كورب للخدمات', value: 24000, date: 'اليوم', stage: 'negotiation' },
+    { id: 4, client: 'منظومة الأعمال الذكية', value: 18500, date: '10 يونيو', stage: 'negotiation' },
+    { id: 5, client: 'الشركة الوطنية للحلول', value: 15000, date: 'أمس', stage: 'proposal' },
+    { id: 6, client: 'شركة الفوزان للتوزيع', value: 31000, date: '5 يونيو', stage: 'closed' }
+  ]);
 
   stages = [
     { key: 'prospects', name: 'العملاء المحتملون', color: 'primary' },
@@ -87,6 +123,8 @@ export class SalesDeals {
       return;
     }
 
+    this.isSubmitting.set(true);
+
     const newDealItem: Deal = {
       id: Date.now(),
       client: this.newClient,
@@ -95,8 +133,11 @@ export class SalesDeals {
       stage: this.newStage
     };
 
-    this.deals.update(prev => [...prev, newDealItem]);
-    this.closeModal();
+    setTimeout(() => {
+      this.deals.update(prev => [...prev, newDealItem]);
+      this.isSubmitting.set(false);
+      this.closeModal();
+    }, 600);
   }
 
   private resetForm() {

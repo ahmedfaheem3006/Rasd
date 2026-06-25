@@ -74,39 +74,86 @@
     }
   </div>
 
-  <!-- Add Deal Modal -->
-  @if (isModalOpen()) {
-    <div class="modal-backdrop">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3>إنشاء صفقة بيعية جديدة</h3>
-          <button (click)="closeModal()" class="close-btn">&times;</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ADD DEAL MODAL — Premium Enterprise Design
+     ═══════════════════════════════════════════════ -->
+<div #premiumModalOverlay class="premium-modal-overlay" [class.active]="isModalOpen()" [class.light]="isLightTheme" (click)="closeModal()">
+  <div #premiumModal class="premium-modal" [class.active]="isModalOpen()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="إنشاء صفقة بيعية جديدة">
+
+    <!-- Header -->
+    <div class="premium-header">
+      <div class="premium-header-left">
+        <div class="premium-header-icon">
+          <i class="fa-solid fa-folder-plus"></i>
         </div>
-        <div class="modal-body">
-          <div class="form-group">
-            <label>اسم العميل / اسم الصفقة *</label>
-            <input type="text" [(ngModel)]="newClient" placeholder="مثال: شركة التطوير الحديث" required />
+        <div class="premium-header-text">
+          <h2 class="premium-title">إنشاء صفقة بيعية جديدة</h2>
+          <p class="premium-subtitle">إضافة صفقة جديدة ومتابعة مسارها البيعي</p>
+        </div>
+      </div>
+      <button class="premium-close-btn" (click)="closeModal()" type="button">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="premium-header-divider"></div>
+
+    <form (ngSubmit)="addDeal()">
+      <div class="premium-body">
+
+        <!-- Client Name -->
+        <div class="form-group-modal">
+          <label><i class="fa-solid fa-user-tie"></i> اسم العميل / اسم الصفقة</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-building input-icon"></i>
+            <input type="text" [(ngModel)]="newClient" name="newClient" required placeholder="مثال: شركة التطوير الحديث" />
           </div>
-          <div class="form-group">
-            <label>قيمة الصفقة بالدولار ($) *</label>
-            <input type="number" [(ngModel)]="newValue" placeholder="مثال: 15000" required />
+        </div>
+
+        <!-- Deal Value -->
+        <div class="form-group-modal">
+          <label><i class="fa-solid fa-sack-dollar"></i> قيمة الصفقة بالدولار ($)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-dollar-sign input-icon"></i>
+            <input type="number" [(ngModel)]="newValue" name="newValue" required placeholder="مثال: 15000" />
           </div>
-          <div class="form-group">
-            <label>المرحلة الحالية</label>
-            <select [(ngModel)]="newStage">
+        </div>
+
+        <!-- Stage -->
+        <div class="form-group-modal">
+          <label><i class="fa-solid fa-chart-line"></i> المرحلة الحالية</label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-magnifying-glass-chart input-icon"></i>
+            <select [(ngModel)]="newStage" name="newStage">
               <option value="prospects">العملاء المحتملون</option>
               <option value="negotiation">مرحلة التفاوض</option>
               <option value="proposal">إرسال العروض</option>
               <option value="closed">الصفقات المغلقة</option>
             </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
           </div>
         </div>
-        <div class="modal-footer">
-          <button (click)="closeModal()" class="btn btn-secondary">إلغاء</button>
-          <button (click)="addDeal()" class="btn btn-primary">إنشاء الصفقة</button>
-        </div>
+
       </div>
-    </div>
-  }
+
+      <!-- Sticky Footer -->
+      <div class="premium-footer">
+        <button type="button" class="premium-btn premium-btn-ghost" (click)="closeModal()">
+          <i class="fa-solid fa-xmark"></i>
+          إلغاء
+        </button>
+        <button type="submit" class="premium-btn premium-btn-primary" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <span class="premium-btn-loader"></span>
+            جاري الإنشاء...
+          } @else {
+            <i class="fa-solid fa-circle-plus"></i>
+            إنشاء الصفقة
+          }
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
 

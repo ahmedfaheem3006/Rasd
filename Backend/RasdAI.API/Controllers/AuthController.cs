@@ -138,6 +138,26 @@ public class AuthController : ControllerBase
         }
     }
 
+        [Authorize(Roles = "Owner,SystemAdmin")]
+    [HttpGet("users/dashboard-stats")]
+    public async Task<IActionResult> GetDashboardStats()
+    {
+        if (_tenantContext.TenantId == null)
+        {
+            return BadRequest(new { success = false, message = "معرف الشركة غير متوفر في السياق" });
+        }
+
+        try
+        {
+            var result = await _authService.GetUserDashboardStatsAsync(_tenantContext.TenantId.Value);
+            return Ok(new { success = true, data = result });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { success = false, message = ex.Message });
+        }
+    }
+
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
     {

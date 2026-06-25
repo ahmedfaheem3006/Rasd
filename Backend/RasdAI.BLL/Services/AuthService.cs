@@ -293,6 +293,22 @@ public class AuthService : IAuthService
         return true;
     }
 
+    public async Task<UserDashboardStatsDto> GetUserDashboardStatsAsync(Guid tenantId)
+    {
+        var users = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.TenantId == tenantId)
+            .ToListAsync();
+
+        return new UserDashboardStatsDto
+        {
+            TotalUsers = users.Count,
+            ActiveUsers = users.Count(u => u.Status == "Active"),
+            PendingUsers = users.Count(u => u.Status == "Pending"),
+            RolesCount = await _context.Roles.CountAsync()
+        };
+    }
+
     public async Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
     {
         var user = await _context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Id == userId);
