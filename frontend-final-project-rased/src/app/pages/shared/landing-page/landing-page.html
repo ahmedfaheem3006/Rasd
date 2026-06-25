@@ -14,7 +14,8 @@
         <a href="#hero">{{ i18n.currentLang() === 'ar' ? 'الرئيسية' : 'Platform' }}</a>
         <a href="#features">{{ i18n.currentLang() === 'ar' ? 'المميزات' : 'Solutions' }}</a>
         <a href="#pricing">{{ i18n.currentLang() === 'ar' ? 'الأسعار' : 'Pricing' }}</a>
-        <a href="#faq">{{ i18n.currentLang() === 'ar' ? 'الأسئلة الشائعة' : 'Company' }}</a>
+        <a href="#faq">{{ i18n.currentLang() === 'ar' ? 'الأسئلة الشائعة' : 'FAQs' }}</a>
+        <a href="#contact">{{ i18n.currentLang() === 'ar' ? 'تواصل معنا' : 'Contact Us' }}</a>
       </nav>
 
       <div class="header-actions">
@@ -466,7 +467,7 @@
           </div>
           <div class="mockup-screen-content">
             <img
-              [src]="themeService.isDark() ? 'assets/images/Dashboard_dark.png' : 'assets/images/Dashboard_Light.png'"
+              [src]="themeService.isDark() ? 'assets/images/Dashboard-image-dark.jpeg' : 'assets/images/Dashboard image.jpeg'"
               alt="Rasd AI Dashboard Preview" class="dashboard-preview-img" />
           </div>
         </div>
@@ -583,8 +584,8 @@
               'Priority Support' }}</li>
           </ul>
 
-          <a routerLink="/register" class="btn-pricing btn-pricing-outline">
-            {{ i18n.currentLang() === 'ar' ? 'ابدأ مجاناً' : 'Start Free Trial' }}
+          <a routerLink="/register" class="btn-pricing btn-pricing-starter">
+            {{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started' }}
             <i class="fa-solid fa-arrow-left" style="margin-right: 6px;" *ngIf="i18n.currentLang() === 'ar'"></i>
             <i class="fa-solid fa-arrow-right" style="margin-left: 6px;" *ngIf="i18n.currentLang() !== 'ar'"></i>
           </a>
@@ -626,7 +627,7 @@
           </ul>
 
           <a routerLink="/register" class="btn-pricing btn-pricing-primary">
-            {{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started Now' }}
+            {{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started' }}
             <i class="fa-solid fa-arrow-left" style="margin-right: 6px;" *ngIf="i18n.currentLang() === 'ar'"></i>
             <i class="fa-solid fa-arrow-right" style="margin-left: 6px;" *ngIf="i18n.currentLang() !== 'ar'"></i>
           </a>
@@ -663,8 +664,8 @@
               'Custom API Integration' }}</li>
           </ul>
 
-          <a routerLink="/register" class="btn-pricing btn-pricing-outline">
-            {{ i18n.currentLang() === 'ar' ? 'تواصل معنا' : 'Contact Sales' }}
+          <a routerLink="/register" class="btn-pricing btn-pricing-enterprise">
+            {{ i18n.currentLang() === 'ar' ? 'ابدأ الآن' : 'Get Started' }}
             <i class="fa-solid fa-arrow-left" style="margin-right: 6px;" *ngIf="i18n.currentLang() === 'ar'"></i>
             <i class="fa-solid fa-arrow-right" style="margin-left: 6px;" *ngIf="i18n.currentLang() !== 'ar'"></i>
           </a>
@@ -738,7 +739,7 @@
     </div>
   </section>
 
-  <section class="faq-section">
+  <section id="faq" class="faq-section">
     <!-- Background Effects -->
     <div class="faq-section-bg">
       <div class="faq-grid-pattern"></div>
@@ -791,9 +792,98 @@
               جميع استفساراتك.' : 'Our support team is ready to help and answer all your inquiries.' }}</p>
           </div>
         </div>
-        <button class="cta-button" (click)="openSupport(); $event.stopPropagation()">
+        <a href="#contact" class="cta-button flex-center" style="text-decoration: none;">
           {{ i18n.currentLang() === 'ar' ? 'تواصل معنا' : 'Contact Us' }}
-        </button>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CONTACT US SECTION ═══════════════ -->
+  <section id="contact" class="contact-section">
+    <div class="contact-inner">
+      <!-- Info Column -->
+      <div class="contact-info-column">
+        <h2>
+          {{ i18n.currentLang() === 'ar' ? 'نود السماع منك!' : 'We\'d Love to Hear From You!' }}
+        </h2>
+        <p>
+          {{ i18n.currentLang() === 'ar'
+          ? 'هل لديك أي استفسار أو ترغب في معرفة كيف يمكن لمنصة رصد دعم شركتك؟ املأ النموذج وسيتواصل معك أحد خبرائنا في أقرب وقت.'
+          : 'Have questions or want to see how Rasd can empower your company? Fill out the form and our team will get in touch shortly.'
+          }}
+        </p>
+
+        <div class="contact-details">
+          <div class="contact-detail-item">
+            <div class="contact-detail-icon">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div class="contact-detail-text">
+              <span>{{ i18n.currentLang() === 'ar' ? 'البريد الإلكتروني' : 'Email Us' }}</span>
+              <span>info@rasd.ai</span>
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+            <div class="contact-detail-icon">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="contact-detail-text">
+              <span>{{ i18n.currentLang() === 'ar' ? 'الموقع' : 'Location' }}</span>
+              <span>{{ i18n.currentLang() === 'ar' ? ' الأسماعيليه , مصر ' : 'Ismailia, Egypt' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Column -->
+      <div class="contact-form-card">
+        <form (submit)="onSubmitContactForm($event)">
+          <div class="contact-form-grid">
+            <div class="form-group">
+              <label for="firstName">{{ i18n.currentLang() === 'ar' ? 'الاسم الأول' : 'First Name' }}</label>
+              <input type="text" id="firstName" name="firstName" class="form-control" 
+                     [placeholder]="i18n.currentLang() === 'ar' ? 'أدخل الاسم الأول' : 'First name'" 
+                     [(ngModel)]="contactData.firstName" required />
+            </div>
+
+            <div class="form-group">
+              <label for="lastName">{{ i18n.currentLang() === 'ar' ? 'الاسم الأخير' : 'Last Name' }}</label>
+              <input type="text" id="lastName" name="lastName" class="form-control" 
+                     [placeholder]="i18n.currentLang() === 'ar' ? 'أدخل الاسم الأخير' : 'Last name'" 
+                     [(ngModel)]="contactData.lastName" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contactEmail">{{ i18n.currentLang() === 'ar' ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+            <input type="email" id="contactEmail" name="email" class="form-control" 
+                   [placeholder]="i18n.currentLang() === 'ar' ? 'name@example.com' : 'name@example.com'" 
+                   [(ngModel)]="contactData.email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="contactMessage">{{ i18n.currentLang() === 'ar' ? 'وصف الرسالة' : 'Message Description' }}</label>
+            <textarea id="contactMessage" name="message" class="form-control" rows="4"
+                      [placeholder]="i18n.currentLang() === 'ar' ? 'اكتب تفاصيل رسالتك هنا...' : 'Write your message details here...'" 
+                      [(ngModel)]="contactData.message" required></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit-contact" [disabled]="isSubmittingContact()">
+            <span>{{ i18n.currentLang() === 'ar' ? 'إرسال الرسالة' : 'Submit Message' }}</span>
+            <i class="fa-solid fa-paper-plane" *ngIf="!isSubmittingContact()"></i>
+            <i class="fa-solid fa-spinner fa-spin" *ngIf="isSubmittingContact()"></i>
+          </button>
+
+          <!-- Alert Feedback -->
+          <div *ngIf="contactFeedbackMessage()" class="alert-message" 
+               [class.alert-success]="contactFeedbackSuccess()" 
+               [class.alert-error]="!contactFeedbackSuccess()">
+            <i class="fa-solid" [class.fa-circle-check]="contactFeedbackSuccess()" [class.fa-circle-exclamation]="!contactFeedbackSuccess()"></i>
+            <span>{{ contactFeedbackMessage() }}</span>
+          </div>
+        </form>
       </div>
     </div>
   </section>
@@ -856,10 +946,10 @@
         <!-- Company column -->
         <div class="footer-col footer-anim" style="--footer-delay:0.22s">
           <h5 class="footer-col-title">{{ i18n.currentLang() === 'ar' ? 'الشركة' : 'Company' }}</h5>
-          <a href="#">{{ i18n.currentLang() === 'ar' ? 'من نحن' : 'About Us' }}</a>
-          <a href="#">{{ i18n.currentLang() === 'ar' ? 'تواصل معنا' : 'Contact' }}</a>
-          <a href="#">{{ i18n.currentLang() === 'ar' ? 'الوظائف' : 'Careers' }}</a>
-          <a href="#">{{ i18n.currentLang() === 'ar' ? 'المدونة' : 'Blog' }}</a>
+          <a href="#features">{{ i18n.currentLang() === 'ar' ? 'من نحن' : 'About Us' }}</a>
+          <a href="#contact">{{ i18n.currentLang() === 'ar' ? 'تواصل معنا' : 'Contact' }}</a>
+          <a href="#hero">{{ i18n.currentLang() === 'ar' ? 'الوظائف' : 'Careers' }}</a>
+          <a href="#pricing">{{ i18n.currentLang() === 'ar' ? 'المدونة' : 'Blog' }}</a>
         </div>
 
         <!-- Legal column -->
@@ -885,7 +975,7 @@
           }}
         </span>
         <span class="footer-bottom-made">
-          {{ i18n.currentLang() === 'ar' ? '🇸🇦 صُنع في السعودية' : '🇸🇦 Made in Saudi Arabia' }}
+          {{ i18n.currentLang() === 'ar' ? 'Eg صُنع في مصر' : 'Eg Made in Egypt' }}
         </span>
       </div>
     </div>
