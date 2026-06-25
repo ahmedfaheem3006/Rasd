@@ -77,11 +77,23 @@
           <div class="chart-legend">
             <span class="legend-item"><span class="dot primary"></span> {{ i18n.currentLang() === 'ar' ? 'المبيعات' : 'Sales' }}</span>
             <span class="legend-item"><span class="dot secondary"></span> {{ i18n.t('sidebar.invoices') }}</span>
+            @if (!chartEmpty()) {
+              <span class="growth-badge" [class.positive]="growthPositive()" [class.negative]="!growthPositive()">
+                {{ growthPercentage() }}
+              </span>
+            }
           </div>
         </div>
         <div class="chart-content">
-          <!-- Elegant Custom SVG Chart -->
-          <svg viewBox="0 0 800 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="svg-dashboard-chart">
+          @if (chartEmpty()) {
+            <div class="chart-empty-state">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.3;">
+                <path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path>
+              </svg>
+              <p>{{ i18n.currentLang() === 'ar' ? 'لا توجد بيانات إيرادات بعد' : 'No revenue data yet' }}</p>
+            </div>
+          }
+          <svg viewBox="0 0 800 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="svg-dashboard-chart" [class.chart-hidden]="chartEmpty()">
             <g opacity="0.05" stroke="#000" stroke-width="1">
               <line x1="0" y1="40" x2="800" y2="40"/>
               <line x1="0" y1="90" x2="800" y2="90"/>
@@ -89,23 +101,26 @@
               <line x1="0" y1="190" x2="800" y2="190"/>
             </g>
             
-            <!-- Lines path -->
-            <path d="M50 190 L180 140 L310 160 L440 90 L570 120 L700 60" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
-            <path d="M50 190 L180 140 L310 160 L440 90 L570 120 L700 60 L700 220 L50 220 Z" fill="url(#main-chart-grad)" opacity="0.08"/>
-            
-            <path d="M50 210 L180 180 L310 140 L440 160 L570 100 L700 110" fill="none" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>
+            <path [attr.d]="salesAreaPath()" fill="url(#main-chart-grad)" opacity="0.08"/>
+            <path [attr.d]="salesPath()" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" class="chart-line"/>
+            <path [attr.d]="invoicesPath()" fill="none" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round" class="chart-line"/>
 
-            <!-- Interactive node points -->
-            <circle cx="440" cy="90" r="6" fill="#fff" stroke="var(--primary)" stroke-width="3"/>
-            <circle cx="700" cy="60" r="6" fill="#fff" stroke="var(--primary)" stroke-width="3"/>
+            @for (point of chartPoints(); track $index) {
+              <g style="cursor: pointer;">
+                <circle [attr.cx]="point.cx" [attr.cy]="point.cySales" r="4" fill="#fff" stroke="var(--primary)" stroke-width="2.5" class="chart-dot">
+                  <title>{{ chartMonths()[$index].label }} - {{ i18n.currentLang() === 'ar' ? 'المبيعات' : 'Sales' }}: ${{ chartMonths()[$index].sales.toLocaleString() }}</title>
+                </circle>
+                <circle [attr.cx]="point.cx" [attr.cy]="point.cyInvoices" r="4" fill="#fff" stroke="var(--secondary)" stroke-width="2.5" class="chart-dot">
+                  <title>{{ chartMonths()[$index].label }} - {{ i18n.t('sidebar.invoices') }}: ${{ chartMonths()[$index].invoices.toLocaleString() }}</title>
+                </circle>
+              </g>
+            }
 
-            <!-- Labels -->
-            <text x="50" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">{{ i18n.currentLang() === 'ar' ? 'يناير' : 'Jan' }}</text>
-            <text x="180" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">{{ i18n.currentLang() === 'ar' ? 'فبراير' : 'Feb' }}</text>
-            <text x="310" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">{{ i18n.currentLang() === 'ar' ? 'مارس' : 'Mar' }}</text>
-            <text x="440" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">{{ i18n.currentLang() === 'ar' ? 'أبريل' : 'Apr' }}</text>
-            <text x="570" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">{{ i18n.currentLang() === 'ar' ? 'مايو' : 'May' }}</text>
-            <text x="700" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">{{ i18n.currentLang() === 'ar' ? 'يونيو' : 'Jun' }}</text>
+            @for (month of chartMonths(); track $index) {
+              <text [attr.x]="chartPoints()[$index]?.cx || 50 + $index * 140" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">
+                {{ i18n.currentLang() === 'ar' ? getArabicMonth(month.label) : month.label }}
+              </text>
+            }
 
             <defs>
               <linearGradient id="main-chart-grad" x1="0" y1="60" x2="0" y2="220">
@@ -232,3 +247,8 @@
     </div>
   </div>
 </div>
+
+<!-- Leave Request Modal -->
+@if (showLeaveModal()) {
+  <app-leave-request-modal (close)="showLeaveModal.set(false)" (created)="onLeaveCreated()"></app-leave-request-modal>
+}

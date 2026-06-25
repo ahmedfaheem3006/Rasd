@@ -269,3 +269,32 @@
 @media (max-width: 600px) {
   .stats-grid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 480px) {
+  .page-container { gap: 16px; }
+  .stat-card { padding: 14px; gap: 12px; }
+  .stat-icon { width: 36px; height: 36px; }
+  .stat-value { font-size: 1.2rem; }
+  .stat-label { font-size: 0.72rem; }
+  .card-header { padding: 16px; }
+  .card-header h3 { font-size: 0.9rem; }
+  .data-table th, .data-table td { padding: 8px 10px; font-size: 0.75rem; }
+  .toolbar { gap: 8px; }
+  .filter-select { font-size: 0.75rem; padding: 6px 10px; }
+  .header-info h1 { font-size: 1.2rem; }
+  .pagination { flex-wrap: wrap; gap: 8px; }
+  .page-btn { font-size: 0.75rem; padding: 5px 12px; }
+}
+
+@media (max-width: 375px) {
+  .stat-card { padding: 10px; }
+  .stat-icon { width: 30px; height: 30px; }
+  .stat-value { font-size: 1.05rem; }
+  .header-info h1 { font-size: 1.1rem; }
+  .data-table th, .data-table td { padding: 6px 8px; font-size: 0.7rem; }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 { font-size: 1rem; }
+  .stat-value { font-size: 0.95rem; }
+}

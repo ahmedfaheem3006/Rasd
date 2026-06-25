@@ -44,10 +44,18 @@ export class Login {
         this.redirectAfterLogin();
       },
       error: (err) => {
-        console.warn('API Login failed, attempting mock login fallback...', err);
-        const success = this.authService.loginMock(this.email);
-        if (!success) {
-          this.errorMessage = err.error?.message || (this.i18n.currentLang() === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : 'Invalid email or password');
+        const apiMsg = err.error?.message || '';
+        const status = err.status ?? '—';
+        console.error('[Login] API login failed', { status, message: apiMsg, body: err.error });
+
+        // Fallback to mock if server is unreachable (no connection)
+        if (err.status === 0 || err.status === 502 || err.status === 503) {
+          console.warn('[Login] Server unreachable, using offline mock mode');
+          this.authService.loginMock(this.email);
+        } else {
+          this.errorMessage = apiMsg || (this.i18n.currentLang() === 'ar'
+            ? `فشل تسجيل الدخول (${status})`
+            : `Login failed (${status})`);
         }
       }
     });

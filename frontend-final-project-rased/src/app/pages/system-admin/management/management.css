@@ -239,3 +239,11 @@ input:checked + .slider:before {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 480px) {
+  .management-grid { gap: 20px; }
+}
+
+@media (max-width: 375px) {}
+
+@media (max-width: 320px) {}

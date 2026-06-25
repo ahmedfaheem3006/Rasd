@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewChild, HostListener } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from '../navbar/navbar';
 import { Sidebar } from '../sidebar/sidebar';
@@ -15,4 +15,11 @@ export class Layout {
   // Initialize services to trigger their effects (theme/lang application)
   private themeService = inject(ThemeService);
   private i18nService = inject(I18nService);
+
+  @ViewChild('sidebarRef') sidebar?: Sidebar;
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.sidebar?.closeMobile();
+  }
 }

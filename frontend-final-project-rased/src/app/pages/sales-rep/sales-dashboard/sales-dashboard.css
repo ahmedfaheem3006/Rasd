@@ -254,3 +254,19 @@
   }
 }
 
+@media (max-width: 480px) {
+  .page-container { gap: 20px; }
+  .stat-card { padding: 14px; }
+  .stat-value { font-size: 1.2rem; }
+  .header-info h1 { font-size: 1.2rem; }
+}
+
+@media (max-width: 375px) {
+  .header-info h1 { font-size: 1.1rem; }
+  .stat-card { padding: 10px; }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 { font-size: 1rem; }
+}
+
