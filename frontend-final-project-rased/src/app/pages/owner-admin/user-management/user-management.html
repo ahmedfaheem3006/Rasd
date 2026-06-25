@@ -4,19 +4,19 @@
     <div class="header-info">
       <div class="breadcrumbs">
         <i class="fa-solid fa-house-chimney"></i>
-        الإدارة / المستخدمون
+        {{ i18n.t('users.breadcrumbs') }}
       </div>
-      <h1>إدارة المستخدمين والأدوار</h1>
-      <p class="subtitle">إضافة وتعديل وإدارة صلاحيات المستخدمين في المنظومة</p>
+      <h1>{{ i18n.t('users.title') }}</h1>
+      <p class="subtitle">{{ i18n.t('users.subtitle') }}</p>
     </div>
     <div class="header-actions">
       <button class="btn btn-secondary" (click)="onExport()">
         <i class="fa-solid fa-file-export"></i>
-        <span>تصدير القائمة</span>
+        <span>{{ i18n.t('users.btn.export') }}</span>
       </button>
       <button class="btn btn-primary" (click)="openAddModal()">
         <i class="fa-solid fa-user-plus"></i>
-        <span>إضافة مستخدم</span>
+        <span>{{ i18n.t('users.btn.add') }}</span>
       </button>
     </div>
   </header>
@@ -60,7 +60,7 @@
               </span>
             </div>
             <div class="premium-stat-value">{{ card.displayValue }}</div>
-            <div class="premium-stat-label">{{ card.label }}</div>
+            <div class="premium-stat-label">{{ i18n.t(card.label) }}</div>
           </div>
         </div>
       }
@@ -71,21 +71,21 @@
   <div class="card table-card animate-reveal">
     <div class="card-header">
       <div>
-        <h3>قائمة المستخدمين المسجلين</h3>
-        <p class="subtitle">إدارة كامل صلاحيات وأدوار مستخدمي المنظومة</p>
+        <h3>{{ i18n.t('users.list.title') }}</h3>
+        <p class="subtitle">{{ i18n.t('users.list.subtitle') }}</p>
       </div>
       <div class="filters-row">
           <select class="filter-select"
             [value]="filterRoleId()"
             (change)="onFilterChange($event)">
-            <option value="">جميع الأدوار التشغيلية</option>
+            <option value="">{{ i18n.t('users.list.all_roles') }}</option>
             @for (role of selectableRoles(); track role.id) {
               <option [value]="role.id">{{ role.label }}</option>
             }
           </select>
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" placeholder="ابحث باسم المستخدم أو البريد..." />
+          <input type="text" [placeholder]="i18n.t('users.search.placeholder')" />
         </div>
       </div>
     </div>
@@ -93,12 +93,12 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>المستخدم</th>
-            <th>البريد الإلكتروني</th>
-            <th>الدور الوظيفي</th>
-            <th>تاريخ الانضمام</th>
-            <th>الحالة</th>
-            <th>الإجراءات</th>
+            <th>{{ i18n.t('users.table.user') }}</th>
+            <th>{{ i18n.t('users.table.email') }}</th>
+            <th>{{ i18n.t('users.table.role') }}</th>
+            <th>{{ i18n.t('users.table.joined') }}</th>
+            <th>{{ i18n.t('users.table.status') }}</th>
+            <th>{{ i18n.t('users.table.actions') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -107,7 +107,7 @@
               <td colspan="6" style="text-align:center;padding:40px 20px">
                 <div class="table-state">
                   <i class="fa-solid fa-spinner fa-spin" style="font-size:1.4rem;color:var(--text-muted)"></i>
-                  <p style="margin:10px 0 0;color:var(--text-muted);font-size:0.9rem">جاري تحميل المستخدمين...</p>
+                  <p style="margin:10px 0 0;color:var(--text-muted);font-size:0.9rem">{{ i18n.t('users.loading') }}</p>
                 </div>
               </td>
             </tr>
@@ -116,7 +116,7 @@
               <td colspan="6" style="text-align:center;padding:40px 20px">
                 <div class="table-state">
                   <i class="fa-solid fa-users-slash" style="font-size:1.4rem;color:var(--text-muted)"></i>
-                  <p style="margin:10px 0 0;color:var(--text-muted);font-size:0.9rem">لا يوجد مستخدمون لعرضهم</p>
+                  <p style="margin:10px 0 0;color:var(--text-muted);font-size:0.9rem">{{ i18n.t('users.no_data') }}</p>
                 </div>
               </td>
             </tr>
@@ -136,7 +136,7 @@
                   @if (isPrivilegedUser(user)) {
                     <span class="badge badge-protected">
                       <i class="fa-solid fa-shield-halved"></i>
-                      دور محمي
+                      {{ i18n.t('users.protected_role') }}
                     </span>
                   } @else {
                     <span class="role-tag">{{ user.role }}</span>
@@ -145,11 +145,11 @@
                 <td class="text-muted">{{ user.joined }}</td>
                 <td>
                   @if (user.status === 'active') {
-                    <span class="badge badge-success"><i class="fa-solid fa-circle" style="font-size:6px"></i> نشط</span>
+                    <span class="badge badge-success"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.active') }}</span>
                   } @else if (user.status === 'pending') {
-                    <span class="badge badge-warning"><i class="fa-solid fa-circle" style="font-size:6px"></i> معلق</span>
+                    <span class="badge badge-warning"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.pending') }}</span>
                   } @else {
-                    <span class="badge badge-danger"><i class="fa-solid fa-circle" style="font-size:6px"></i> غير نشط</span>
+                    <span class="badge badge-danger"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.inactive') }}</span>
                   }
                 </td>
                 <td>
@@ -157,14 +157,14 @@
                     <button class="action-btn edit"
                       [class.disabled]="isPrivilegedUser(user)"
                       [disabled]="isPrivilegedUser(user)"
-                      [title]="isPrivilegedUser(user) ? 'هذا الحساب محمي ولا يمكن تعديله' : 'تعديل الدور'"
+                      [title]="isPrivilegedUser(user) ? i18n.t('users.protected_tooltip') : i18n.t('users.edit_role.title')"
                       (click)="!isPrivilegedUser(user) && openEditModal(user)">
                       <i class="fa-solid fa-pen-to-square"></i>
                     </button>
                     <button class="action-btn delete"
                       [class.disabled]="isPrivilegedUser(user)"
                       [disabled]="isPrivilegedUser(user)"
-                      [title]="isPrivilegedUser(user) ? 'هذا الحساب محمي ولا يمكن حذفه' : 'حذف المستخدم'"
+                      [title]="isPrivilegedUser(user) ? i18n.t('users.delete_protected_tooltip') : i18n.t('common.delete')"
                       (click)="!isPrivilegedUser(user) && onDeleteUser(user)">
                       <i class="fa-solid fa-trash-can"></i>
                     </button>
@@ -183,19 +183,16 @@
      ADD USER MODAL — Premium Enterprise Design
      ═══════════════════════════════════════════════ -->
 <div #modalOverlay class="premium-modal-overlay" [class.active]="showAddModal()" [class.light]="isLightTheme" (click)="closeAddModal()">
-  <div #premiumModal class="premium-modal" [class.active]="showAddModal()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="إضافة مستخدم جديد">
+  <div #premiumModal class="premium-modal" [class.active]="showAddModal()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="i18n.t('users.add_aria')">
 
     <!-- ═══ Success State — Premium Enterprise ═══ -->
     @if (showSuccess()) {
       <div class="premium-success">
-        <!-- Decorative particles -->
         <div class="success-particles">
           <span class="particle p1"></span>
           <span class="particle p2"></span>
           <span class="particle p3"></span>
         </div>
-
-        <!-- Animated success icon -->
         <div class="success-icon-wrap">
           <div class="success-glow"></div>
           <div class="success-ring"></div>
@@ -205,25 +202,17 @@
             </svg>
           </div>
         </div>
-
-        <!-- Status badge -->
-        <div class="success-badge">✓ تمت العملية بنجاح</div>
-
-        <!-- Title & description -->
-        <h3 class="success-title">تم إنشاء المستخدم بنجاح</h3>
-        <p class="success-desc">تمت إضافة المستخدم وتحديث قائمة المستخدمين تلقائياً</p>
-
-        <!-- Divider -->
+        <div class="success-badge">{{ i18n.t('users.success_title') }}</div>
+        <h3 class="success-title">{{ i18n.t('users.success_msg') }}</h3>
+        <p class="success-desc">{{ i18n.t('users.success_desc') }}</p>
         <div class="success-divider"></div>
-
-        <!-- Action buttons -->
         <div class="success-actions">
           <button class="success-btn success-btn-primary" (click)="closeAddModal()">
             <i class="fa-solid fa-users"></i>
-            عرض المستخدمين
+            {{ i18n.t('users.view_users') }}
           </button>
           <button class="success-btn success-btn-ghost" (click)="closeAddModal()">
-            إغلاق
+            {{ i18n.t('users.close') }}
           </button>
         </div>
       </div>
@@ -235,8 +224,8 @@
             <i class="fa-solid fa-user-plus"></i>
           </div>
           <div class="premium-header-text">
-            <h2 class="premium-title">إضافة مستخدم جديد</h2>
-            <p class="premium-subtitle">قم بإنشاء حساب جديد وتحديد الصلاحيات المناسبة للمستخدم.</p>
+            <h2 class="premium-title">{{ i18n.t('users.modal.title') }}</h2>
+            <p class="premium-subtitle">{{ i18n.t('users.modal.subtitle') }}</p>
           </div>
         </div>
         <button class="premium-close-btn" (click)="closeAddModal()" type="button">
@@ -267,7 +256,7 @@
                     autocomplete="name"
                     class="premium-input"
                   />
-                  <label for="newFullName" class="premium-label">الاسم الكامل</label>
+                  <label for="newFullName" class="premium-label">{{ i18n.t('users.form.full_name') }}</label>
                 </div>
               </div>
             </div>
@@ -288,7 +277,7 @@
                     class="premium-input"
                     dir="ltr"
                   />
-                  <label for="newEmail" class="premium-label">البريد الإلكتروني</label>
+                  <label for="newEmail" class="premium-label">{{ i18n.t('users.form.email') }}</label>
                 </div>
               </div>
             </div>
@@ -308,7 +297,7 @@
                     class="premium-input"
                     dir="ltr"
                   />
-                  <label for="newPhone" class="premium-label">رقم الهاتف</label>
+                  <label for="newPhone" class="premium-label">{{ i18n.t('users.form.phone') }}</label>
                 </div>
               </div>
             </div>
@@ -324,7 +313,7 @@
                     placeholder=" "
                     class="premium-input"
                   />
-                  <label for="newDepartment" class="premium-label">القسم</label>
+                  <label for="newDepartment" class="premium-label">{{ i18n.t('users.form.department') }}</label>
                 </div>
               </div>
             </div>
@@ -345,7 +334,7 @@
                     class="premium-input"
                     (input)="onPasswordChange()"
                   />
-                  <label for="newPassword" class="premium-label">كلمة المرور</label>
+                  <label for="newPassword" class="premium-label">{{ i18n.t('users.form.password') }}</label>
                   <button type="button" class="premium-password-toggle" (click)="togglePassword()" tabindex="-1">
                     @if (showPassword()) {
                       <i class="fa-solid fa-eye-slash"></i>
@@ -391,7 +380,7 @@
                     [class.error]="confirmPassword && newPassword !== confirmPassword"
                     [class.success]="confirmPassword && newPassword === confirmPassword"
                   />
-                  <label for="confirmPassword" class="premium-label">تأكيد كلمة المرور</label>
+                  <label for="confirmPassword" class="premium-label">{{ i18n.t('users.form.confirm_password') }}</label>
                   @if (confirmPassword && newPassword !== confirmPassword) {
                     <i class="fa-solid fa-circle-exclamation premium-input-error-icon"></i>
                   }
@@ -400,7 +389,7 @@
                   }
                 </div>
                 @if (confirmPassword && newPassword !== confirmPassword) {
-                  <span class="premium-field-error">كلمة المرور غير متطابقة</span>
+                  <span class="premium-field-error">{{ i18n.t('users.form.password_mismatch') }}</span>
                 }
               </div>
             </div>
@@ -411,7 +400,7 @@
           <div class="premium-section">
             <div class="premium-section-header">
               <i class="fa-solid fa-shield-halved"></i>
-              <span>الدور الوظيفي والصلاحيات</span>
+              <span>{{ i18n.t('users.form.role') }}</span>
             </div>
             <div class="premium-role-grid">
               @for (role of roleCards; track role.id) {
@@ -440,7 +429,7 @@
             <div class="premium-section-header collapsible" (click)="showPermissions.set(!showPermissions())">
               <div class="premium-section-header-left">
                 <i class="fa-solid fa-lock"></i>
-                <span>الصلاحيات</span>
+                <span>{{ i18n.t('users.form.permissions') }}</span>
               </div>
               <i class="fa-solid fa-chevron-down premium-section-arrow"
                 [class.open]="showPermissions()"></i>
@@ -460,7 +449,7 @@
                 <div class="premium-permission-item">
                   <div class="premium-permission-info">
                     <i class="fa-solid fa-users"></i>
-                    <span>المستخدمين</span>
+                    <span>{{ i18n.t('users.form.users_perm') }}</span>
                   </div>
                   <label class="premium-toggle">
                     <input type="checkbox" [checked]="permissions['users']" (change)="togglePermission('users')"/>
@@ -470,7 +459,7 @@
                 <div class="premium-permission-item">
                   <div class="premium-permission-info">
                     <i class="fa-solid fa-file-invoice"></i>
-                    <span>الفواتير</span>
+                    <span>{{ i18n.t('users.form.invoices_perm') }}</span>
                   </div>
                   <label class="premium-toggle">
                     <input type="checkbox" [checked]="permissions['invoices']" (change)="togglePermission('invoices')"/>
@@ -480,7 +469,7 @@
                 <div class="premium-permission-item">
                   <div class="premium-permission-info">
                     <i class="fa-solid fa-list-check"></i>
-                    <span>المهام</span>
+                    <span>{{ i18n.t('users.form.tasks_perm') }}</span>
                   </div>
                   <label class="premium-toggle">
                     <input type="checkbox" [checked]="permissions['tasks']" (change)="togglePermission('tasks')"/>
@@ -490,7 +479,7 @@
                 <div class="premium-permission-item">
                   <div class="premium-permission-info">
                     <i class="fa-solid fa-chart-pie"></i>
-                    <span>التقارير</span>
+                    <span>{{ i18n.t('users.form.reports_perm') }}</span>
                   </div>
                   <label class="premium-toggle">
                     <input type="checkbox" [checked]="permissions['reports']" (change)="togglePermission('reports')"/>
@@ -500,7 +489,7 @@
                 <div class="premium-permission-item">
                   <div class="premium-permission-info">
                     <i class="fa-solid fa-robot"></i>
-                    <span>المساعد الذكي</span>
+                    <span>{{ i18n.t('users.form.ai_perm') }}</span>
                   </div>
                   <label class="premium-toggle">
                     <input type="checkbox" [checked]="permissions['aiAssistant']" (change)="togglePermission('aiAssistant')"/>
@@ -517,15 +506,15 @@
         <div class="premium-footer">
           <button type="button" class="premium-btn premium-btn-ghost" (click)="closeAddModal()">
             <i class="fa-solid fa-xmark"></i>
-            إلغاء
+            {{ i18n.t('users.btn.cancel') }}
           </button>
           <button type="submit" class="premium-btn premium-btn-primary" [disabled]="isSubmitting()">
             @if (isSubmitting()) {
               <span class="premium-btn-loader"></span>
-              جاري الإنشاء...
+              {{ i18n.t('users.btn.creating') }}
             } @else {
               <i class="fa-solid fa-user-check"></i>
-              إنشاء المستخدم
+              {{ i18n.t('users.btn.create') }}
             }
           </button>
         </div>
@@ -546,8 +535,8 @@
           <i class="fa-solid fa-pen-to-square"></i>
         </div>
         <div>
-          <h3>تعديل الدور الوظيفي</h3>
-          <p class="modal-subtitle">تغيير صلاحيات المستخدم: <strong>{{ selectedUserName }}</strong></p>
+          <h3>{{ i18n.t('users.edit_role.title') }}</h3>
+          <p class="modal-subtitle">{{ i18n.t('users.edit_role.subtitle') }} <strong>{{ selectedUserName }}</strong></p>
         </div>
       </div>
       <button class="modal-close-btn" (click)="closeEditModal()" type="button">
@@ -560,7 +549,7 @@
         <div class="form-group-modal">
           <label for="editRoleId">
             <i class="fa-solid fa-shield-halved"></i>
-            الدور الوظيفي الجديد
+            {{ i18n.t('users.edit_role.new_role') }}
           </label>
           <div class="input-wrapper select-wrapper">
             <i class="fa-solid fa-briefcase input-icon"></i>
@@ -581,11 +570,11 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" (click)="closeEditModal()">
           <i class="fa-solid fa-arrow-right"></i>
-          إلغاء
+          {{ i18n.t('users.edit_role.btn.cancel') }}
         </button>
         <button type="submit" class="btn btn-primary">
           <i class="fa-solid fa-floppy-disk"></i>
-          حفظ التعديلات
+          {{ i18n.t('users.edit_role.btn.save') }}
         </button>
       </div>
     </form>

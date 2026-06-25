@@ -229,26 +229,33 @@ public class AuthService : IAuthService
         user.OtpExpiryTime = DateTime.UtcNow.AddMinutes(10);
         await _context.SaveChangesAsync();
 
-        // Send actual email
-        var subject = "رمز إعادة تعيين كلمة المرور - Rasd AI";
-        var body = $@"
-            <div dir='rtl' style='font-family: Arial, sans-serif; padding: 20px; line-height: 1.6;'>
-                <h2>مرحباً {user.FullName}،</h2>
-                <p>لقد طلبت إعادة تعيين كلمة المرور الخاصة بك.</p>
-                <p>رمز التحقق (OTP) الخاص بك هو: <strong style='font-size: 24px; color: #8b5cf6;'>{otp}</strong></p>
-                <p>الرمز صالح لمدة 10 دقائق.</p>
-                <br />
-                <p>إذا لم تطلب هذا الرمز، يمكنك تجاهل هذه الرسالة.</p>
-                <p>شكراً,<br />فريق Rasd AI</p>
-            </div>
-        ";
-        await _emailService.SendEmailAsync(email, subject, body);
-
-        // Keep mock print for dev reference
+        // Keep mock print for dev reference (always works)
         Console.WriteLine("═══════════════════════════════════════════");
         Console.WriteLine($"  📧 OTP Code for {email}: {otp}");
         Console.WriteLine($"  ⏰ Expires at: {user.OtpExpiryTime:HH:mm:ss} UTC");
         Console.WriteLine("═══════════════════════════════════════════");
+
+        // Try sending email but don't fail if SMTP is unavailable
+        try
+        {
+            var subject = "رمز إعادة تعيين كلمة المرور - Rasd AI";
+            var body = $@"
+                <div dir='rtl' style='font-family: Arial, sans-serif; padding: 20px; line-height: 1.6;'>
+                    <h2>مرحباً {user.FullName}،</h2>
+                    <p>لقد طلبت إعادة تعيين كلمة المرور الخاصة بك.</p>
+                    <p>رمز التحقق (OTP) الخاص بك هو: <strong style='font-size: 24px; color: #8b5cf6;'>{otp}</strong></p>
+                    <p>الرمز صالح لمدة 10 دقائق.</p>
+                    <br />
+                    <p>إذا لم تطلب هذا الرمز، يمكنك تجاهل هذه الرسالة.</p>
+                    <p>شكراً,<br />فريق Rasd AI</p>
+                </div>
+            ";
+            await _emailService.SendEmailAsync(email, subject, body);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[AuthService] Email sending failed but OTP is still valid: {ex.Message}");
+        }
 
         return true;
     }

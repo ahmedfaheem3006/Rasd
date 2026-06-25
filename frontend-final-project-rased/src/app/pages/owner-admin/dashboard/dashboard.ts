@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { interval, Subscription } from 'rxjs';
 import { CrmService } from '../../../services/crm.service';
 import { TaskService } from '../../../services/task.service';
+import { InvoiceService } from '../../../services/invoice.service';
 import { AuthService } from '../../../services/auth.service';
 import { DashboardApiService, MonthlyData } from '../../../services/dashboard-api.service';
 import { I18nService } from '../../../services/i18n.service';
@@ -19,6 +20,7 @@ import { LeaveRequestModal } from '../../../shared/leave-request-modal/leave-req
 export class Dashboard implements OnInit, OnDestroy {
   private crmService = inject(CrmService);
   private taskService = inject(TaskService);
+  private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
   private dashboardApi = inject(DashboardApiService);
   public i18n = inject(I18nService);
@@ -64,6 +66,7 @@ export class Dashboard implements OnInit, OnDestroy {
   private loadRealDashboardData() {
     this.refreshDashboardStats();
     this.loadDealsForTable();
+    this.loadInvoiceStats();
     this.loadTasks();
     this.loadUsers();
   }
@@ -73,7 +76,7 @@ export class Dashboard implements OnInit, OnDestroy {
       next: (res) => {
         if (res?.success && res.data) {
           const d = res.data;
-          this.updateStatValue('إجمالي المبيعات والصفقات', `$${Number(d.totalSales).toLocaleString()}`);
+          this.updateStatValue('primary', `$${Number(d.totalSales).toLocaleString()}`);
           this.updateStatValue('الفواتير المعلقة', `$${Number(d.outstandingInvoices).toLocaleString()}`);
           this.buildChartFromBackend(d.salesByMonth, d.invoicesByMonth, d.growthPercentage);
         }
@@ -89,10 +92,10 @@ export class Dashboard implements OnInit, OnDestroy {
           const apiDeals = res.data;
           // Map to recentDeals signal
           const mappedDeals = apiDeals.slice(0, 4).map((d: any) => ({
-            client: d.clientName || d.client?.name || 'عميل غير معروف',
+            client: d.clientName || d.client?.name || this.i18n.t('dashboard.unknown_client'),
             amount: `$${Number(d.amount).toLocaleString()}`,
             stage: this.mapDealStatus(d.status),
-            date: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : 'مؤخراً',
+            date: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : this.i18n.t('dashboard.recently'),
             status: d.status?.toLowerCase() === 'won' ? 'completed' : d.status?.toLowerCase() === 'lost' ? 'failed' : 'active'
           }));
           this.recentDeals.set(mappedDeals);
@@ -102,14 +105,14 @@ export class Dashboard implements OnInit, OnDestroy {
             .filter((d: any) => d.status?.toLowerCase() === 'won')
             .reduce((sum: number, d: any) => sum + d.amount, 0);
 
-          this.updateStatValue('إجمالي المبيعات والصفقات', `$${totalWon.toLocaleString()}`);
+          this.updateStatValue('primary', `$${totalWon.toLocaleString()}`);
         }
       },
       error: (err) => console.error('Dashboard Deals fetch failed', err)
     });
   }
 
-    // 2. Fetch Invoices
+  private loadInvoiceStats() {
     this.invoiceService.getInvoices().subscribe({
       next: (res) => {
         if (res && res.success && res.data) {
@@ -118,13 +121,14 @@ export class Dashboard implements OnInit, OnDestroy {
             .filter((inv: any) => inv.status?.toLowerCase() === 'unpaid')
             .reduce((sum: number, inv: any) => sum + inv.totalAmount, 0);
 
-          this.updateStatValue('الفواتير المعلقة', `$${unpaidTotal.toLocaleString()}`);
+          this.updateStatValue('warning', `$${unpaidTotal.toLocaleString()}`);
         }
       },
       error: (err) => console.error('Dashboard Invoices fetch failed', err)
     });
+  }
 
-    // 3. Fetch Tasks
+  // 3. Fetch Tasks
   private loadTasks() {
     this.taskService.getTasks().subscribe({
       next: (res) => {
@@ -133,7 +137,8 @@ export class Dashboard implements OnInit, OnDestroy {
           const total = apiTasks.length;
           const completed = apiTasks.filter((t: any) => t.status?.toLowerCase() === 'done' || t.status === 'مكتمل').length;
           const rate = total > 0 ? Math.round((completed / total) * 100) : 100;
-          this.updateStatValue('المهام قيد الإنجاز', `${completed} / ${total}`, `معدل إتمام ${rate}%`);
+          const desc = this.i18n.currentLang() === 'ar' ? `معدل إتمام ${rate}%` : `${rate}% Completion Rate`;
+          this.updateStatValue('info', `${completed} / ${total}`, desc);
         }
       },
       error: (err) => console.error('Dashboard Tasks fetch failed', err)
@@ -149,8 +154,8 @@ export class Dashboard implements OnInit, OnDestroy {
             name: u.fullName,
             role: this.translateRole(u.roleName),
             progress: 100,
-            target: 'كامل',
-            sales: 'نشط',
+            target: this.i18n.t('dashboard.full_target'),
+            sales: this.i18n.t('dashboard.sales_active_status'),
             avatar: this.getInitials(u.fullName)
           }));
           this.topEmployees.set(mappedUsers);
@@ -205,28 +210,24 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   private translateRole(roleName: string): string {
-    switch (roleName?.toLowerCase()) {
-      case 'systemadmin': return 'مدير النظام';
-      case 'owner': return 'مالك';
-      case 'salesmanager': return 'مدير مبيعات';
-      case 'sales': return 'مندوب مبيعات';
-      case 'accountant': return 'محاسب';
-      case 'employeemanager': return 'مدير الموظفين';
-      case 'employee': return 'موظف';
-      default: return roleName || 'موظف';
+    const key = 'dashboard.role.' + roleName?.toLowerCase();
+    const translated = this.i18n.t(key);
+    if (translated === key) {
+      return roleName || this.i18n.t('dashboard.role.default');
     }
+    return translated;
   }
 
   private getInitials(name: string): string {
-    if (!name) return 'م';
+    if (!name) return this.i18n.currentLang() === 'ar' ? 'م' : '?';
     const parts = name.trim().split(/\s+/);
     if (parts.length >= 2) return parts[0][0] + parts[1][0];
-    return name[0] || 'م';
+    return name[0] || (this.i18n.currentLang() === 'ar' ? 'م' : '?');
   }
 
-  private updateStatValue(title: string, value: string, desc?: string) {
+  private updateStatValue(color: string, value: string, desc?: string) {
     this.stats.update(prev => prev.map(s => {
-      if (s.title === title || (title === 'إجمالي المبيعات والصفقات' && s.color === 'primary') || (title === 'الفواتير المعلقة' && s.color === 'warning') || (title === 'المهام قيد الإنجاز' && s.color === 'info')) {
+      if (s.color === color) {
         return { ...s, value, desc: desc || s.desc };
       }
       return s;
@@ -268,12 +269,29 @@ export class Dashboard implements OnInit, OnDestroy {
       year: 'numeric', month: 'long', day: 'numeric'
     });
 
+    const statTitleForExport = (s: typeof statsData[0]): string => {
+      const map: Record<string, string> = {
+        primary: this.i18n.t('dashboard.total_sales'),
+        warning: this.i18n.t('sidebar.invoices'),
+        success: this.i18n.t('sidebar.attendance_monitor'),
+        info: this.i18n.t('sidebar.tasks')
+      };
+      return map[s.color] || s.title;
+    };
+    const statDescForExport = (s: typeof statsData[0]): string => {
+      const map: Record<string, string> = {
+        primary: this.i18n.t('dashboard.since_last_month'),
+        warning: this.i18n.t('dashboard.stat.desc.awaiting_payment'),
+        success: this.i18n.t('dashboard.stat.desc.avg_attendance'),
+      };
+      return map[s.color] || s.desc;
+    };
     const statRows = statsData.map(s => `
       <div class="pdf-stat-card">
-        <div class="pdf-stat-title">${s.title}</div>
+        <div class="pdf-stat-title">${statTitleForExport(s)}</div>
         <div class="pdf-stat-value">${s.value}</div>
         <div class="pdf-stat-change ${s.isPositive ? 'positive' : 'negative'}">${s.change}</div>
-        <div class="pdf-stat-desc">${s.desc}</div>
+        <div class="pdf-stat-desc">${statDescForExport(s)}</div>
       </div>
     `).join('');
 
