@@ -29,58 +29,9 @@ interface PastMeeting {
 })
 export class EmployeeManagerMeetings {
 
-  upcomingMeetings = signal<Meeting[]>([
-    {
-      id: 1,
-      title: 'اجتماع متابعة أداء الفريق الأسبوعي',
-      date: 'اليوم',
-      time: '10:00 ص',
-      duration: '60 دقيقة',
-      type: 'internal',
-      location: 'قاعة الاجتماعات A',
-      attendees: ['FM', 'SQ', 'KD'],
-      organizer: 'سارة القحطاني'
-    },
-    {
-      id: 2,
-      title: 'مقابلة المرشح الجديد لوظيفة مدير مبيعات',
-      date: 'غداً',
-      time: '11:30 ص',
-      duration: '45 دقيقة',
-      type: 'internal',
-      location: 'مكتب الموارد البشرية',
-      attendees: ['SQ', 'AA'],
-      organizer: 'سارة القحطاني'
-    },
-    {
-      id: 3,
-      title: 'دورة تدريبية: مهارات التواصل الفعّال',
-      date: '18 يونيو 2026',
-      time: '9:00 ص',
-      duration: '180 دقيقة',
-      type: 'training',
-      location: 'قاعة التدريب الكبرى',
-      attendees: ['FM', 'NS', 'KD', 'AA'],
-      organizer: 'خالد الدوسري'
-    },
-    {
-      id: 4,
-      title: 'مراجعة نتائج الرواتب الشهرية',
-      date: '20 يونيو 2026',
-      time: '2:00 م',
-      duration: '90 دقيقة',
-      type: 'internal',
-      location: 'مكتب المدير العام',
-      attendees: ['SQ', 'YH', 'FM'],
-      organizer: 'يوسف حسن'
-    },
-  ]);
+  upcomingMeetings = signal<Meeting[]>([]);
 
-  pastMeetings = signal<PastMeeting[]>([
-    { title: 'اجتماع تقييم الأداء الشهري', date: '10 يونيو 2026', outcome: 'تم تقييم 8 موظفين وتحديد خطة تحسين لـ 3 موظفين', participants: 5 },
-    { title: 'ورشة عمل حل النزاعات', date: '5 يونيو 2026', outcome: 'تم تقديم استراتيجيات التعامل مع النزاعات بنجاح', participants: 12 },
-    { title: 'اجتماع مراجعة سياسة العمل', date: '1 يونيو 2026', outcome: 'تم اعتماد التعديلات على سياسة الإجازات والحضور', participants: 4 },
-  ]);
+  pastMeetings = signal<PastMeeting[]>([]);
 
   showModal = signal(false);
 

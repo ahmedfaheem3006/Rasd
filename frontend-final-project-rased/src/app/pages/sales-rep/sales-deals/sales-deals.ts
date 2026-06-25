@@ -17,14 +17,7 @@ interface Deal {
   styleUrl: './sales-deals.css'
 })
 export class SalesDeals {
-  deals = signal<Deal[]>([
-    { id: 1, client: 'مجموعة التكامل التقني', value: 12500, date: 'اليوم', stage: 'prospects' },
-    { id: 2, client: 'شركة الأمل للاستشارات', value: 8800, date: 'أمس', stage: 'prospects' },
-    { id: 3, client: 'سعودي كورب للخدمات', value: 24000, date: 'اليوم', stage: 'negotiation' },
-    { id: 4, client: 'منظومة الأعمال الذكية', value: 18500, date: '10 يونيو', stage: 'negotiation' },
-    { id: 5, client: 'الشركة الوطنية للحلول', value: 15000, date: 'أمس', stage: 'proposal' },
-    { id: 6, client: 'شركة الفوزان للتوزيع', value: 31000, date: '5 يونيو', stage: 'closed' }
-  ]);
+  deals = signal<Deal[]>([]);
 
   stages = [
     { key: 'prospects', name: 'العملاء المحتملون', color: 'primary' },

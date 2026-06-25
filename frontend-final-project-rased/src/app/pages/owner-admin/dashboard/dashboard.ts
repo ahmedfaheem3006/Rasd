@@ -49,7 +49,7 @@ export class Dashboard implements OnInit {
       next: (res) => {
         if (res && res.success && res.data) {
           const apiDeals = res.data;
-          
+
           // Map to recentDeals signal
           const mappedDeals = apiDeals.slice(0, 4).map((d: any) => ({
             client: d.clientName || d.client?.name || 'عميل غير معروف',
@@ -64,7 +64,7 @@ export class Dashboard implements OnInit {
           const totalWon = apiDeals
             .filter((d: any) => d.status?.toLowerCase() === 'won')
             .reduce((sum: number, d: any) => sum + d.amount, 0);
-          
+
           this.updateStatValue('إجمالي المبيعات والصفقات', `$${totalWon.toLocaleString()}`);
         }
       },
@@ -79,7 +79,7 @@ export class Dashboard implements OnInit {
           const unpaidTotal = apiInvoices
             .filter((inv: any) => inv.status?.toLowerCase() === 'unpaid')
             .reduce((sum: number, inv: any) => sum + inv.totalAmount, 0);
-          
+
           this.updateStatValue('الفواتير المعلقة', `$${unpaidTotal.toLocaleString()}`);
         }
       },
@@ -94,7 +94,7 @@ export class Dashboard implements OnInit {
           const total = apiTasks.length;
           const completed = apiTasks.filter((t: any) => t.status?.toLowerCase() === 'done' || t.status === 'مكتمل').length;
           const rate = total > 0 ? Math.round((completed / total) * 100) : 100;
-          
+
           this.updateStatValue('المهام قيد الإنجاز', `${completed} / ${total}`, `معدل إتمام ${rate}%`);
         }
       },
@@ -195,11 +195,10 @@ export class Dashboard implements OnInit {
         <td>${d.amount}</td>
         <td>${d.stage}</td>
         <td>${d.date}</td>
-        <td class="status-${d.status}">${
-          d.status === 'completed' ? (isAr ? 'مكتملة' : 'Won') :
-          d.status === 'failed' ? (isAr ? 'خسارة' : 'Lost') :
+        <td class="status-${d.status}">${d.status === 'completed' ? (isAr ? 'مكتملة' : 'Won') :
+        d.status === 'failed' ? (isAr ? 'خسارة' : 'Lost') :
           (isAr ? 'نشطة' : 'Active')
-        }</td>
+      }</td>
       </tr>
     `).join('');
 

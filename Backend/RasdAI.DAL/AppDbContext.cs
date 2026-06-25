@@ -21,6 +21,8 @@ public class AppDbContext : DbContext
     public DbSet<Invoice> Invoices { get; set; } = null!;
     public DbSet<TaskItem> Tasks { get; set; } = null!;
     public DbSet<Meeting> Meetings { get; set; } = null!;
+    public DbSet<MeetingSchedule> MeetingSchedules { get; set; } = null!;
+    public DbSet<Report> Reports { get; set; } = null!;
     public DbSet<Contract> Contracts { get; set; } = null!;
     public DbSet<Note> Notes { get; set; } = null!;
     public DbSet<AIConversation> AIConversations { get; set; } = null!;
@@ -163,7 +165,7 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
-        // 8. Meetings configuration
+        // 8. Meetings (AI Transcription) configuration
         modelBuilder.Entity<Meeting>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -171,6 +173,39 @@ public class AppDbContext : DbContext
 
             entity.HasOne(e => e.Tenant)
                 .WithMany(t => t.Meetings)
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 8b. MeetingSchedules (Calendar Scheduling) configuration
+        modelBuilder.Entity<MeetingSchedule>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Title).IsRequired().HasMaxLength(300);
+            entity.Property(e => e.MeetingTime).HasMaxLength(20);
+            entity.Property(e => e.Duration).HasMaxLength(50);
+            entity.Property(e => e.MeetingType).HasMaxLength(30);
+            entity.Property(e => e.Location).HasMaxLength(300);
+            entity.Property(e => e.Attendees).HasMaxLength(500);
+            entity.Property(e => e.VirtualLink).HasMaxLength(500);
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany()
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 8c. Reports configuration
+        modelBuilder.Entity<Report>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Category).IsRequired().HasMaxLength(30);
+            entity.Property(e => e.Title).IsRequired().HasMaxLength(300);
+            entity.Property(e => e.Period).HasMaxLength(150);
+            entity.Property(e => e.SizeLabel).HasMaxLength(20);
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany()
                 .HasForeignKey(e => e.TenantId)
                 .OnDelete(DeleteBehavior.Cascade);
         });

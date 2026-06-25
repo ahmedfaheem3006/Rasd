@@ -43,10 +43,7 @@
       <!-- 4.4 الدعم بالذكاء الاصطناعي -->
       <a routerLink="/app/sys-admin/support-ai" routerLinkActive="active" class="nav-item highlight" (click)="closeMobile()">
         <div class="nav-icon ai-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#ai-grad-sb)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-            <circle cx="12" cy="12" r="4"/>
-          </svg>
+          <i class="fa-solid fa-robot"></i>
         </div>
         <span class="nav-label">{{ i18n.t('sidebar.sys_support_ai') }}</span>
       </a>
@@ -121,12 +118,23 @@
 
       <a routerLink="/app/owner/ai-assistant" routerLinkActive="active" class="nav-item highlight" (click)="closeMobile()">
         <div class="nav-icon ai-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#ai-grad-sb)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-            <circle cx="12" cy="12" r="4"/>
-          </svg>
+          <i class="fa-solid fa-robot"></i>
         </div>
         <span class="nav-label">{{ i18n.t('sidebar.ai_assistant') }}</span>
+      </a>
+
+      <a routerLink="/app/owner/analyze-contract" routerLinkActive="active" class="nav-item highlight" (click)="closeMobile()">
+        <div class="nav-icon ai-icon" style="filter: hue-rotate(45deg);">
+          <i class="fa-solid fa-file-contract"></i>
+        </div>
+        <span class="nav-label">{{ i18n.t('sidebar.analyze_contract') }}</span>
+      </a>
+
+      <a routerLink="/app/owner/transcribe-meeting" routerLinkActive="active" class="nav-item highlight" (click)="closeMobile()">
+        <div class="nav-icon ai-icon" style="filter: hue-rotate(90deg);">
+          <i class="fa-solid fa-microphone-lines"></i>
+        </div>
+        <span class="nav-label">{{ i18n.t('sidebar.transcribe_meeting') }}</span>
       </a>
 
       <a routerLink="/app/owner/settings" routerLinkActive="active" class="nav-item" (click)="closeMobile()">
@@ -204,7 +212,7 @@
 
       <a routerLink="/app/sales-manager/ai-assistant" routerLinkActive="active" class="nav-item highlight" (click)="closeMobile()">
         <div class="nav-icon ai-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#ai-grad-sb)" stroke-width="2"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+          <i class="fa-solid fa-robot"></i>
         </div>
         <span class="nav-label">{{ i18n.t('sidebar.ai_agent') }}</span>
       </a>
@@ -317,7 +325,7 @@
 
       <a routerLink="/app/sales-rep/ai-assistant" routerLinkActive="active" class="nav-item highlight" (click)="closeMobile()">
         <div class="nav-icon ai-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#ai-grad-sb)" stroke-width="2"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+          <i class="fa-solid fa-robot"></i>
         </div>
         <span class="nav-label">{{ i18n.t('sidebar.ai_agent') }}</span>
       </a>

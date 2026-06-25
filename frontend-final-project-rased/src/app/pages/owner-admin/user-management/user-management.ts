@@ -15,7 +15,7 @@ export class UserManagement implements OnInit {
   private toastService = inject(ToastService);
 
   users = signal<any[]>([]);
-  
+
   // List of roles for select menus (Role ID + Label)
   availableRoles = signal([
     { id: 1, name: 'SystemAdmin', label: 'مدير النظام' },

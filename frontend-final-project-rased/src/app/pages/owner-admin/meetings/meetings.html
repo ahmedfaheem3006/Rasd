@@ -1,71 +1,126 @@
 <div class="page-container">
   <header class="page-header animate-fade-in">
     <div class="header-info">
-      <div class="breadcrumbs">الإدارة / الاجتماعات</div>
-      <h1>جدول الاجتماعات</h1>
-      <p class="subtitle">إدارة وجدولة الاجتماعات الداخلية ولقاءات العملاء</p>
+      <div class="breadcrumbs">{{ i18n.t('meetings.breadcrumbs') }}</div>
+      <h1>{{ i18n.t('meetings.title') }}</h1>
+      <p class="subtitle">{{ i18n.t('meetings.subtitle') }}</p>
     </div>
     <div class="header-actions">
       <button class="btn btn-primary" (click)="openModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>جدولة اجتماع</span>
+        <i class="fa-solid fa-calendar-plus"></i>
+        <span>{{ i18n.t('meetings.btn.schedule') }}</span>
       </button>
     </div>
   </header>
 
   <!-- Upcoming Meetings -->
   <div class="section-header animate-fade-in">
-    <h2>الاجتماعات القادمة</h2>
+    <h2>
+      <i class="fa-solid fa-calendar-check section-icon"></i>
+      {{ i18n.t('meetings.upcoming') }}
+    </h2>
   </div>
 
-  <div class="meetings-list animate-reveal">
-    @for (meeting of upcomingMeetings(); track meeting.title) {
-      <div class="meeting-card" [ngClass]="'type-' + meeting.type">
-        <div class="meeting-time-col">
-          <div class="meeting-date">{{ meeting.date }}</div>
-          <div class="meeting-hour">{{ meeting.time }}</div>
-          <div class="meeting-duration">{{ meeting.duration }}</div>
-        </div>
-        <div class="meeting-divider"></div>
-        <div class="meeting-info">
-          <div class="meeting-title">{{ meeting.title }}</div>
-          <div class="meeting-location">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            {{ meeting.location }}
+  <div class="meetings-grid animate-reveal">
+    @for (meeting of upcomingMeetings(); track meeting.title; let idx = $index) {
+      <div class="meeting-card-premium" [ngClass]="'type-' + meeting.type" [style.animation-delay]="(idx * 0.15) + 's'">
+        <div class="meeting-type-bar"></div>
+        <div class="meeting-card-content">
+          <div class="meeting-meta-top">
+            <span class="meeting-type-badge-premium" [ngClass]="meeting.type">
+              @if (meeting.type === 'internal') {
+                <i class="fa-solid fa-building-user"></i> {{ i18n.t('meetings.type.internal') }}
+              } @else if (meeting.type === 'client') {
+                <i class="fa-solid fa-handshake"></i> {{ i18n.t('meetings.type.client') }}
+              } @else {
+                <i class="fa-solid fa-chess-knight"></i> {{ i18n.t('meetings.type.strategic') }}
+              }
+            </span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <div class="meeting-duration-pill">
+                <i class="fa-regular fa-clock"></i>
+                <span>{{ meeting.duration }}</span>
+              </div>
+              <button class="btn-delete" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 6px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; height: 26px; transition: all 0.2s;" (click)="deleteMeeting(meeting.id, $event)">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
           </div>
-          <div class="meeting-attendees">
-            @for (att of meeting.attendees; track att) {
-              <span class="attendee-chip">{{ att }}</span>
-            }
+
+          <h3 class="meeting-title-premium">{{ meeting.title }}</h3>
+
+          <div class="meeting-details-grid">
+            <div class="meeting-detail-item">
+              <i class="fa-regular fa-calendar detail-icon"></i>
+              <span>{{ meeting.date }}</span>
+            </div>
+            <div class="meeting-detail-item">
+              <i class="fa-solid fa-stopwatch detail-icon"></i>
+              <span>{{ meeting.time }}</span>
+            </div>
+            <div class="meeting-detail-item full-width">
+              <i class="fa-solid fa-location-dot detail-icon"></i>
+              <span>{{ meeting.location }}</span>
+            </div>
           </div>
-        </div>
-        <div class="meeting-actions">
-          <span class="meeting-type-badge" [ngClass]="meeting.type">
-            @if (meeting.type === 'internal') { داخلي }
-            @else if (meeting.type === 'client') { عميل }
-            @else { استراتيجي }
-          </span>
-          <button class="btn btn-secondary" style="font-size:0.8rem;padding:7px 14px;" (click)="onJoinMeeting(meeting.title)">الانضمام</button>
+
+          <div class="meeting-footer-premium">
+            <div class="attendees-avatars">
+              @for (att of meeting.attendees; track att) {
+                <div class="attendee-avatar-circle" [attr.data-initials]="att">
+                  {{ att }}
+                </div>
+              }
+            </div>
+            <button class="btn btn-join-premium" (click)="onJoinMeeting(meeting.link)">
+              <span>{{ i18n.t('meetings.btn.join') }}</span>
+              <i class="fa-solid fa-video"></i>
+            </button>
+          </div>
         </div>
       </div>
     }
   </div>
 
   <!-- Past Meetings -->
-  <div class="section-header animate-fade-in">
-    <h2>الاجتماعات السابقة</h2>
+  <div class="section-header animate-fade-in" style="margin-top: 25px;">
+    <h2>
+      <i class="fa-solid fa-clock-rotate-left section-icon"></i>
+      {{ i18n.t('meetings.past') }}
+    </h2>
   </div>
 
-  <div class="card animate-reveal" style="padding:24px">
-    @for (m of pastMeetings(); track m.title) {
-      <div class="past-meeting-item">
-        <div class="past-meeting-info">
-          <div class="past-title">{{ m.title }}</div>
-          <div class="past-outcome">{{ m.outcome }}</div>
+  <div class="timeline-container animate-reveal">
+    <div class="timeline-line"></div>
+    
+    @for (m of pastMeetings(); track m.title; let idx = $index) {
+      <div class="timeline-item-premium" [style.animation-delay]="(idx * 0.15) + 's'">
+        <div class="timeline-badge-completed">
+          <i class="fa-solid fa-check"></i>
         </div>
-        <div class="past-meta">
-          <div class="past-date">{{ m.date }}</div>
-          <span class="badge badge-success">مكتمل</span>
+        
+        <div class="timeline-content-card">
+          <div class="timeline-meta-row">
+            <span class="timeline-date-tag">
+              <i class="fa-regular fa-calendar-check"></i>
+              {{ m.date }}
+            </span>
+            <span class="badge-completed-status">
+              <i class="fa-solid fa-circle-check"></i> {{ i18n.t('meetings.past.completed') }}
+            </span>
+          </div>
+          
+          <h4 class="timeline-title">{{ m.title }}</h4>
+          
+          <div class="timeline-outcome-box">
+            <div class="outcome-icon-wrapper">
+              <i class="fa-solid fa-square-poll-horizontal"></i>
+            </div>
+            <div class="outcome-text-content">
+              <strong>{{ i18n.t('meetings.past.outcome') }}</strong>
+              <p>{{ m.outcome }}</p>
+            </div>
+          </div>
         </div>
       </div>
     }
@@ -74,15 +129,15 @@
 
 <!-- Schedule Meeting Modal -->
 <div class="modal-overlay" [class.active]="showModal()" (click)="closeModal()">
-  <div class="modal-container" (click)="$event.stopPropagation()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <div class="modal-title-group">
         <div class="modal-icon-badge">
           <i class="fa-solid fa-calendar-plus"></i>
         </div>
         <div>
-          <h3>جدولة اجتماع جديد</h3>
-          <p class="modal-subtitle">إعداد وتنسيق تفاصيل الاجتماع وتحديد المشاركين</p>
+          <h3>{{ i18n.t('meetings.modal.title') }}</h3>
+          <p class="modal-subtitle">{{ i18n.t('meetings.modal.subtitle') }}</p>
         </div>
       </div>
       <button class="modal-close-btn" (click)="closeModal()" type="button">
@@ -96,59 +151,63 @@
         <div class="form-group-modal">
           <label>
             <i class="fa-solid fa-heading"></i>
-            عنوان الاجتماع
+            {{ i18n.t('meetings.form.title') }}
           </label>
           <div class="input-wrapper">
             <i class="fa-solid fa-font input-icon"></i>
-            <input type="text" [(ngModel)]="newMeetingTitle" name="newMeetingTitle" required placeholder="مثال: مراجعة المبيعات الأسبوعية" />
+            <input type="text" [(ngModel)]="newMeetingTitle" name="newMeetingTitle" required [placeholder]="i18n.isRtl() ? 'مثال: مراجعة المبيعات الأسبوعية' : 'e.g. Weekly Sales Review'" />
           </div>
         </div>
 
-        <!-- Meeting Date -->
-        <div class="form-group-modal">
-          <label>
-            <i class="fa-solid fa-calendar-days"></i>
-            تاريخ الاجتماع
-          </label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-calendar-day input-icon"></i>
-            <input type="text" [(ngModel)]="newMeetingDate" name="newMeetingDate" required placeholder="مثال: غداً، أو 20 يونيو 2026" />
+        <div class="form-grid-row">
+          <!-- Meeting Date -->
+          <div class="form-group-modal">
+            <label>
+              <i class="fa-solid fa-calendar-days"></i>
+              {{ i18n.t('meetings.form.date') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-calendar-day input-icon"></i>
+              <input type="date" [(ngModel)]="newMeetingDate" name="newMeetingDate" required />
+            </div>
+          </div>
+
+          <!-- Meeting Time -->
+          <div class="form-group-modal">
+            <label>
+              <i class="fa-solid fa-clock"></i>
+              {{ i18n.t('meetings.form.time') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-stopwatch input-icon"></i>
+              <input type="text" [(ngModel)]="newMeetingTime" name="newMeetingTime" required [placeholder]="i18n.isRtl() ? 'مثال: 10:00 ص' : 'e.g. 10:00 AM'" />
+            </div>
           </div>
         </div>
 
-        <!-- Meeting Time -->
-        <div class="form-group-modal">
-          <label>
-            <i class="fa-solid fa-clock"></i>
-            الوقت
-          </label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-stopwatch input-icon"></i>
-            <input type="text" [(ngModel)]="newMeetingTime" name="newMeetingTime" required placeholder="مثال: 10:00 ص" />
+        <div class="form-grid-row">
+          <!-- Meeting Duration -->
+          <div class="form-group-modal">
+            <label>
+              <i class="fa-solid fa-hourglass-half"></i>
+              {{ i18n.t('meetings.form.duration') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-hourglass input-icon"></i>
+              <input type="text" [(ngModel)]="newMeetingDuration" name="newMeetingDuration" [placeholder]="i18n.isRtl() ? 'مثال: 60 دقيقة' : 'e.g. 60 minutes'" />
+            </div>
           </div>
-        </div>
 
-        <!-- Meeting Duration -->
-        <div class="form-group-modal">
-          <label>
-            <i class="fa-solid fa-hourglass-half"></i>
-            المدة
-          </label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-hourglass input-icon"></i>
-            <input type="text" [(ngModel)]="newMeetingDuration" name="newMeetingDuration" placeholder="مثال: 60 دقيقة" />
-          </div>
-        </div>
-
-        <!-- Meeting Location -->
-        <div class="form-group-modal">
-          <label>
-            <i class="fa-solid fa-map-location-dot"></i>
-            الموقع / المنصة
-          </label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-location-crosshairs input-icon"></i>
-            <input type="text" [(ngModel)]="newMeetingLocation" name="newMeetingLocation" placeholder="مثال: قاعة الاجتماعات A، أو Zoom" />
+          <!-- Meeting Location -->
+          <div class="form-group-modal">
+            <label>
+              <i class="fa-solid fa-map-location-dot"></i>
+              {{ i18n.t('meetings.form.location') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-location-crosshairs input-icon"></i>
+              <input type="text" [(ngModel)]="newMeetingLocation" name="newMeetingLocation" [placeholder]="i18n.isRtl() ? 'مثال: قاعة الاجتماعات A، أو Zoom' : 'e.g. Meeting Room A, or Zoom'" />
+            </div>
           </div>
         </div>
 
@@ -156,11 +215,23 @@
         <div class="form-group-modal">
           <label>
             <i class="fa-solid fa-users"></i>
-            الحضور (أسماء مفصولة بفاصلة)
+            {{ i18n.t('meetings.form.attendees') }}
           </label>
           <div class="input-wrapper">
             <i class="fa-solid fa-user-group input-icon"></i>
-            <input type="text" [(ngModel)]="newMeetingAttendees" name="newMeetingAttendees" placeholder="مثال: FM, SQ, KD" />
+            <input type="text" [(ngModel)]="newMeetingAttendees" name="newMeetingAttendees" [placeholder]="i18n.isRtl() ? 'مثال: FM, SQ, KD' : 'e.g. FM, SQ, KD'" />
+          </div>
+        </div>
+
+        <!-- Meeting Link -->
+        <div class="form-group-modal">
+          <label>
+            <i class="fa-solid fa-link"></i>
+            {{ i18n.t('meetings.form.link') }}
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-globe input-icon"></i>
+            <input type="text" [(ngModel)]="newMeetingLink" name="newMeetingLink" [placeholder]="i18n.isRtl() ? 'مثال: https://meet.google.com/xxx-yyyy-zzz' : 'e.g. https://meet.google.com/xxx-yyyy-zzz'" />
           </div>
         </div>
 
@@ -168,14 +239,14 @@
         <div class="form-group-modal">
           <label>
             <i class="fa-solid fa-tags"></i>
-            نوع الاجتماع
+            {{ i18n.t('meetings.form.type') }}
           </label>
           <div class="input-wrapper select-wrapper">
             <i class="fa-solid fa-tag input-icon"></i>
             <select [(ngModel)]="newMeetingType" name="newMeetingType">
-              <option value="internal">داخلي (Internal)</option>
-              <option value="client">مع العميل (Client)</option>
-              <option value="strategic">استراتيجي (Strategic)</option>
+              <option value="internal">{{ i18n.t('meetings.type.internal') }}</option>
+              <option value="client">{{ i18n.t('meetings.type.client') }}</option>
+              <option value="strategic">{{ i18n.t('meetings.type.strategic') }}</option>
             </select>
             <i class="fa-solid fa-chevron-down select-arrow"></i>
           </div>
@@ -185,11 +256,11 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" (click)="closeModal()">
           <i class="fa-solid fa-arrow-right"></i>
-          إلغاء
+          {{ i18n.isRtl() ? 'إلغاء' : 'Cancel' }}
         </button>
         <button type="submit" class="btn btn-primary">
           <i class="fa-solid fa-calendar-check"></i>
-          جدولة الاجتماع
+          {{ i18n.t('meetings.btn.schedule') }}
         </button>
       </div>
     </form>

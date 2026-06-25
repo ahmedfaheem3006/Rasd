@@ -78,6 +78,10 @@ export class Navbar implements OnInit {
       this.currentTitle = 'sidebar.reports';
     } else if (url.includes('owner/ai-assistant')) {
       this.currentTitle = 'sidebar.ai_assistant';
+    } else if (url.includes('owner/analyze-contract')) {
+      this.currentTitle = 'sidebar.analyze_contract';
+    } else if (url.includes('owner/transcribe-meeting')) {
+      this.currentTitle = 'sidebar.transcribe_meeting';
     } else if (url.includes('owner/settings')) {
       this.currentTitle = 'sidebar.settings';
     } else if (url.includes('accountant/finance')) {

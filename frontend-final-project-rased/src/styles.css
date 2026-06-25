@@ -1601,6 +1601,56 @@ h1, h2, h3, h4, h5, h6 {
   color: #1e293b !important;
 }
 
+/* ── Period Selectors (reports) – global dark-mode fix ── */
+.period-selectors-grid select {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  color: #e2e8f0 !important;
+  border-radius: 10px !important;
+  font-size: 0.875rem !important;
+  font-family: inherit !important;
+  transition: all 0.2s ease !important;
+}
+
+.period-selectors-grid select:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.period-selectors-grid select option {
+  background: #1a1040;
+  color: #e2e8f0;
+}
+
+.select-label {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ── Period Selectors (reports) – global light-mode fix ── */
+:root.light-theme .period-selectors-grid select {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+
+:root.light-theme .period-selectors-grid select:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+:root.light-theme .period-selectors-grid select option {
+  background: #ffffff;
+  color: #1e293b;
+}
+
+:root.light-theme .select-wrapper::after {
+  color: #94a3b8;
+}
+
+:root.light-theme .select-label {
+  color: #64748b;
+}
+
 /* Inputs with icon wrapper */
 .input-wrapper {
   position: relative !important;
@@ -1729,4 +1779,32 @@ html .logo-light { display: none !important; }
 html .logo-dark { display: block !important; }
 html.light-theme .logo-dark { display: none !important; }
 html.light-theme .logo-light { display: block !important; }
+
+/* ── Blur Background on Modal Open ── */
+.app-sidebar-container,
+.app-navbar-container,
+.page-container {
+  transition: filter 0.3s ease !important;
+}
+
+body.modal-open .app-sidebar-container,
+body.modal-open .app-navbar-container {
+  filter: blur(8px) brightness(0.4) !important;
+  pointer-events: none !important;
+}
+
+:root.light-theme body.modal-open .app-sidebar-container,
+:root.light-theme body.modal-open .app-navbar-container {
+  filter: blur(8px) brightness(0.85) contrast(0.9) !important;
+}
+
+body.modal-open .page-container {
+  filter: blur(6px) !important;
+  pointer-events: none !important;
+}
+
+body.modal-open .content-panel-wrapper {
+  animation: none !important;
+  transform: none !important;
+}
 

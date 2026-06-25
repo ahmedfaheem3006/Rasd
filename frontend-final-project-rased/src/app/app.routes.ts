@@ -114,6 +114,18 @@ export const routes: Routes = [
         data: { roles: ['owner-admin'] }
       },
       {
+        path: 'owner/analyze-contract',
+        loadComponent: () => import('./pages/owner-admin/analyze-contract/analyze-contract').then(m => m.AnalyzeContract),
+        canActivate: [roleGuard],
+        data: { roles: ['owner-admin'] }
+      },
+      {
+        path: 'owner/transcribe-meeting',
+        loadComponent: () => import('./pages/owner-admin/transcribe-meeting/transcribe-meeting').then(m => m.TranscribeMeeting),
+        canActivate: [roleGuard],
+        data: { roles: ['owner-admin'] }
+      },
+      {
         path: 'owner/leaves',
         loadComponent: () => import('./pages/owner-admin/leave-requests/leave-requests').then(m => m.LeaveRequests),
         canActivate: [roleGuard],
