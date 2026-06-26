@@ -94,22 +94,30 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
     return all.filter(u => u.roleId === roleId);
   });
 
+  displayUsers = computed(() => {
+    return this.filteredUsers().map(u => ({
+      ...u,
+      roleDisplay: this.translateRole(u.roleName),
+      joinedDisplay: this.formatJoinedDate(u.createdAt)
+    }));
+  });
+
   availableRoles = signal([
-    { id: 1, name: 'SystemAdmin', label: 'مدير النظام' },
-    { id: 2, name: 'Owner', label: 'مالك' },
-    { id: 3, name: 'Accountant', label: 'محاسب' },
-    { id: 4, name: 'SalesManager', label: 'مدير مبيعات' },
-    { id: 5, name: 'Sales', label: 'مندوب مبيعات' },
-    { id: 6, name: 'EmployeeManager', label: 'مدير الموظفين (HR)' },
-    { id: 7, name: 'Employee', label: 'موظف' }
+    { id: 1, name: 'SystemAdmin', label: 'role.systemadmin' },
+    { id: 2, name: 'Owner', label: 'role.owner' },
+    { id: 3, name: 'Accountant', label: 'role.accountant' },
+    { id: 4, name: 'SalesManager', label: 'role.salesmanager' },
+    { id: 5, name: 'Sales', label: 'role.sales' },
+    { id: 6, name: 'EmployeeManager', label: 'role.employeemanager' },
+    { id: 7, name: 'Employee', label: 'role.employee' }
   ]);
 
   roleCards: RoleCard[] = [
-    { id: 3, name: 'Accountant', label: 'محاسب', icon: 'fa-calculator', description: 'إدارة الفواتير والسجلات المالية والتقارير المحاسبية' },
-    { id: 4, name: 'SalesManager', label: 'مدير مبيعات', icon: 'fa-chart-line', description: 'إدارة فريق المبيعات وتحليل الأداء وإقفال الصفقات' },
-    { id: 5, name: 'Sales', label: 'مندوب مبيعات', icon: 'fa-handshake', description: 'متابعة العملاء وإدارة صفقات المبيعات اليومية' },
-    { id: 6, name: 'EmployeeManager', label: 'مدير الموظفين', icon: 'fa-users-gear', description: 'إدارة شؤون الموظفين والإجازات والمهام' },
-    { id: 7, name: 'Employee', label: 'موظف', icon: 'fa-user-tie', description: 'متابعة المهام الشخصية وسجل الحضور والإجازات' },
+    { id: 3, name: 'Accountant', label: 'role.accountant', icon: 'fa-calculator', description: 'users.role.accountant.desc' },
+    { id: 4, name: 'SalesManager', label: 'role.salesmanager', icon: 'fa-chart-line', description: 'users.role.salesmanager.desc' },
+    { id: 5, name: 'Sales', label: 'role.sales', icon: 'fa-handshake', description: 'users.role.sales.desc' },
+    { id: 6, name: 'EmployeeManager', label: 'role.employeemanager', icon: 'fa-users-gear', description: 'users.role.employeemanager.desc' },
+    { id: 7, name: 'Employee', label: 'role.employee', icon: 'fa-user-tie', description: 'users.role.employee.desc' },
   ];
 
   selectableRoles = computed(() => this.availableRoles().filter(r => r.id !== 1 && r.id !== 2));
@@ -183,11 +191,10 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
             id: u.id,
             name: u.fullName,
             email: u.email,
-            role: this.translateRole(u.roleName),
             roleName: u.roleName,
             roleId: u.roleId,
-            status: 'active',
-            joined: 'مؤخراً',
+            status: u.status || 'active',
+            createdAt: u.createdAt || u.joinDate || null,
             avatar: this.getInitials(u.fullName)
           })));
         }
@@ -195,14 +202,14 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
       error: (err) => {
         this.usersLoading.set(false);
         const status = err.status ?? '—';
-        const msg = err.error?.message || err.message || 'فشل في تحميل قائمة المستخدمين';
+        const msg = err.error?.message || err.message || this.i18n.t('users.error.load');
         console.error('[UserManagement] loadUsers failed', {
           status,
           url: err.url || err.request?.url,
           body: err.error,
           token: !!localStorage.getItem('token'),
         });
-        this.toastService.error(`${msg} (${status})`, 'خطأ في تحميل المستخدمين');
+        this.toastService.error(`${msg} (${status})`, this.i18n.t('users.error.load_title'));
       }
     });
   }
@@ -273,7 +280,7 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onExport() {
-    this.toastService.success('تم تصدير قائمة المستخدمين بنجاح بصيغة Excel', 'تصدير البيانات');
+    this.toastService.success(this.i18n.t('users.export.success'), this.i18n.t('users.export.title'));
   }
 
   openAddModal() {
@@ -323,9 +330,9 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
     if (/[0-9]/.test(pwd)) score += 20;
     if (/[^a-zA-Z0-9]/.test(pwd)) score += 20;
     this.passwordStrength.set(Math.min(score, 100));
-    if (score < 40) this.passwordStrengthLabel.set('ضعيفة');
-    else if (score < 70) this.passwordStrengthLabel.set('متوسطة');
-    else this.passwordStrengthLabel.set('قوية');
+    if (score < 40) this.passwordStrengthLabel.set(this.i18n.t('users.password.weak'));
+    else if (score < 70) this.passwordStrengthLabel.set(this.i18n.t('users.password.medium'));
+    else this.passwordStrengthLabel.set(this.i18n.t('users.password.strong'));
   }
 
   togglePermission(key: string) {
@@ -334,17 +341,17 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
 
   onAddUser() {
     if (!this.newFullName || !this.newEmail || !this.newPassword) {
-      this.toastService.warning('الرجاء ملء جميع الحقول المطلوبة للمستخدم الجديد.');
+      this.toastService.warning(this.i18n.t('users.error.validate'));
       return;
     }
     if (this.newPassword !== this.confirmPassword) {
-      this.toastService.warning('كلمة المرور وتأكيدها غير متطابقتين.');
+      this.toastService.warning(this.i18n.t('users.error.password_mismatch'));
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(this.newEmail)) {
-      this.toastService.warning('البريد الإلكتروني غير صالح.', 'تحقق من البيانات');
+      this.toastService.warning(this.i18n.t('users.error.invalid_email'), this.i18n.t('users.error.create_title'));
       return;
     }
 
@@ -383,7 +390,7 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
             detail = err.error.message || err.error.title || JSON.stringify(err.error.errors || err.error);
           }
         }
-        const fallback = err.message || 'فشل إضافة مستخدم جديد. تأكد من صحة البيانات.';
+        const fallback = err.message || this.i18n.t('users.error.create');
         const displayMsg = detail || fallback;
 
         console.error('[UserManagement] registerUser failed', {
@@ -395,7 +402,7 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
           payload: { ...payload, password: '***' },
         });
 
-        this.toastService.error(`${displayMsg} (${status})`, 'خطأ في التسجيل');
+        this.toastService.error(`${displayMsg} (${status})`, this.i18n.t('users.error.create_title'));
       }
     });
   }
@@ -414,34 +421,39 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
   onUpdateRole() {
     this.authService.updateUserRole(this.selectedUserId, Number(this.editRoleId)).subscribe({
       next: (res) => {
-        this.toastService.success(`تم تحديث صلاحيات الموظف "${this.selectedUserName}" بنجاح.`, 'تعديل الدور');
+        this.toastService.success(
+          this.i18n.tFormat('users.success.updated', { name: this.selectedUserName }),
+          this.i18n.t('users.success.updated_title')
+        );
         this.loadUsers();
         this.loadDashboardStats();
         this.closeEditModal();
       },
       error: (err) => {
         console.error('Failed to update role', err);
-        const errMsg = err.error?.message || 'فشل تعديل الدور الوظيفي للمستخدم.';
-        this.toastService.error(errMsg, 'خطأ في التعديل');
+        const errMsg = err.error?.message || this.i18n.t('users.error.update');
+        this.toastService.error(errMsg, this.i18n.t('users.error.update_title'));
       }
     });
   }
 
   onDeleteUser(user: any) {
-    if (confirm(`هل أنت متأكد من حذف الموظف "${user.name}" نهائياً من النظام؟`)) {
-      this.authService.deleteUser(user.id).subscribe({
-        next: (res) => {
-          this.toastService.success(`تم حذف الموظف "${user.name}" بنجاح من قاعدة البيانات.`, 'حذف مستخدم');
-          this.loadUsers();
-          this.loadDashboardStats();
-        },
-        error: (err) => {
-          console.error('Failed to delete user', err);
-          const errMsg = err.error?.message || 'فشل حذف المستخدم. قد يكون له سجلات مرتبطة.';
-          this.toastService.error(errMsg, 'خطأ في الحذف');
-        }
-      });
-    }
+    if (!confirm(this.i18n.tFormat('users.confirm.delete', { name: user.name }))) return;
+    this.authService.deleteUser(user.id).subscribe({
+      next: (res) => {
+        this.toastService.success(
+          this.i18n.tFormat('users.success.deleted', { name: user.name }),
+          this.i18n.t('users.success.deleted_title')
+        );
+        this.loadUsers();
+        this.loadDashboardStats();
+      },
+      error: (err) => {
+        console.error('Failed to delete user', err);
+        const errMsg = err.error?.message || this.i18n.t('users.error.delete');
+        this.toastService.error(errMsg, this.i18n.t('users.error.delete_title'));
+      }
+    });
   }
 
   onFilterChange(event: Event) {
@@ -454,22 +466,28 @@ export class UserManagement implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private translateRole(roleName: string): string {
-    switch (roleName?.toLowerCase()) {
-      case 'systemadmin': return 'مدير النظام';
-      case 'owner': return 'مالك';
-      case 'salesmanager': return 'مدير مبيعات';
-      case 'sales': return 'مندوب مبيعات';
-      case 'accountant': return 'محاسب';
-      case 'employeemanager': return 'مدير الموظفين';
-      case 'employee': return 'موظف';
-      default: return roleName || 'موظف';
-    }
+    if (!roleName) return this.i18n.t('role.employee');
+    const key = 'role.' + roleName.toLowerCase().replace(/\s+/g, '');
+    const translated = this.i18n.t(key);
+    return translated !== key ? translated : (roleName || this.i18n.t('role.employee'));
+  }
+
+  private formatJoinedDate(dateStr: string | null): string {
+    if (!dateStr) return this.i18n.t('users.joined.recently');
+    const d = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - d.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return this.i18n.t('dashboard.today');
+    if (diffDays === 1) return this.i18n.t('dashboard.yesterday');
+    const locale = this.i18n.isRtl() ? 'ar-SA' : 'en-US';
+    return d.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   private getInitials(name: string): string {
-    if (!name) return 'م';
+    if (!name) return '?';
     const parts = name.trim().split(/\s+/);
     if (parts.length >= 2) return parts[0][0] + parts[1][0];
-    return name[0] || 'م';
+    return name[0] || '?';
   }
 }

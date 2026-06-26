@@ -1,5 +1,4 @@
 .dashboard-container {
-  direction: rtl;
   display: flex;
   flex-direction: column;
   gap: 30px;
@@ -207,7 +206,6 @@
 .dashboard-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: right;
 }
 
 .dashboard-table th {
@@ -332,7 +330,6 @@
   font-weight: 700;
   color: var(--text-title);
   min-width: 30px;
-  text-align: left;
 }
 
 .target-val {

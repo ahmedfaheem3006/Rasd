@@ -168,8 +168,13 @@
 /* Stacked Attendees Avatars */
 .attendees-avatars {
   display: flex;
-  flex-direction: row-reverse; /* so first avatar sits on top in RTL */
+  flex-direction: row-reverse;
   justify-content: flex-end;
+}
+
+[dir="ltr"] .attendees-avatars {
+  flex-direction: row;
+  justify-content: flex-start;
 }
 .attendee-avatar-circle {
   width: 28px;

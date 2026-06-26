@@ -156,7 +156,7 @@
     @if (totalPages() > 1) {
       <div class="pagination">
         <button class="page-btn" [class.disabled]="currentPage() === 1" (click)="prevPage()">{{ i18n.t('leaves.pagination.prev') }}</button>
-        <span class="page-info">{{ i18n.currentLang() === 'ar' ? 'صفحة ' + currentPage() + ' من ' + totalPages() : 'Page ' + currentPage() + ' of ' + totalPages() }}</span>
+        <span class="page-info">{{ pageInfoText() }}</span>
         <button class="page-btn" [class.disabled]="currentPage() === totalPages()" (click)="nextPage()">{{ i18n.t('leaves.pagination.next') }}</button>
       </div>
     }
@@ -254,11 +254,9 @@
           <div class="input-wrapper select-wrapper">
             <i class="fa-solid fa-clock-rotate-left input-icon"></i>
             <select [(ngModel)]="newType" name="newType">
-              <option>{{ i18n.t('leaves.type.annual') }}</option>
-              <option>{{ i18n.t('leaves.type.sick') }}</option>
-              <option>{{ i18n.t('leaves.type.emergency') }}</option>
-              <option>{{ i18n.t('leaves.type.personal') }}</option>
-              <option>{{ i18n.t('leaves.type.unpaid') }}</option>
+              @for (type of leaveTypeOptions; track type) {
+                <option [value]="type">{{ i18n.t('leaves.type.' + type.toLowerCase()) }}</option>
+              }
             </select>
             <i class="fa-solid fa-chevron-down select-arrow"></i>
           </div>

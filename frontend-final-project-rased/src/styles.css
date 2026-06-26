@@ -2431,3 +2431,416 @@ body.modal-open .content-panel-wrapper {
   transform: none !important;
 }
 
+/* ═══════════════════════════════════════════════════════════
+   GLOBAL DIRECTION SYSTEM — RTL / LTR
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Sidebar flips to right in RTL, left in LTR ── */
+/* Default flex-direction: row respects dir attribute.
+   LTR: first child (sidebar) → left side
+   RTL: first child (sidebar) → right side */
+[dir="rtl"] .layout-wrapper,
+[dir="ltr"] .layout-wrapper {
+  flex-direction: row;
+}
+
+[dir="rtl"] .app-sidebar-container {
+  border-inline-end: none;
+  border-inline-start: 1px solid var(--border);
+}
+
+/* ── Page containers inherit direction from html ── */
+[dir="rtl"] .dashboard-container,
+[dir="rtl"] .page-container,
+[dir="rtl"] .pipeline-container {
+  direction: rtl;
+}
+
+[dir="ltr"] .dashboard-container,
+[dir="ltr"] .page-container,
+[dir="ltr"] .pipeline-container {
+  direction: ltr;
+}
+
+/* ── Breadcrumbs ── */
+[dir="rtl"] .breadcrumbs {
+  text-align: right;
+}
+
+[dir="ltr"] .breadcrumbs {
+  text-align: left;
+}
+
+/* ── Page header titles ── */
+[dir="rtl"] .header-info h1,
+[dir="rtl"] .header-info .subtitle {
+  text-align: right;
+}
+
+[dir="ltr"] .header-info h1,
+[dir="ltr"] .header-info .subtitle {
+  text-align: left;
+}
+
+/* ── Tables ── */
+[dir="rtl"] table,
+[dir="rtl"] .data-table,
+[dir="rtl"] .dashboard-table {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="ltr"] table,
+[dir="ltr"] .data-table,
+[dir="ltr"] .dashboard-table {
+  direction: ltr;
+  text-align: left;
+}
+
+/* ── Search inputs: icon flips with direction ── */
+[dir="rtl"] .navbar-search {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .search-box {
+  flex-direction: row-reverse;
+}
+
+/* ── Stat cards: icon on left in LTR, right in RTL ── */
+[dir="rtl"] .stat-card .stat-header {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .stat-card .stat-header {
+  flex-direction: row;
+}
+
+/* ── Premium stat cards ── */
+[dir="rtl"] .premium-stat-top {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .premium-stat-top {
+  flex-direction: row;
+}
+
+/* ── Buttons with icons: icon before text in LTR, after text in RTL ── */
+[dir="rtl"] .btn,
+[dir="rtl"] .premium-btn,
+[dir="rtl"] .action-btn,
+[dir="rtl"] .success-btn,
+[dir="rtl"] .download-btn,
+[dir="rtl"] .btn-join-premium,
+[dir="rtl"] .premium-close-btn,
+[dir="rtl"] .sidebar-close-btn,
+[dir="rtl"] .nav-action-btn,
+[dir="rtl"] .action-grid-btn {
+  flex-direction: row-reverse;
+}
+
+/* ── Modal header close button ── */
+[dir="rtl"] .modal-header .modal-title-group {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-header .modal-title-group {
+  flex-direction: row;
+}
+
+/* ── Modal footer buttons ── */
+[dir="rtl"] .modal-footer {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-footer {
+  flex-direction: row;
+}
+
+/* ── Premium modal footer ── */
+[dir="rtl"] .premium-footer {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .premium-footer {
+  flex-direction: row;
+}
+
+/* ── Card headers with icon + title ── */
+[dir="rtl"] .premium-header-left {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .premium-header-left {
+  flex-direction: row;
+}
+
+/* ── Report items ── */
+[dir="rtl"] .report-item {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .report-item {
+  flex-direction: row;
+}
+
+/* ── Meeting cards ── */
+[dir="rtl"] .meeting-type-bar {
+  order: 1;
+}
+
+[dir="ltr"] .meeting-type-bar {
+  order: 0;
+}
+
+/* ── Timeline line position ── */
+[dir="rtl"] .timeline-line {
+  inset-inline-start: auto;
+  inset-inline-end: 8px;
+}
+
+/* ── Kanban board ── */
+[dir="rtl"] .kanban-board {
+  direction: rtl;
+}
+
+[dir="ltr"] .kanban-board {
+  direction: ltr;
+}
+
+/* ── Deal card footer ── */
+[dir="rtl"] .deal-footer {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .deal-footer {
+  flex-direction: row;
+}
+
+/* ── Meeting footer ── */
+[dir="rtl"] .meeting-footer-premium {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .meeting-footer-premium {
+  flex-direction: row;
+}
+
+/* ── Meeting meta top ── */
+[dir="rtl"] .meeting-meta-top {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .meeting-meta-top {
+  flex-direction: row;
+}
+
+/* ── Timeline meta row ── */
+[dir="rtl"] .timeline-meta-row {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .timeline-meta-row {
+  flex-direction: row;
+}
+
+/* ── Timeline item ── */
+[dir="rtl"] .timeline-item-premium {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .timeline-item-premium {
+  flex-direction: row;
+}
+
+/* ── Input icon positioning ── */
+[dir="rtl"] .premium-input-icon {
+  right: 16px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .premium-input-icon {
+  left: 16px !important;
+  right: auto !important;
+}
+
+[dir="rtl"] .premium-label {
+  right: 48px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .premium-label {
+  left: 48px !important;
+  right: auto !important;
+}
+
+[dir="rtl"] .premium-password-toggle {
+  left: auto !important;
+  right: 14px !important;
+}
+
+[dir="ltr"] .premium-password-toggle {
+  right: auto !important;
+  left: 14px !important;
+}
+
+[dir="rtl"] .premium-input-error-icon,
+[dir="rtl"] .premium-input-success-icon {
+  left: auto !important;
+  right: 16px !important;
+}
+
+[dir="ltr"] .premium-input-error-icon,
+[dir="ltr"] .premium-input-success-icon {
+  right: auto !important;
+  left: 16px !important;
+}
+
+/* ── Input padding for RTL ── */
+[dir="rtl"] .premium-input {
+  padding: 24px 48px 8px 16px !important;
+}
+
+[dir="ltr"] .premium-input {
+  padding: 24px 16px 8px 48px !important;
+}
+
+/* ── Directional icon flipping for RTL ── */
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-chevron-right,
+[dir="rtl"] .fa-chevron-left,
+[dir="rtl"] .fa-angle-right,
+[dir="rtl"] .fa-angle-left,
+[dir="rtl"] .fa-caret-right,
+[dir="rtl"] .fa-caret-left,
+[dir="rtl"] .fa-long-arrow-right,
+[dir="rtl"] .fa-long-arrow-left,
+[dir="rtl"] .fa-hand-point-right,
+[dir="rtl"] .fa-hand-point-left,
+[dir="rtl"] .fa-arrow-circle-right,
+[dir="rtl"] .fa-arrow-circle-left {
+  transform: scaleX(-1);
+}
+
+/* ── Select wrapper icon positions ── */
+[dir="rtl"] .select-wrapper::after {
+  right: auto !important;
+  left: 13px !important;
+}
+
+[dir="ltr"] .select-wrapper::after {
+  left: auto !important;
+  right: 13px !important;
+}
+
+/* ── Toggle slider for RTL ── */
+[dir="rtl"] .premium-toggle-slider::before {
+  right: auto !important;
+  left: 2px !important;
+}
+
+[dir="ltr"] .premium-toggle-slider::before {
+  left: auto !important;
+  right: 2px !important;
+}
+
+[dir="rtl"] .premium-toggle input:checked + .premium-toggle-slider::before {
+  transform: translateX(18px) !important;
+}
+
+[dir="ltr"] .premium-toggle input:checked + .premium-toggle-slider::before {
+  transform: translateX(-18px) !important;
+}
+
+/* ── Suggestion button hover direction ── */
+[dir="rtl"] .suggestion-btn:hover {
+  transform: translateX(3px) !important;
+}
+
+[dir="ltr"] .suggestion-btn:hover {
+  transform: translateX(-3px) !important;
+}
+
+/* ── Settings toggle ── */
+[dir="rtl"] .toggle-switch .slider::before {
+  right: 3px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .toggle-switch .slider::before {
+  left: 3px !important;
+  right: auto !important;
+}
+
+[dir="rtl"] .toggle-switch input:checked + .slider::before {
+  transform: translateX(-20px) !important;
+}
+
+[dir="ltr"] .toggle-switch input:checked + .slider::before {
+  transform: translateX(20px) !important;
+}
+
+/* ── Modal header flex direction ── */
+[dir="rtl"] .modal-header {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-header {
+  flex-direction: row;
+}
+
+/* ── Modal icon badge ── */
+[dir="rtl"] .modal-title-group {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-title-group {
+  flex-direction: row;
+}
+
+/* ── Settings layout ── */
+[dir="rtl"] .settings-layout {
+  direction: rtl;
+}
+
+[dir="ltr"] .settings-layout {
+  direction: ltr;
+}
+
+[dir="rtl"] .settings-tab {
+  text-align: right;
+}
+
+[dir="ltr"] .settings-tab {
+  text-align: left;
+}
+
+/* ── AI container ── */
+[dir="rtl"] .ai-container {
+  direction: rtl;
+}
+
+[dir="ltr"] .ai-container {
+  direction: ltr;
+}
+
+/* ── Premium stat card content ── */
+[dir="rtl"] .premium-stat-content {
+  text-align: right;
+}
+
+[dir="ltr"] .premium-stat-content {
+  text-align: left;
+}
+
+/* ── Autocomplete dropdown ── */
+[dir="rtl"] .employee-autocomplete {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="ltr"] .employee-autocomplete {
+  direction: ltr;
+  text-align: left;
+}
+

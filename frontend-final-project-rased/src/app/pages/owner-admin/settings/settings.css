@@ -1,4 +1,4 @@
-.page-container { direction: rtl; display: flex; flex-direction: column; gap: 30px; }
+.page-container { display: flex; flex-direction: column; gap: 30px; }
 .page-header { display: flex; align-items: center; justify-content: space-between; }
 .header-info h1 { font-size: 1.85rem; font-weight: 800; color: var(--text-title); margin: 4px 0; }
 .breadcrumbs { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
@@ -7,7 +7,7 @@
 .settings-layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
 
 .settings-tabs-nav { display: flex; flex-direction: column; gap: 6px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px; box-shadow: var(--shadow-sm); }
-.settings-tab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.875rem; font-weight: 600; color: var(--text-muted); border: none; background: transparent; cursor: pointer; text-align: right; transition: var(--transition-fast); }
+.settings-tab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.875rem; font-weight: 600; color: var(--text-muted); border: none; background: transparent; cursor: pointer; transition: var(--transition-fast); }
 .settings-tab:hover { background: var(--border-light); color: var(--text-title); }
 .settings-tab.active { background: var(--primary-light); color: var(--primary); }
 

@@ -106,6 +106,16 @@
     transform: translateX(0);
   }
 
+  [dir="rtl"] .app-sidebar-container {
+    left: auto;
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  [dir="rtl"] .app-sidebar-container.sidebar-open {
+    transform: translateX(0);
+  }
+
   /* Sidebar overlay backdrop */
   .sidebar-backdrop {
     position: fixed;

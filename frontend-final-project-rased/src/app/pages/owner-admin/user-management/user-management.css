@@ -3,7 +3,6 @@
    ═══════════════════════════════════════════════════════════ */
 
 .page-container {
-  direction: rtl;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -62,7 +61,6 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
   margin-bottom: 8px;
-  direction: rtl;
 }
 
 .premium-stat-card.accent-primary { --accent: #4318ff; --accent-rgb: 67,24,255; --accent-glow: rgba(67,24,255,0.08); }
@@ -352,7 +350,7 @@
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: right;
+  text-align: start;
 }
 
 .data-table th {
@@ -747,7 +745,6 @@
   transition:
     opacity 0.25s ease,
     transform 0.25s ease !important;
-  direction: rtl !important;
 }
 
 .premium-modal.active {
@@ -1318,7 +1315,7 @@
   font-size: 0.75rem !important;
   color: #e31a1a !important;
   font-weight: 600 !important;
-  padding-right: 4px !important;
+  padding-inline-end: 4px !important;
   animation: premiumFadeUp 0.25s ease !important;
 }
 

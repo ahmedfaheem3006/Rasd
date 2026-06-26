@@ -111,7 +111,7 @@
                 </div>
               </td>
             </tr>
-          } @else if (filteredUsers().length === 0) {
+          } @else if (displayUsers().length === 0) {
             <tr>
               <td colspan="6" style="text-align:center;padding:40px 20px">
                 <div class="table-state">
@@ -121,7 +121,7 @@
               </td>
             </tr>
           } @else {
-            @for (user of filteredUsers(); track user.email) {
+            @for (user of displayUsers(); track user.email) {
               <tr>
                 <td>
                   <div class="user-cell">
@@ -139,17 +139,19 @@
                       {{ i18n.t('users.protected_role') }}
                     </span>
                   } @else {
-                    <span class="role-tag">{{ user.role }}</span>
+                    <span class="role-tag">{{ user.roleDisplay }}</span>
                   }
                 </td>
-                <td class="text-muted">{{ user.joined }}</td>
+                <td class="text-muted">{{ user.joinedDisplay }}</td>
                 <td>
                   @if (user.status === 'active') {
                     <span class="badge badge-success"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.active') }}</span>
                   } @else if (user.status === 'pending') {
                     <span class="badge badge-warning"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.pending') }}</span>
+                  } @else if (user.status === 'suspended') {
+                    <span class="badge badge-danger"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.suspended') }}</span>
                   } @else {
-                    <span class="badge badge-danger"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.inactive') }}</span>
+                    <span class="badge badge-secondary"><i class="fa-solid fa-circle" style="font-size:6px"></i> {{ i18n.t('users.status.inactive') }}</span>
                   }
                 </td>
                 <td>
@@ -411,8 +413,8 @@
                     <i class="fa-solid {{ role.icon }}"></i>
                   </div>
                   <div class="premium-role-card-info">
-                    <span class="premium-role-card-title">{{ role.label }}</span>
-                    <span class="premium-role-card-desc">{{ role.description }}</span>
+                    <span class="premium-role-card-title">{{ i18n.t(role.label) }}</span>
+                    <span class="premium-role-card-desc">{{ i18n.t(role.description) }}</span>
                   </div>
                   @if (selectedRoleCard === role.id) {
                     <div class="premium-role-card-check">
@@ -559,7 +561,7 @@
               name="editRoleId"
             >
               @for (role of selectableRoles(); track role.id) {
-                <option [value]="role.id">{{ role.label }}</option>
+                <option [value]="role.id">{{ i18n.t(role.label) }}</option>
               }
             </select>
             <i class="fa-solid fa-chevron-down select-arrow"></i>

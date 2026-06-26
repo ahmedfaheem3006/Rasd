@@ -1,4 +1,4 @@
-.ai-container { direction: rtl; display: flex; flex-direction: column; gap: 30px; }
+.ai-container { display: flex; flex-direction: column; gap: 30px; }
 .page-header { display: flex; align-items: center; justify-content: space-between; }
 .header-info h1 { font-size: 1.85rem; font-weight: 800; margin: 4px 0; }
 .breadcrumbs { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
@@ -58,7 +58,7 @@
 .card-header-s p { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
 
 .suggestions-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.suggestion-btn { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--border-light); color: var(--text-body); font-size: 0.82rem; font-weight: 600; text-align: right; cursor: pointer; transition: var(--transition-fast); }
+.suggestion-btn { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--border-light); color: var(--text-body); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: var(--transition-fast); }
 .suggestion-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); transform: translateX(-3px); }
 
 .cap-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
@@ -183,7 +183,7 @@
 .input-actions {
   display: flex;
   gap: 8px;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .input-action-btn {
