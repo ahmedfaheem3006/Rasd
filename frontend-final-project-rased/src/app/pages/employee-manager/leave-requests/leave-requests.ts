@@ -1,8 +1,9 @@
 import { Component, signal, computed, inject, OnInit, AfterViewInit, OnDestroy, HostBinding, HostListener, ViewChild, ElementRef, effect, Renderer2 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '../../../services/i18n.service';
+import { LeaveService } from '../../../services/leave.service';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
-import { LeaveService } from '../../../services/leave.service';
 import { ToastService } from '../../../services/toast.service';
 import { ThemeService } from '../../../services/theme.service';
 
@@ -18,7 +19,7 @@ interface PremiumStatCard {
 
 @Component({
   selector: 'app-employee-manager-leave-requests',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './leave-requests.html',
   styleUrl: './leave-requests.css'
 })

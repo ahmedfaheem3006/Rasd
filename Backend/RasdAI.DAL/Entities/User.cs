@@ -26,4 +26,7 @@ public class User : ITenantEntity
     public ICollection<Deal> AssignedDeals { get; set; } = new List<Deal>();
     public ICollection<TaskItem> AssignedTasks { get; set; } = new List<TaskItem>();
     public ICollection<Note> NotesCreated { get; set; } = new List<Note>();
+    public ICollection<EmployeeTask> EmployeeTasksReceived { get; set; } = new List<EmployeeTask>();
+    public ICollection<EmployeeTask> EmployeeTasksAssigned { get; set; } = new List<EmployeeTask>();
+    public ICollection<EmployeesAttendance> AttendanceRecords { get; set; } = new List<EmployeesAttendance>();
 }

@@ -1,13 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TenantService {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:5092/api/Tenants';
+  private baseUrl = `${API_BASE_URL}/Tenants`;
 
   registerTenant(tenant: { companyName: string; ownerFullName: string; ownerEmail: string; ownerPassword?: string }): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/register`, tenant);

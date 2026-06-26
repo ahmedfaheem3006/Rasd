@@ -1,58 +1,100 @@
-﻿<div class="page-container">
-  <header class="page-header animate-fade-in">
-    <div class="header-info">
-      <div class="breadcrumbs">الموظف / الملف الشخصي</div>
-      <h1>الملف الشخصي</h1>
-      <p class="subtitle">عرض وتعديل بياناتك الشخصية ومعلومات حسابك</p>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-secondary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> <span>تعديل البيانات</span></button>
-    </div>
-  </header>
+﻿<div class="w-full min-h-screen p-4 md:p-8" style="direction: rtl; background-color: #020617; width: 100%; display: block; box-sizing: border-box;">
+  <div class="w-full max-w-5xl mx-auto space-y-6" style="max-width: 1024px; margin-left: auto; margin-right: auto; display: block;">
 
-  <div class="profile-grid animate-reveal">
-    <!-- Profile Card -->
-    <div class="card profile-card">
-      <div class="profile-hero">
-        <div class="profile-avatar-lg">{{ user().avatar }}</div>
-        <div class="profile-name-area">
-          <h2>{{ user().name }}</h2>
-          <p class="profile-role">{{ user().role }} — {{ user().department }}</p>
-          <span class="badge badge-success">نشط</span>
+    <div class="bg-slate-900 rounded-xl p-6 border border-slate-800" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 0.75rem; padding: 1.5rem; display: block; margin-bottom: 1.5rem;">
+      <div class="flex items-center gap-4 border-b border-slate-800 pb-5 mb-5" style="display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid #1e293b; padding-bottom: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="w-14 h-14 rounded-xl bg-blue-700 flex items-center justify-center text-white text-lg font-medium flex-shrink-0" style="width: 3.5rem; height: 3.5rem; border-radius: 0.75rem; background-color: #1d4ed8; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;">
+          {{ profileData?.employeeName ? (profileData?.employeeName | slice:0:2) : 'U' }}
+        </div>
+        <div>
+          <h2 class="text-lg font-medium text-slate-100" style="color: #f1f5f9; font-size: 1.125rem; font-weight: 500; margin: 0;">{{ profileData?.employeeName || 'جاري التحميل...' }}</h2>
+          <p class="text-sm text-blue-400 mt-1" style="color: #60a5fa; font-size: 0.875rem; margin-top: 0.25rem; margin-bottom: 0;">{{ profileData?.tenantName || 'شركة رصد الشريكة' }}</p>
         </div>
       </div>
-      <div class="profile-details">
-        <div class="detail-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>{{ user().email }}</span></div>
-        <div class="detail-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>{{ user().phone }}</span></div>
-        <div class="detail-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>{{ user().address }}</span></div>
-        <div class="detail-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>رقم الموظف: {{ user().employeeId }}</span></div>
-        <div class="detail-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>تاريخ الانضمام: {{ user().joinDate }}</span></div>
-        <div class="detail-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>المدير المباشر: {{ user().manager }}</span></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800" style="background-color: #020617; border: 1px solid #1e293b; padding: 1rem; border-radius: 0.75rem;">
+          <span class="text-xs text-slate-400 block mb-2" style="color: #94a3b8; font-size: 0.75rem; display: block; margin-bottom: 0.5rem;">ملخص إنتاجية المهام</span>
+          <p class="text-sm text-slate-200" style="color: #e2e8f0; font-size: 0.875rem; margin: 0;">
+            أنجزت <span class="text-emerald-400 font-medium text-lg" style="color: #34d399; font-size: 1.125rem;">{{ profileData?.completedTasks || 0 }}</span>
+            مهمة من إجمالي <span class="text-blue-400 font-medium text-lg" style="color: #60a5fa; font-size: 1.125rem;">{{ profileData?.totalTasks || 0 }}</span> مهمة مسندة
+          </p>
+        </div>
+
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-end justify-center" style="background-color: #020617; border: 1px solid #1e293b; padding: 1rem; border-radius: 0.75rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;">
+          <span class="text-xs text-slate-400 mb-2" style="color: #94a3b8; font-size: 0.75rem; margin-bottom: 0.5rem;">تقييم الأداء العام</span>
+          <div class="flex gap-1" style="display: flex; gap: 0.25rem;">
+            @for (star of starArray; track star) {
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                   [attr.fill]="star <= calculatedRating ? '#fbbf24' : '#334155'"
+                   class="w-6 h-6" style="width: 24px !important; height: 24px !important; display: inline-block;">
+                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+              </svg>
+            }
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Side Content -->
-    <div class="side-content">
-      <div class="card">
-        <div class="card-header"><h3>ملخص الأداء</h3></div>
-        <div class="perf-grid">
-          @for (p of performanceStats(); track p.label) {
-            <div class="perf-item"><div class="perf-value">{{ p.value }}</div><div class="perf-label">{{ p.label }}</div></div>
+    <div class="bg-slate-900 rounded-xl p-6 border border-slate-800 max-w-2xl" style="background-color: #0f172a; border: 1px solid #1e293b; border-radius: 0.75rem; padding: 1.5rem; max-width: 42rem; display: block;">
+      <h3 class="text-sm font-medium text-blue-400 mb-4 pb-3 border-b border-slate-800 flex items-center gap-2" style="color: #60a5fa; border-bottom: 1px solid #1e293b; padding-bottom: 0.75rem; margin-bottom: 1rem; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;">
+        🔒 تغيير كلمة المرور بأمان
+      </h3>
+
+      <form [formGroup]="passwordForm" (ngSubmit)="onSubmitPassword()" class="space-y-4" style="display: block;">
+
+        <div style="margin-bottom: 1rem;">
+          <label style="color: #94a3b8; font-size: 0.75rem; display: block; margin-bottom: 0.375rem;">كلمة المرور الحالية</label>
+          <input type="password" formControlName="currentPassword"
+                 [class.border-red-500]="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched"
+                 class="w-full px-3 py-2 rounded-lg bg-slate-950 text-white focus:outline-none focus:border-blue-500 text-sm"
+                 style="width: 100%; box-sizing: border-box; padding: 0.5rem 0.75rem; background-color: #020617; border: 1px solid #334155; border-radius: 0.5rem;" placeholder="أدخل كلمة المرور الحالية" />
+          @if (passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched) {
+            <p style="color: #f87171; font-size: 0.75rem; margin-top: 0.25rem;">⚠️ حقل كلمة المرور الحالية مطلوب.</p>
           }
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header"><h3>آخر النشاطات</h3></div>
-        <div class="activity-list">
-          @for (a of recentActivity(); track a.date + a.action) {
-            <div class="activity-item">
-              <div class="activity-dot" [ngClass]="a.type"></div>
-              <div class="activity-content"><div class="activity-text">{{ a.action }}</div><div class="activity-date">{{ a.date }}</div></div>
-            </div>
+        <div style="margin-bottom: 1rem;">
+          <label style="color: #94a3b8; font-size: 0.75rem; display: block; margin-bottom: 0.375rem;">كلمة المرور الجديدة</label>
+          <input type="password" formControlName="newPassword"
+                 class="w-full px-3 py-2 rounded-lg bg-slate-950 text-white focus:outline-none focus:border-blue-500 text-sm"
+                 style="width: 100%; box-sizing: border-box; padding: 0.5rem 0.75rem; background-color: #020617; border: 1px solid #334155; border-radius: 0.5rem;" placeholder="••••••••" />
+          @if (passwordForm.get('newPassword')?.errors?.['minlength'] && (passwordForm.get('newPassword')?.dirty || passwordForm.get('newPassword')?.touched)) {
+            <p style="color: #f87171; font-size: 0.75rem; margin-top: 0.25rem;">⚠️ يجب ألا تقل عن 6 خانات.</p>
           }
         </div>
-      </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label style="color: #94a3b8; font-size: 0.75rem; display: block; margin-bottom: 0.375rem;">تأكيد كلمة المرور</label>
+          <input type="password" formControlName="confirmPassword"
+                 class="w-full px-3 py-2 rounded-lg bg-slate-950 text-white focus:outline-none focus:border-blue-500 text-sm"
+                 style="width: 100%; box-sizing: border-box; padding: 0.5rem 0.75rem; background-color: #020617; border: 1px solid #334155; border-radius: 0.5rem;" placeholder="••••••••" />
+          @if (passwordForm.hasError('mismatch') && (passwordForm.get('confirmPassword')?.dirty || passwordForm.get('confirmPassword')?.touched)) {
+            <p style="color: #f87171; font-size: 0.75rem; margin-top: 0.25rem;">⚠️ كلمات المرور غير متطابقة.</p>
+          }
+        </div>
+
+        @if (successMessage) {
+          <div style="padding: 0.75rem; border-radius: 0.5rem; background-color: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); font-size: 0.875rem; margin-bottom: 1rem;">
+            {{ successMessage }}
+          </div>
+        }
+        @if (errorMessage) {
+          <div style="padding: 0.75rem; border-radius: 0.5rem; background-color: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.875rem; margin-bottom: 1rem;">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="flex justify-start pt-2" style="display: flex; justify-content: flex-start; padding-top: 0.5rem;">
+          <button type="submit"
+                  [disabled]="passwordForm.invalid"
+                  class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  style="padding: 0.5rem 1.25rem; border-radius: 0.5rem; background-color: #2563eb; color: white; font-size: 0.875rem; border: none; cursor: pointer;">
+            حفظ كلمة المرور الجديدة
+          </button>
+        </div>
+      </form>
     </div>
+
   </div>
 </div>

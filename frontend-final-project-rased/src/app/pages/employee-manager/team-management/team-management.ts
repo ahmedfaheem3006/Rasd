@@ -1,6 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../services/i18n.service';
+import { AuthService } from '../../../services/auth.service';
 
 interface Employee {
   id: number;
@@ -8,77 +9,92 @@ interface Employee {
   role: string;
   email: string;
   status: 'active' | 'leave' | 'absent';
-  attendanceRate: number;
+  commitmentRate: number;
   joinDate: string;
   avatar: string;
 }
 
 @Component({
   selector: 'app-team-management',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './team-management.html',
   styleUrl: './team-management.css'
 })
-export class TeamManagement {
-  employees = signal<Employee[]>([
-    { id: 1, name: 'فهد المطيري', role: 'مندوب مبيعات شرفي', email: 'fahad@company.sa', status: 'active', attendanceRate: 98, joinDate: '2026-01-10', avatar: 'فم' },
-    { id: 2, name: 'نورة السعيد', role: 'مندوب مبيعات ميداني', email: 'noura@company.sa', status: 'active', attendanceRate: 95, joinDate: '2026-06-12', avatar: 'نس' },
-    { id: 3, name: 'رنا علي', role: 'مندوب مبيعات أول', email: 'sales@rasd.com', status: 'active', attendanceRate: 96, joinDate: '2026-02-15', avatar: 'رع' },
-    { id: 4, name: 'يوسف حسن', role: 'موظف دعم فني', email: 'employee@rasd.com', status: 'leave', attendanceRate: 92, joinDate: '2025-11-20', avatar: 'يح' },
-    { id: 5, name: 'خالد الدوسري', role: 'أخصائي تطوير أعمال', email: 'khalid@company.sa', status: 'active', attendanceRate: 97, joinDate: '2026-05-01', avatar: 'خد' }
-  ]);
+export class TeamManagement implements OnInit {
+  i18n = inject(I18nService);
+  private authService = inject(AuthService);
 
-  isModalOpen = signal(false);
-
-  // Form Fields
-  newName = '';
-  newRole = 'مندوب مبيعات';
-  newEmail = '';
-  newStatus: 'active' | 'leave' | 'absent' = 'active';
-  newAttendance = 100;
+  isLoading = signal(true);
+  employees = signal<Employee[]>([]);
 
   totalCount = computed(() => this.employees().length);
   activeCount = computed(() => this.employees().filter(e => e.status === 'active').length);
   leaveCount = computed(() => this.employees().filter(e => e.status === 'leave').length);
 
-  openModal() {
-    this.isModalOpen.set(true);
+  ngOnInit() {
+    this.loadEmployees();
   }
 
-  closeModal() {
-    this.isModalOpen.set(false);
-    this.resetForm();
+  private loadEmployees() {
+    this.isLoading.set(true);
+    this.authService.getMyTeam().subscribe({
+      next: (res) => {
+        if (res?.success && res.data) {
+          const mapped = (res.data as any[]).map((u: any) => ({
+            id: u.id,
+            name: u.fullName,
+            role: this.translateRole(u.roleName),
+            email: u.email,
+            status: this.mapStatus(u.roleName),
+            commitmentRate: u.commitmentRate ?? 100,
+            joinDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+            avatar: this.getInitials(u.fullName)
+          }));
+          this.employees.set(mapped);
+        }
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.isLoading.set(false);
+      }
+    });
   }
 
-  addEmployee() {
-    if (!this.newName || !this.newEmail) {
-      alert('يرجى كتابة الاسم والبريد الإلكتروني');
-      return;
+  private translateRole(roleName: string): string {
+    const isAr = this.i18n.currentLang() === 'ar';
+    switch (roleName?.toLowerCase()) {
+      case 'systemadmin': return isAr ? 'مدير النظام' : 'System Admin';
+      case 'owner': return isAr ? 'مالك' : 'Owner';
+      case 'salesmanager': return isAr ? 'مدير مبيعات' : 'Sales Manager';
+      case 'sales': return isAr ? 'مندوب مبيعات' : 'Sales Rep';
+      case 'accountant': return isAr ? 'محاسب' : 'Accountant';
+      case 'employeemanager': return isAr ? 'مدير الموظفين' : 'HR Manager';
+      case 'employee': return isAr ? 'موظف' : 'Employee';
+      default: return roleName || (isAr ? 'موظف' : 'Employee');
     }
-
-    const initials = this.newName.split(' ').map(n => n[0]).join('').slice(0, 2);
-
-    const newEmp: Employee = {
-      id: Date.now(),
-      name: this.newName,
-      role: this.newRole,
-      email: this.newEmail,
-      status: this.newStatus,
-      attendanceRate: this.newAttendance || 100,
-      joinDate: new Date().toISOString().split('T')[0],
-      avatar: initials || 'مظ'
-    };
-
-    this.employees.update(prev => [newEmp, ...prev]);
-    this.closeModal();
   }
 
-  private resetForm() {
-    this.newName = '';
-    this.newRole = 'مندوب مبيعات';
-    this.newEmail = '';
-    this.newStatus = 'active';
-    this.newAttendance = 100;
+  private mapStatus(roleName: string): 'active' | 'leave' | 'absent' {
+    switch (roleName?.toLowerCase()) {
+      case 'employee': return 'active';
+      case 'leave': return 'leave';
+      default: return 'active';
+    }
   }
+
+  private getInitials(name: string): string {
+    if (!name) return 'م';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) return parts[0][0] + parts[1][0];
+    return name[0] || 'م';
+  }
+
+  deleteEmployee(id: number) {
+    this.authService.deleteUser(id).subscribe({
+      next: () => this.loadEmployees(),
+      error: () => {}
+    });
+  }
+
 }
 

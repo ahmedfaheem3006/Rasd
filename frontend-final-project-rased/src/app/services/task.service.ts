@@ -1,13 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:5092/api/Tasks';
+  private baseUrl = `${API_BASE_URL}/Tasks`;
 
   getTasks(): Observable<any> {
     return this.http.get<any>(this.baseUrl);
@@ -19,5 +20,13 @@ export class TaskService {
 
   updateTaskStatus(taskId: number, status: string): Observable<any> {
     return this.http.put<any>(`${this.baseUrl}/${taskId}/status`, { status });
+  }
+
+  getMyTasks(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/my-tasks`);
+  }
+
+  completeTask(taskId: number): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/${taskId}/complete`, {});
   }
 }

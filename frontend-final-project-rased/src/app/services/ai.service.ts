@@ -1,13 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AiService {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:5092/api/Ai';
+  private baseUrl = `${API_BASE_URL}/Ai`;
 
   chat(message: string, conversationId?: string): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/chat`, { message, conversationId });

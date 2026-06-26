@@ -1,124 +1,202 @@
-<div class="pipeline-container animate-fade-in">
-  <!-- Header -->
-  <header class="page-header">
+<div class="page-container">
+  <header class="page-header animate-fade-in">
     <div class="header-info">
-      <div class="breadcrumbs">الموارد البشرية / المهام</div>
-      <h1>لوحة مهام موظفي القسم</h1>
-      <p class="subtitle">توزيع وتتبع مهام فريق العمل الخاص بالقسم ومتابعة سير الإنجاز</p>
+      <div class="breadcrumbs">{{ i18n.currentLang() === 'ar' ? 'الموارد البشرية / لوحة المهام' : 'HR / Tasks Board' }}</div>
+      <h1>{{ i18n.currentLang() === 'ar' ? 'لوحة المهام' : 'Tasks Board' }}</h1>
     </div>
     <div class="header-actions">
-      <button (click)="openModal()" class="btn btn-primary">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>إضافة مهمة جديدة</span>
+      <button class="btn btn-primary" (click)="openModal()">
+        <i class="fa-solid fa-plus"></i>
+        <span>{{ i18n.currentLang() === 'ar' ? 'إضافة مهمة' : 'Add Task' }}</span>
       </button>
     </div>
   </header>
 
-  <!-- Kanban Board -->
-  <div class="kanban-board animate-reveal" style="margin-top: 30px;">
-    @for (stage of stages; track stage.key) {
-      <div class="kanban-column" [ngClass]="'col-' + stage.color">
-        <div class="column-header">
-          <div class="col-title">
-            <span class="col-dot" [ngClass]="stage.color"></span>
-            <span>{{ stage.name }}</span>
-          </div>
-          <span class="col-count">{{ getTasksByStage(stage.key).length }}</span>
-        </div>
-        
-        <div class="deals-list">
-          @for (task of getTasksByStage(stage.key); track task.id) {
-            <div class="deal-card">
-              <div class="deal-header-info" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
-                <span class="badge" [ngClass]="{
-                  'badge-danger': task.priority === 'high',
-                  'badge-warning': task.priority === 'medium',
-                  'badge-info': task.priority === 'low'
-                }" style="font-size: 0.68rem; padding: 2px 6px;">
-                  @if (task.priority === 'high') { عاجلة }
-                  @else if (task.priority === 'medium') { متوسطة }
-                  @else { منخفضة }
-                </span>
-                <span style="font-size: 0.72rem; color: var(--text-muted);">{{ task.date }}</span>
-              </div>
-              <div class="deal-client" style="font-size: 0.88rem; font-weight: 700; color: var(--text-title);">{{ task.title }}</div>
-              <p style="font-size: 0.8rem; color: var(--text-body); margin-top: 4px; line-height: 1.5;">{{ task.desc }}</p>
-              
-              <div class="deal-footer" style="margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                <div class="deal-agent" style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-title);">
-                  <div class="user-avatar-sm" style="width: 22px; height: 22px; border-radius: 50%; font-size: 0.65rem;">{{ task.assignee.slice(0, 2) }}</div>
-                  <span>{{ task.assignee }}</span>
-                </div>
-                <div class="kanban-actions">
-                  @if (stage.key !== 'todo') {
-                    <button class="k-btn" (click)="moveTask(task.id, 'backward')" title="نقل للخلف">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                  }
-                  @if (stage.key !== 'done') {
-                    <button class="k-btn" (click)="moveTask(task.id, 'forward')" title="نقل للأمام">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-                    </button>
-                  }
-                </div>
-              </div>
-            </div>
-          } @empty {
-            <div class="empty-column-state">لا يوجد مهام</div>
-          }
-          <button (click)="openModal($any(stage.key))" class="add-deal-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            إضافة مهمة
-          </button>
+  <div class="kanban-board animate-reveal" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+    
+    <div class="kanban-column" style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px;">
+      <div class="column-header" style="background: rgba(245, 158, 11, 0.1); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
+        <div class="col-title" style="color: #f59e0b; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #f59e0b;"></span>
+          {{ i18n.currentLang() === 'ar' ? 'قيد التنفيذ' : 'In Progress' }}
         </div>
       </div>
-    }
-  </div>
+      
+      <div class="deals-list" style="display: flex; flex-direction: column; gap: 1rem;">
+        @for (task of allTasks(); track task.id) {
+          @if (getTaskStatusInfo(task).key === 'inprogress') {
+            <div class="deal-card" style="background: #1e1e2d; padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                <strong style="font-size:0.9rem; color: #fff;">{{ task.title }}</strong>
+                <span class="badge" style="font-size: 0.7rem; padding: 2px 8px; background: rgba(245, 158, 11, 0.15); color: #f59e0b; border-radius: 4px;">قيد التنفيذ</span>
+              </div>
+              <div style="font-size:0.8rem; color: #a2a2b5; margin-bottom: 6px;">{{ task.description }}</div>
+              <div style="font-size:0.75rem; color: #6c7293; margin-bottom: 8px;"><i class="fa-solid fa-user" style="margin-left: 4px;"></i> {{ task.employeeName }}</div>
+              <div style="display:flex; gap:6px;">
+                <button (click)="openDeleteModal(task)" style="background:rgba(239,68,68,0.15); color:#ef4444; border:none; padding:4px 10px; border-radius:4px; font-size:0.7rem; cursor:pointer;">{{ i18n.currentLang() === 'ar' ? 'حذف' : 'Delete' }}</button>
+                <button (click)="openUpdateDeadlineModal(task)" style="background:rgba(59,130,246,0.15); color:#3b82f6; border:none; padding:4px 10px; border-radius:4px; font-size:0.7rem; cursor:pointer;">{{ i18n.currentLang() === 'ar' ? 'تحديث الموعد' : 'Deadline' }}</button>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
 
-  <!-- Add Task Modal -->
-  @if (isModalOpen()) {
-    <div class="modal-backdrop">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3>إسناد مهمة جديدة للفريق</h3>
-          <button (click)="closeModal()" class="close-btn">&times;</button>
+    <div class="kanban-column" style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px;">
+      <div class="column-header" style="background: rgba(244, 63, 94, 0.1); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
+        <div class="col-title" style="color: #f43f5e; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #f43f5e;"></span>
+          {{ i18n.currentLang() === 'ar' ? 'متأخرة' : 'Overdue' }}
         </div>
-        <div class="modal-body">
-          <div class="form-group">
-            <label>عنوان المهمة *</label>
-            <input type="text" [(ngModel)]="newTitle" placeholder="مثال: مراجعة طلبات الإجازات السنوية" required />
-          </div>
-          <div class="form-group">
-            <label>تفاصيل المهمة *</label>
-            <textarea [(ngModel)]="newDesc" placeholder="اكتب تفاصيل المهمة ومخرجاتها المطلوبة هنا..." style="padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.9rem; min-height: 80px;"></textarea>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>المسؤول عن المهمة</label>
-              <select [(ngModel)]="newAssignee">
-                <option value="فهد المطيري">فهد المطيري</option>
-                <option value="نورة السعيد">نورة السعيد</option>
-                <option value="رنا علي">رنا علي</option>
-                <option value="يوسف حسن">يوسف حسن</option>
-                <option value="خالد الدوسري">خالد الدوسري</option>
-              </select>
+      </div>
+
+      <div class="deals-list" style="display: flex; flex-direction: column; gap: 1rem;">
+        @for (task of allTasks(); track task.id) {
+          @if (getTaskStatusInfo(task).key === 'overdue') {
+            <div class="deal-card" style="background: #1e1e2d; padding: 1rem; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.2);">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                <strong style="font-size:0.9rem; color: #fff;">{{ task.title }}</strong>
+                <span class="badge animate-pulse" style="font-size: 0.7rem; padding: 2px 8px; background: rgba(244, 63, 94, 0.15); color: #f43f5e; border-radius: 4px;">متأخرة</span>
+              </div>
+              <div style="font-size:0.8rem; color: #a2a2b5; margin-bottom: 6px;">{{ task.description }}</div>
+              <div style="font-size:0.75rem; color: #6c7293; margin-bottom: 8px;"><i class="fa-solid fa-user" style="margin-left: 4px;"></i> {{ task.employeeName }}</div>
+              <div style="display:flex; gap:6px;">
+                <button (click)="openDeleteModal(task)" style="background:rgba(239,68,68,0.15); color:#ef4444; border:none; padding:4px 10px; border-radius:4px; font-size:0.7rem; cursor:pointer;">{{ i18n.currentLang() === 'ar' ? 'حذف' : 'Delete' }}</button>
+                <button (click)="openUpdateDeadlineModal(task)" style="background:rgba(59,130,246,0.15); color:#3b82f6; border:none; padding:4px 10px; border-radius:4px; font-size:0.7rem; cursor:pointer;">{{ i18n.currentLang() === 'ar' ? 'تحديث الموعد' : 'Deadline' }}</button>
+              </div>
             </div>
-            <div class="form-group">
-              <label>الأولوية</label>
-              <select [(ngModel)]="newPriority">
-                <option value="high">عاجلة جداً</option>
-                <option value="medium">متوسطة</option>
-                <option value="low">منخفضة الأولوية</option>
-              </select>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="kanban-column" style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px;">
+      <div class="column-header" style="background: rgba(16, 185, 129, 0.1); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
+        <div class="col-title" style="color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #10b981;"></span>
+          {{ i18n.currentLang() === 'ar' ? 'مكتملة' : 'Completed' }}
+        </div>
+      </div>
+
+      <div class="deals-list" style="display: flex; flex-direction: column; gap: 1rem;">
+        @for (task of allTasks(); track task.id) {
+          @if (getTaskStatusInfo(task).key === 'completed') {
+            <div class="deal-card" style="background: #1e1e2d; padding: 1rem; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                <strong style="font-size:0.9rem; color: #fff;">{{ task.title }}</strong>
+                <span class="badge" style="font-size: 0.7rem; padding: 2px 8px; background: rgba(16, 185, 129, 0.15); color: #10b981; border-radius: 4px;">مكتملة</span>
+              </div>
+              <div style="font-size:0.8rem; color: #a2a2b5; margin-bottom: 6px;">{{ task.description }}</div>
+              <div style="font-size:0.75rem; color: #6c7293;"><i class="fa-solid fa-user" style="margin-left: 4px;"></i> {{ task.employeeName }}</div>
             </div>
+          }
+        }
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" [class.active]="isModalOpen()" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <h3>إضافة مهمة جديدة</h3>
+      </div>
+      <button class="modal-close-btn" (click)="closeModal()" type="button"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form (ngSubmit)="addTask()">
+      <div class="modal-body">
+        <div class="form-group-modal">
+          <label>عنوان المهمة</label>
+          <div class="input-wrapper">
+            <input type="text" [(ngModel)]="newTitle" name="newTitle" required />
           </div>
         </div>
-        <div class="modal-footer">
-          <button (click)="closeModal()" class="btn btn-secondary">إلغاء</button>
-          <button (click)="addTask()" class="btn btn-primary">إضافة وإسناد</button>
+        <div class="form-group-modal">
+          <label>الوصف</label>
+          <div class="input-wrapper">
+            <textarea [(ngModel)]="newDesc" name="newDesc" required></textarea>
+          </div>
+        </div>
+        <div class="form-group-modal" style="flex:1">
+          <label><i class="fa-solid fa-user"></i> الموظف المسؤول</label>
+          <div class="input-wrapper select-wrapper">
+            <select [(ngModel)]="newEmployeeId" name="newEmployeeId" required>
+              <option [value]="null" disabled>اختر موظفاً</option>
+              @for (member of teamMembers(); track member.id) {
+                <option [value]="member.id">{{ member.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="form-group-modal" style="flex:1">
+          <label><i class="fa-solid fa-calendar-days"></i> {{ i18n.currentLang() === 'ar' ? 'تاريخ التسليم (Deadline)' : 'Deadline' }}</label>
+          <div class="input-wrapper">
+            <input type="date" [(ngModel)]="newDeadline" name="newDeadline" required style="color-scheme: dark; background: transparent; border: none; width: 100%; color: #fff; outline: none;" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" (click)="closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!newTitle || !newDesc || !newEmployeeId || !newDeadline">حفظ المهمة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" [class.active]="isDeleteModalOpen()" (click)="closeDeleteModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()" style="max-width: 400px;">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <h3>{{ i18n.currentLang() === 'ar' ? 'تأكيد الحذف' : 'Confirm Delete' }}</h3>
+      </div>
+      <button class="modal-close-btn" (click)="closeDeleteModal()" type="button"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="color: #a2a2b5; line-height: 1.6;">
+        {{ i18n.currentLang() === 'ar' ? 'هل أنت متأكد من حذف المهمة:' : 'Are you sure you want to delete the task:' }}
+      </p>
+      <p style="color: #fff; font-weight: 600; margin-top: 8px; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+        "{{ taskToDelete?.title }}"
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" (click)="closeDeleteModal()">{{ i18n.currentLang() === 'ar' ? 'إلغاء' : 'Cancel' }}</button>
+      <button type="button" class="btn btn-danger" (click)="confirmDelete()" [disabled]="isSaving()" style="background: #ef4444; color: #fff; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer;">
+        <i class="fa-solid fa-trash"></i> {{ i18n.currentLang() === 'ar' ? 'حذف' : 'Delete' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Deadline Modal -->
+<div class="modal-overlay" [class.active]="isUpdateDeadlineModalOpen()" (click)="closeUpdateDeadlineModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()" style="max-width: 420px;">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <h3>{{ i18n.currentLang() === 'ar' ? 'تحديث الموعد النهائي' : 'Update Deadline' }}</h3>
+      </div>
+      <button class="modal-close-btn" (click)="closeUpdateDeadlineModal()" type="button"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="color: #a2a2b5; margin-bottom: 12px;">
+        {{ i18n.currentLang() === 'ar' ? 'المهمة:' : 'Task:' }}
+        <span style="color: #fff; font-weight: 500;">{{ taskToUpdate?.title }}</span>
+      </p>
+      <div class="form-group-modal">
+        <label><i class="fa-solid fa-calendar-days"></i> {{ i18n.currentLang() === 'ar' ? 'الموعد الجديد' : 'New Deadline' }}</label>
+        <div class="input-wrapper">
+          <input type="date" [(ngModel)]="updatedDeadline" name="updatedDeadline" required style="color-scheme: dark; background: transparent; border: none; width: 100%; color: #fff; outline: none;" />
         </div>
       </div>
     </div>
-  }
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" (click)="closeUpdateDeadlineModal()">{{ i18n.currentLang() === 'ar' ? 'إلغاء' : 'Cancel' }}</button>
+      <button type="button" class="btn btn-primary" (click)="confirmUpdateDeadline()" [disabled]="isSaving() || !updatedDeadline">
+        <i class="fa-solid fa-check"></i> {{ i18n.currentLang() === 'ar' ? 'حفظ' : 'Save' }}
+      </button>
+    </div>
+  </div>
 </div>
-

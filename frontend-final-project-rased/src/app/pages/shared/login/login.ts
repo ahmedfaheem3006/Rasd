@@ -63,10 +63,12 @@ export class Login {
 
 
   private redirectAfterLogin() {
-    // Honor the returnUrl if set by authGuard
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     if (returnUrl) {
       this.router.navigateByUrl(returnUrl);
+    } else {
+      const role = this.authService.userRole();
+      this.authService.navigateToDashboard(role || 'owner-admin');
     }
   }
 }

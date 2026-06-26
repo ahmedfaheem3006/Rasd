@@ -1,65 +1,87 @@
-using System;
-using System.Threading.Tasks;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using RasdAI.BLL;
-using RasdAI.BLL.DTOs.Task;
-using RasdAI.BLL.Interfaces;
+using RasdAI.BLL.DTOs.EmployeeTask;
+using RasdAI.DAL;
 
 namespace RasdAI.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = "Employee")]
 public class TasksController : ControllerBase
 {
-    private readonly ITaskService _taskService;
+    private readonly AppDbContext _context;
     private readonly TenantContext _tenantContext;
 
-    public TasksController(ITaskService taskService, TenantContext tenantContext)
+    public TasksController(AppDbContext context, TenantContext tenantContext)
     {
-        _taskService = taskService;
+        _context = context;
         _tenantContext = tenantContext;
     }
 
-    [HttpGet]
-    public async Task<IActionResult> GetTasks()
+    [HttpGet("my-tasks")]
+    public async Task<IActionResult> GetMyTasks()
     {
-        if (_tenantContext.TenantId == null)
-        {
-            return BadRequest(new { success = false, message = "معرف الشركة غير متوفر في السياق" });
-        }
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                          ?? User.FindFirst("id")?.Value;
 
-        var result = await _taskService.GetTasksAsync(_tenantContext.TenantId.Value);
-        return Ok(new { success = true, data = result });
+        if (string.IsNullOrEmpty(userIdClaim))
+            return Unauthorized(new { success = false, message = "معرف المستخدم غير موجود في التوكن" });
+
+        if (!int.TryParse(userIdClaim, out var loggedInEmployeeId))
+            return BadRequest(new { success = false, message = "تنسيق معرف المستخدم غير صالح في التوكن" });
+
+        if (_tenantContext.TenantId == null)
+            return BadRequest(new { success = false, message = "معرف الشركة غير متوفر" });
+
+        var tasks = await _context.EmployeeTasks
+            .Where(t => t.EmployeeId == loggedInEmployeeId && t.TenantId == _tenantContext.TenantId.Value)
+            .ToListAsync();
+
+        var now = DateTime.UtcNow;
+        foreach (var task in tasks.Where(t => t.Status != "Completed"))
+        {
+            if (task.Deadline < now)
+                task.Status = "Delayed";
+        }
+        await _context.SaveChangesAsync();
+
+        var orderedTasks = tasks
+            .OrderBy(t => t.Priority == "high" ? 1 : t.Priority == "medium" ? 2 : 3)
+            .Select(t => new EmployeeTaskDto
+            {
+                Id = t.Id,
+                EmployeeId = t.EmployeeId,
+                Title = t.Title,
+                Description = t.Description,
+                Priority = t.Priority,
+                Status = t.Status,
+                Deadline = t.Deadline,
+                CreatedAt = t.CreatedAt
+            })
+            .ToList();
+
+        return Ok(new { success = true, data = orderedTasks });
     }
 
-    [HttpPost]
-    public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto createTaskDto)
+    [HttpPut("{id}/complete")]
+    public async Task<IActionResult> CompleteTask(int id)
     {
         if (_tenantContext.TenantId == null)
-        {
-            return BadRequest(new { success = false, message = "معرف الشركة غير متوفر في السياق" });
-        }
+            return BadRequest(new { success = false, message = "معرف الشركة غير متوفر" });
 
-        var result = await _taskService.CreateTaskAsync(createTaskDto, _tenantContext.TenantId.Value);
-        return Ok(new { success = true, message = "تم إنشاء المهمة بنجاح", data = result });
-    }
+        var task = await _context.EmployeeTasks
+            .FirstOrDefaultAsync(t => t.Id == id && t.TenantId == _tenantContext.TenantId.Value);
 
-    [HttpPut("{id}/status")]
-    public async Task<IActionResult> UpdateTaskStatus(int id, [FromBody] UpdateTaskStatusDto updateDto)
-    {
-        if (_tenantContext.TenantId == null)
-        {
-            return BadRequest(new { success = false, message = "معرف الشركة غير متوفر في السياق" });
-        }
+        if (task == null)
+            return NotFound(new { success = false, message = "المهمة غير موجودة" });
 
-        var success = await _taskService.UpdateTaskStatusAsync(id, updateDto.Status, _tenantContext.TenantId.Value);
-        if (!success)
-        {
-            return NotFound(new { success = false, message = "المهمة غير موجودة أو لا تنتمي لشركتك" });
-        }
+        task.Status = "Completed";
+        await _context.SaveChangesAsync();
 
-        return Ok(new { success = true, message = "تم تحديث حالة المهمة بنجاح" });
+        return Ok(new { success = true, message = "تم إكمال المهمة بنجاح" });
     }
 }

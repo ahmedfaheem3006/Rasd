@@ -1,22 +1,22 @@
 <div class="page-container">
   <header class="page-header animate-fade-in">
     <div class="header-info">
-      <div class="breadcrumbs">الموارد البشرية / الاجتماعات</div>
-      <h1>جدولة الاجتماعات</h1>
-      <p class="subtitle">إدارة وجدولة اجتماعات الفريق والمقابلات والدورات التدريبية</p>
+      <div class="breadcrumbs">{{ i18n.currentLang() === 'ar' ? 'الموارد البشرية / الاجتماعات' : 'HR / Meetings' }}</div>
+      <h1>{{ i18n.currentLang() === 'ar' ? 'جدولة الاجتماعات' : 'Meeting Schedule' }}</h1>
+      <p class="subtitle">{{ i18n.currentLang() === 'ar' ? 'إدارة وجدولة اجتماعات الفريق والمقابلات والدورات التدريبية' : 'Manage and schedule team meetings, interviews, and training sessions' }}</p>
     </div>
     <div class="header-actions">
       <button class="btn btn-primary" (click)="openModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>جدولة اجتماع</span>
+        <i class="fa-solid fa-plus"></i>
+        <span>{{ i18n.currentLang() === 'ar' ? 'جدولة اجتماع' : 'Schedule Meeting' }}</span>
       </button>
     </div>
   </header>
 
   <!-- Upcoming Meetings -->
   <div class="section-header animate-fade-in">
-    <h2>الاجتماعات القادمة</h2>
-    <span class="section-count">{{ upcomingMeetings().length }} اجتماعات</span>
+    <h2>{{ i18n.currentLang() === 'ar' ? 'الاجتماعات القادمة' : 'Upcoming Meetings' }}</h2>
+    <span class="section-count">{{ i18n.currentLang() === 'ar' ? upcomingMeetings().length + ' اجتماعات' : upcomingMeetings().length + ' meetings' }}</span>
   </div>
 
   <div class="meetings-list animate-reveal">
@@ -32,11 +32,11 @@
           <div class="meeting-title">{{ meeting.title }}</div>
           <div class="meeting-meta-row">
             <div class="meeting-location">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <i class="fa-solid fa-location-dot"></i>
               {{ meeting.location }}
             </div>
             <div class="meeting-organizer">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <i class="fa-solid fa-user-gear"></i>
               {{ meeting.organizer }}
             </div>
           </div>
@@ -48,11 +48,11 @@
         </div>
         <div class="meeting-actions">
           <span class="meeting-type-badge" [ngClass]="meeting.type">
-            @if (meeting.type === 'internal') { داخلي }
-            @else if (meeting.type === 'training') { تدريبي }
-            @else { عميل }
+            @if (meeting.type === 'internal') { {{ i18n.currentLang() === 'ar' ? 'داخلي' : 'Internal' }} }
+            @else if (meeting.type === 'training') { {{ i18n.currentLang() === 'ar' ? 'تدريبي' : 'Training' }} }
+            @else { {{ i18n.currentLang() === 'ar' ? 'عميل' : 'Client' }} }
           </span>
-          <button class="btn btn-secondary" style="font-size:0.8rem;padding:7px 14px;">الانضمام</button>
+          <button class="btn btn-secondary" style="font-size:0.8rem;padding:7px 14px;">{{ i18n.currentLang() === 'ar' ? 'الانضمام' : 'Join' }}</button>
         </div>
       </div>
     }
@@ -60,7 +60,7 @@
 
   <!-- Past Meetings -->
   <div class="section-header animate-fade-in">
-    <h2>الاجتماعات السابقة</h2>
+    <h2>{{ i18n.currentLang() === 'ar' ? 'الاجتماعات السابقة' : 'Past Meetings' }}</h2>
   </div>
 
   <div class="card animate-reveal" style="padding: 0 24px;">
@@ -68,7 +68,7 @@
       <div class="past-meeting-item">
         <div class="past-meeting-left">
           <div class="past-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <i class="fa-solid fa-check"></i>
           </div>
           <div class="past-meeting-info">
             <div class="past-title">{{ m.title }}</div>
@@ -77,77 +77,150 @@
         </div>
         <div class="past-meta">
           <div class="past-date">{{ m.date }}</div>
-          <span class="badge badge-success">مكتمل</span>
-          <span class="participants-count">{{ m.participants }} مشاركين</span>
+          <span class="badge badge-success">{{ i18n.currentLang() === 'ar' ? 'مكتمل' : 'Completed' }}</span>
+          <span class="participants-count">{{ m.participants }} {{ i18n.currentLang() === 'ar' ? 'مشاركين' : 'participants' }}</span>
         </div>
       </div>
     }
   </div>
 </div>
 
-<!-- Add Meeting Modal -->
-@if (showModal()) {
-  <div class="modal-overlay" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h3>جدولة اجتماع جديد</h3>
-        <button class="modal-close" (click)="closeModal()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+<!-- Schedule Meeting Modal -->
+<div class="modal-overlay" [class.active]="showModal()" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-icon-badge">
+          <i class="fa-solid fa-calendar-plus"></i>
+        </div>
+        <div>
+          <h3>{{ i18n.t('meetings.modal.title') }}</h3>
+          <p class="modal-subtitle">{{ i18n.t('meetings.modal.subtitle') }}</p>
+        </div>
       </div>
+      <button class="modal-close-btn" (click)="closeModal()" type="button">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <form (ngSubmit)="saveMeeting()">
       <div class="modal-body">
-        <div class="form-row">
-          <div class="form-group" style="flex:1">
-            <label>عنوان الاجتماع *</label>
-            <input type="text" class="form-control" [(ngModel)]="newTitle" placeholder="مثال: اجتماع متابعة الأداء">
+
+        <!-- Meeting Title -->
+        <div class="form-group-modal">
+          <label>
+            <i class="fa-solid fa-heading"></i>
+            {{ i18n.t('meetings.modal.title_field') }}
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-font input-icon"></i>
+            <input type="text" [(ngModel)]="newTitle" name="newTitle" required placeholder="{{ i18n.currentLang() === 'ar' ? 'مثال: اجتماع متابعة الأداء' : 'e.g. Performance Review Meeting' }}" />
           </div>
-          <div class="form-group" style="width:180px">
-            <label>نوع الاجتماع</label>
-            <select class="form-control" [(ngModel)]="newType">
-              <option value="internal">داخلي</option>
-              <option value="training">تدريبي</option>
-              <option value="client">عميل</option>
+        </div>
+
+        <!-- Meeting Type -->
+        <div class="form-group-modal">
+          <label>
+            <i class="fa-solid fa-tags"></i>
+            {{ i18n.t('meetings.modal.type_field') }}
+          </label>
+          <div class="input-wrapper select-wrapper">
+            <i class="fa-solid fa-tag input-icon"></i>
+            <select [(ngModel)]="newType" name="newType">
+              <option value="internal">{{ i18n.currentLang() === 'ar' ? 'داخلي' : 'Internal' }}</option>
+              <option value="training">{{ i18n.currentLang() === 'ar' ? 'تدريبي' : 'Training' }}</option>
+              <option value="client">{{ i18n.currentLang() === 'ar' ? 'عميل' : 'Client' }}</option>
             </select>
+            <i class="fa-solid fa-chevron-down select-arrow"></i>
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group" style="flex:1">
-            <label>التاريخ *</label>
-            <input type="date" class="form-control" [(ngModel)]="newDate">
+
+        <!-- Date & Time Row -->
+        <div class="form-row-modal">
+          <div class="form-group-modal" style="flex:1">
+            <label>
+              <i class="fa-solid fa-calendar-days"></i>
+              {{ i18n.t('meetings.modal.date') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-calendar-day input-icon"></i>
+              <input type="date" [(ngModel)]="newDate" name="newDate" required />
+            </div>
           </div>
-          <div class="form-group" style="flex:1">
-            <label>الوقت *</label>
-            <input type="time" class="form-control" [(ngModel)]="newTime">
+          <div class="form-group-modal" style="flex:1">
+            <label>
+              <i class="fa-solid fa-clock"></i>
+              {{ i18n.t('meetings.modal.time') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-stopwatch input-icon"></i>
+              <input type="time" [(ngModel)]="newTime" name="newTime" required />
+            </div>
           </div>
-          <div class="form-group" style="width:150px">
-            <label>المدة (دقيقة)</label>
-            <input type="number" class="form-control" [(ngModel)]="newDuration" placeholder="60" min="15">
+          <div class="form-group-modal" style="flex:0 0 140px">
+            <label>
+              <i class="fa-solid fa-hourglass-half"></i>
+              {{ i18n.t('meetings.modal.duration') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-hourglass input-icon"></i>
+              <input type="number" [(ngModel)]="newDuration" name="newDuration" placeholder="60" min="15" />
+            </div>
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group" style="flex:1">
-            <label>الموقع / القاعة</label>
-            <input type="text" class="form-control" [(ngModel)]="newLocation" placeholder="مثال: قاعة A أو Zoom">
+
+        <!-- Location & Organizer -->
+        <div class="form-row-modal">
+          <div class="form-group-modal" style="flex:1">
+            <label>
+              <i class="fa-solid fa-map-location-dot"></i>
+              {{ i18n.t('meetings.modal.location') }}
+            </label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-location-crosshairs input-icon"></i>
+              <input type="text" [(ngModel)]="newLocation" name="newLocation" placeholder="{{ i18n.currentLang() === 'ar' ? 'مثال: قاعة A أو Zoom' : 'e.g. Room A or Zoom' }}" />
+            </div>
           </div>
-          <div class="form-group" style="flex:1">
-            <label>المنظّم</label>
-            <select class="form-control" [(ngModel)]="newOrganizer">
-              <option>سارة القحطاني</option>
-              <option>يوسف حسن</option>
-              <option>خالد الدوسري</option>
-              <option>فهد المطيري</option>
-            </select>
+          <div class="form-group-modal" style="flex:1">
+            <label>
+              <i class="fa-solid fa-user-gear"></i>
+              {{ i18n.t('meetings.modal.organizer') }}
+            </label>
+            <div class="input-wrapper select-wrapper">
+              <i class="fa-solid fa-user-shield input-icon"></i>
+              <select [(ngModel)]="newOrganizer" name="newOrganizer">
+                <option>{{ i18n.currentLang() === 'ar' ? 'سارة القحطاني' : 'Sarah Al-Qahtani' }}</option>
+                <option>{{ i18n.currentLang() === 'ar' ? 'يوسف حسن' : 'Yousef Hassan' }}</option>
+                <option>{{ i18n.currentLang() === 'ar' ? 'خالد الدوسري' : 'Khaled Al-Dosari' }}</option>
+                <option>{{ i18n.currentLang() === 'ar' ? 'فهد المطيري' : 'Fahad Al-Mutairi' }}</option>
+              </select>
+              <i class="fa-solid fa-chevron-down select-arrow"></i>
+            </div>
           </div>
         </div>
-        <div class="form-group">
-          <label>الحضور (مبادئ الأحرف مفصولة بفواصل)</label>
-          <input type="text" class="form-control" [(ngModel)]="newAttendeesStr" placeholder="مثال: SQ, FM, KD">
+
+        <!-- Attendees -->
+        <div class="form-group-modal">
+          <label>
+            <i class="fa-solid fa-users"></i>
+            {{ i18n.t('meetings.modal.attendees') }}
+          </label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user-group input-icon"></i>
+            <input type="text" [(ngModel)]="newAttendeesStr" name="newAttendeesStr" placeholder="{{ i18n.currentLang() === 'ar' ? 'مثال: SQ, FM, KD' : 'e.g. SQ, FM, KD' }}" />
+          </div>
         </div>
+
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="closeModal()">إلغاء</button>
-        <button class="btn btn-primary" (click)="saveMeeting()">حفظ الاجتماع</button>
+        <button type="button" class="btn btn-ghost" (click)="closeModal()">
+          <i class="fa-solid fa-arrow-right"></i>
+          {{ i18n.t('meetings.modal.cancel') }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+          <i class="fa-solid fa-calendar-check"></i>
+          {{ i18n.t('meetings.modal.save') }}
+        </button>
       </div>
-    </div>
+    </form>
   </div>
-}
+</div>

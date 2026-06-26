@@ -2,8 +2,10 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { API_BASE_URL } from '../api.config';
 
 export interface User {
+  userId: number;
   name: string;
   email: string;
   role: 'system-admin' | 'owner-admin' | 'accountant' | 'sales-manager' | 'employee-manager' | 'employee' | 'sales-rep';
@@ -21,7 +23,7 @@ export class AuthService {
 
   private router = inject(Router);
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:5092/api/Auth';
+  private baseUrl = `${API_BASE_URL}/Auth`;
 
   currentUser = signal<User | null>(null);
   isAuthenticated = computed(() => this.currentUser() !== null);
@@ -29,6 +31,7 @@ export class AuthService {
 
   private mockUsers: Record<string, User> = {
     'admin@rasd.com': {
+      userId: 1,
       name: 'محمد عبد الله',
       email: 'admin@rasd.com',
       role: 'system-admin',
@@ -37,6 +40,7 @@ export class AuthService {
       avatarInitials: 'مع'
     },
     'owner@rasd.com': {
+      userId: 2,
       name: 'أحمد فهيم',
       email: 'owner@rasd.com',
       role: 'owner-admin',
@@ -45,6 +49,7 @@ export class AuthService {
       avatarInitials: 'أف'
     },
     'accountant@rasd.com': {
+      userId: 3,
       name: 'سارة محمود',
       email: 'accountant@rasd.com',
       role: 'accountant',
@@ -53,6 +58,7 @@ export class AuthService {
       avatarInitials: 'سم'
     },
     'salesmgr@rasd.com': {
+      userId: 4,
       name: 'خالد منصور',
       email: 'salesmgr@rasd.com',
       role: 'sales-manager',
@@ -61,6 +67,7 @@ export class AuthService {
       avatarInitials: 'خم'
     },
     'empmgr@rasd.com': {
+      userId: 5,
       name: 'عمر فاروق',
       email: 'empmgr@rasd.com',
       role: 'employee-manager',
@@ -69,6 +76,7 @@ export class AuthService {
       avatarInitials: 'عف'
     },
     'employee@rasd.com': {
+      userId: 6,
       name: 'يوسف حسن',
       email: 'employee@rasd.com',
       role: 'employee',
@@ -77,6 +85,7 @@ export class AuthService {
       avatarInitials: 'يح'
     },
     'sales@rasd.com': {
+      userId: 7,
       name: 'رنا علي',
       email: 'sales@rasd.com',
       role: 'sales-rep',
@@ -101,7 +110,7 @@ export class AuthService {
     }
   }
 
-  // Real API Login
+  // Real API Login – sets data only, navigation is handled by the caller
   login(email: string, password?: string): Observable<any> {
     const loginPayload = { email, password: password || '123456' };
     return this.http.post<any>(`${this.baseUrl}/login`, loginPayload).pipe(
@@ -114,6 +123,7 @@ export class AuthService {
           // Map API Role to Frontend Role
           const mappedRole = this.mapRole(apiUser.role);
           const mappedUser: User = {
+            userId: apiUser.userId,
             name: apiUser.fullName,
             email: apiUser.email,
             role: mappedRole,
@@ -124,26 +134,26 @@ export class AuthService {
 
           this.currentUser.set(mappedUser);
           localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(mappedUser));
-          this.navigateToDashboard(mappedRole);
         }
       })
     );
   }
 
-  // Mock Login Fallback
-  loginMock(email: string): boolean {
+  // Mock Login Fallback – sets data only, returns the role so the caller can navigate
+  loginMock(email: string): string | null {
     const sanitizedEmail = email.trim().toLowerCase();
     const user = this.mockUsers[sanitizedEmail];
     
     if (user) {
+      localStorage.setItem(AuthService.TOKEN_KEY, 'mock-token-' + Date.now());
       this.currentUser.set(user);
       localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(user));
-      this.navigateToDashboard(user.role);
-      return true;
+      return user.role;
     }
     
     // Default fallback
     const fallbackUser: User = {
+      userId: 0,
       name: 'زائر تجريبي',
       email: email,
       role: 'owner-admin',
@@ -151,10 +161,10 @@ export class AuthService {
       workspaceName: 'مؤسسة رصد لتقنية المعلومات',
       avatarInitials: 'زت'
     };
+    localStorage.setItem(AuthService.TOKEN_KEY, 'mock-token-' + Date.now());
     this.currentUser.set(fallbackUser);
     localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(fallbackUser));
-    this.navigateToDashboard('owner-admin');
-    return true;
+    return 'owner-admin';
   }
 
   logout() {
@@ -174,6 +184,10 @@ export class AuthService {
 
   getUsers(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/users`);
+  }
+
+  getMyTeam(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/my-team`);
   }
 
   updateUserRole(userId: number, roleId: number): Observable<any> {

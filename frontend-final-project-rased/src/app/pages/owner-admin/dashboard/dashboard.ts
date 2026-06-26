@@ -41,12 +41,21 @@ export class Dashboard implements OnInit, OnDestroy {
   growthPositive = signal(true);
   chartEmpty = signal(true);
 
+  isLoading = signal(true);
+  dealsLoading = signal(true);
+  invoicesLoading = signal(true);
+  tasksLoading = signal(true);
+  attendanceLoading = signal(true);
+  usersLoading = signal(true);
+
+  hasError = signal(false);
+
   // Stats signals
   stats = signal([
-    { title: 'إجمالي المبيعات والصفقات', value: '$0', desc: 'مقارنة بالشهر الماضي', change: '0%', isPositive: true, color: 'primary' },
-    { title: 'الفواتير المعلقة', value: '$0', desc: 'بانتظار السداد الفوري', change: '0%', isPositive: true, color: 'warning' },
-    { title: 'نسبة الحضور اليومي', value: '0%', desc: 'متوسط حضور الموظفين', change: '0%', isPositive: true, color: 'success' },
-    { title: 'المهام قيد الإنجاز', value: '0 / 0', desc: 'معدل إتمام 0%', change: '0%', isPositive: true, color: 'info' }
+    { title: 'total_sales', value: '$0', desc: 'dashboard.since_last_month', change: '0%', isPositive: true, color: 'primary' },
+    { title: 'pending_invoices', value: '$0', desc: 'pending_payment', change: '0%', isPositive: true, color: 'warning' },
+    { title: 'attendance_rate', value: '0%', desc: 'avg_attendance', change: '0%', isPositive: true, color: 'success' },
+    { title: 'tasks_progress', value: '0 / 0', desc: 'completion_rate', change: '0%', isPositive: true, color: 'info' }
   ]);
 
   recentDeals = signal<any[]>([]);
@@ -100,7 +109,6 @@ export class Dashboard implements OnInit, OnDestroy {
           }));
           this.recentDeals.set(mappedDeals);
 
-          // Update Sales Stat
           const totalWon = apiDeals
             .filter((d: any) => d.status?.toLowerCase() === 'won')
             .reduce((sum: number, d: any) => sum + d.amount, 0);
@@ -108,14 +116,18 @@ export class Dashboard implements OnInit, OnDestroy {
           this.updateStatValue('primary', `$${totalWon.toLocaleString()}`);
         }
       },
-      error: (err) => console.error('Dashboard Deals fetch failed', err)
+      error: () => {
+        this.dealsLoading.set(false);
+        this.hasError.set(true);
+      }
     });
   }
 
   private loadInvoiceStats() {
     this.invoiceService.getInvoices().subscribe({
       next: (res) => {
-        if (res && res.success && res.data) {
+        this.invoicesLoading.set(false);
+        if (res?.success && res.data) {
           const apiInvoices = res.data;
           const unpaidTotal = apiInvoices
             .filter((inv: any) => inv.status?.toLowerCase() === 'unpaid')
@@ -124,7 +136,10 @@ export class Dashboard implements OnInit, OnDestroy {
           this.updateStatValue('warning', `$${unpaidTotal.toLocaleString()}`);
         }
       },
-      error: (err) => console.error('Dashboard Invoices fetch failed', err)
+      error: () => {
+        this.invoicesLoading.set(false);
+        this.hasError.set(true);
+      }
     });
   }
 
@@ -135,13 +150,16 @@ export class Dashboard implements OnInit, OnDestroy {
         if (res?.success && res.data) {
           const apiTasks = res.data;
           const total = apiTasks.length;
-          const completed = apiTasks.filter((t: any) => t.status?.toLowerCase() === 'done' || t.status === 'مكتمل').length;
+          const completed = apiTasks.filter((t: any) => t.status?.toLowerCase() === 'done').length;
           const rate = total > 0 ? Math.round((completed / total) * 100) : 100;
           const desc = this.i18n.currentLang() === 'ar' ? `معدل إتمام ${rate}%` : `${rate}% Completion Rate`;
           this.updateStatValue('info', `${completed} / ${total}`, desc);
         }
       },
-      error: (err) => console.error('Dashboard Tasks fetch failed', err)
+      error: () => {
+        this.tasksLoading.set(false);
+        this.hasError.set(true);
+      }
     });
   }
 
@@ -160,9 +178,22 @@ export class Dashboard implements OnInit, OnDestroy {
           }));
           this.topEmployees.set(mappedUsers);
         }
+        this.checkAllLoaded();
       },
-      error: (err) => console.error('Dashboard Users fetch failed', err)
+      error: () => {
+        this.usersLoading.set(false);
+        this.hasError.set(true);
+        this.checkAllLoaded();
+      }
     });
+
+    this.checkAllLoaded();
+  }
+
+  private checkAllLoaded() {
+    if (!this.dealsLoading() && !this.invoicesLoading() && !this.tasksLoading() && !this.attendanceLoading() && !this.usersLoading()) {
+      this.isLoading.set(false);
+    }
   }
 
   private buildChartFromBackend(salesByMonth: MonthlyData[], invoicesByMonth: MonthlyData[], backendGrowth: number) {
@@ -235,12 +266,13 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   private mapDealStatus(status: string): string {
+    const isAr = this.i18n.currentLang() === 'ar';
     switch (status?.toLowerCase()) {
-      case 'won': return this.i18n.currentLang() === 'ar' ? 'تم الإغلاق بنجاح' : 'Won';
-      case 'lost': return this.i18n.currentLang() === 'ar' ? 'خسارة الصفقة' : 'Lost';
-      case 'negotiation': return this.i18n.currentLang() === 'ar' ? 'تفاوض نهائي' : 'Negotiation';
-      case 'proposal': return this.i18n.currentLang() === 'ar' ? 'تقديم العرض' : 'Proposal';
-      default: return this.i18n.currentLang() === 'ar' ? 'قيد الدراسة' : 'In Study';
+      case 'won': return isAr ? 'تم الإغلاق بنجاح' : 'Won';
+      case 'lost': return isAr ? 'خسارة الصفقة' : 'Lost';
+      case 'negotiation': return isAr ? 'تفاوض نهائي' : 'Negotiation';
+      case 'proposal': return isAr ? 'تقديم العرض' : 'Proposal';
+      default: return isAr ? 'قيد الدراسة' : 'In Study';
     }
   }
 

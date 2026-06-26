@@ -166,6 +166,49 @@ public class AuthService : IAuthService
             .ToListAsync();
     }
 
+    public async Task<List<UserDto>> GetMyTeamAsync(int managerId, Guid tenantId)
+    {
+        var users = await _context.Users
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(u => u.TenantId == tenantId && u.ManagerId == managerId)
+            .Include(u => u.Role)
+            .ToListAsync();
+
+        var userIds = users.Select(u => u.Id).ToList();
+
+        var taskStats = await _context.EmployeeTasks
+            .AsNoTracking()
+            .Where(t => t.TenantId == tenantId && userIds.Contains(t.EmployeeId))
+            .GroupBy(t => t.EmployeeId)
+            .Select(g => new
+            {
+                EmployeeId = g.Key,
+                TotalTasks = g.Count(),
+                CompletedTasks = g.Count(t => t.Status == "Completed")
+            })
+            .ToListAsync();
+
+        var statsDict = taskStats.ToDictionary(s => s.EmployeeId);
+
+        return users.Select(u =>
+        {
+            statsDict.TryGetValue(u.Id, out var stats);
+            return new UserDto
+            {
+                Id = u.Id,
+                FullName = u.FullName,
+                Email = u.Email,
+                RoleId = u.RoleId,
+                RoleName = u.Role.Name,
+                ManagerId = u.ManagerId,
+                CommitmentRate = stats is not null && stats.TotalTasks > 0
+                    ? Math.Round((double)stats.CompletedTasks / stats.TotalTasks * 100, 1)
+                    : 100
+            };
+        }).ToList();
+    }
+
     public async Task<bool> UpdateUserRoleAsync(int targetUserId, int newRoleId, Guid tenantId, int currentUserId)
     {
         if (targetUserId == currentUserId)
@@ -300,6 +343,114 @@ public class AuthService : IAuthService
         return true;
     }
 
+    public async Task<EmployeeRequestResponseDto> SubmitEmployeeRequestAsync(SubmitEmployeeRequestDto dto, Guid tenantId, int requestedById)
+    {
+        var request = new EmployeeCreationRequest
+        {
+            TenantId = tenantId,
+            RequestedById = requestedById,
+            FullName = dto.FullName,
+            Email = dto.Email,
+            Department = dto.Department,
+            JobTitle = dto.JobTitle,
+            BaseSalary = dto.BaseSalary,
+            PasswordHash = HashPassword(dto.Password),
+            Status = "PendingOwnerApproval",
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.EmployeeCreationRequests.Add(request);
+        await _context.SaveChangesAsync();
+
+        var requestedByUser = await _context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == requestedById);
+
+        return new EmployeeRequestResponseDto
+        {
+            Id = request.Id,
+            FullName = request.FullName,
+            Email = request.Email,
+            Department = request.Department,
+            JobTitle = request.JobTitle,
+            BaseSalary = request.BaseSalary,
+            Status = request.Status,
+            RequestedByName = requestedByUser?.FullName ?? "",
+            CreatedAt = request.CreatedAt
+        };
+    }
+
+    public async Task<List<EmployeeRequestResponseDto>> GetPendingEmployeeRequestsAsync(Guid tenantId)
+    {
+        return await _context.EmployeeCreationRequests
+            .AsNoTracking()
+            .Where(r => r.TenantId == tenantId)
+            .OrderByDescending(r => r.CreatedAt)
+            .Select(r => new EmployeeRequestResponseDto
+            {
+                Id = r.Id,
+                FullName = r.FullName,
+                Email = r.Email,
+                Department = r.Department,
+                JobTitle = r.JobTitle,
+                BaseSalary = r.BaseSalary,
+                Status = r.Status,
+                RequestedByName = r.RequestedBy.FullName,
+                ApprovedByName = r.ApprovedBy != null ? r.ApprovedBy.FullName : null,
+                CreatedAt = r.CreatedAt,
+                ReviewedAt = r.ReviewedAt
+            })
+            .ToListAsync();
+    }
+
+    public async Task<bool> ApproveEmployeeRequestAsync(int requestId, int approvedById, Guid tenantId)
+    {
+        var request = await _context.EmployeeCreationRequests
+            .FirstOrDefaultAsync(r => r.Id == requestId && r.TenantId == tenantId);
+
+        if (request == null)
+            throw new Exception("طلب التعيين غير موجود");
+
+        if (request.Status != "PendingOwnerApproval")
+            throw new Exception("تم already معالجة هذا الطلب مسبقاً");
+
+        request.Status = "Approved";
+        request.ApprovedById = approvedById;
+        request.ReviewedAt = DateTime.UtcNow;
+
+        // Auto-create the user as Employee (roleId = 7)
+        var user = new User
+        {
+            TenantId = tenantId,
+            FullName = request.FullName,
+            Email = request.Email,
+            PasswordHash = request.PasswordHash,
+            RoleId = 7, // Employee
+            ManagerId = request.RequestedById // Link to the Employee Manager who requested
+        };
+
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> RejectEmployeeRequestAsync(int requestId, int approvedById, Guid tenantId)
+    {
+        var request = await _context.EmployeeCreationRequests
+            .FirstOrDefaultAsync(r => r.Id == requestId && r.TenantId == tenantId);
+
+        if (request == null)
+            throw new Exception("طلب التعيين غير موجود");
+
+        if (request.Status != "PendingOwnerApproval")
+            throw new Exception("تم already معالجة هذا الطلب مسبقاً");
+
+        request.Status = "Rejected";
+        request.ApprovedById = approvedById;
+        request.ReviewedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return true;
     public async Task<UserDashboardStatsDto> GetUserDashboardStatsAsync(Guid tenantId)
     {
         var users = await _context.Users
