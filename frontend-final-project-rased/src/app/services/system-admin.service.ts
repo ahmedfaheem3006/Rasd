@@ -1,13 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SystemAdminService {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:5092/api/SystemAdmin';
+  private baseUrl = `${API_BASE_URL}/SystemAdmin`;
 
   getTenants(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/tenants`);

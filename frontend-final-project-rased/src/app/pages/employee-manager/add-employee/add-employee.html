@@ -1,0 +1,211 @@
+<div class="page-container">
+  <header class="page-header animate-fade-in">
+    <div class="header-info">
+      <div class="breadcrumbs">
+        <i class="fa-solid fa-house-chimney"></i>
+        {{ i18n.t('add_employee.title') }}
+      </div>
+      <h1>{{ i18n.t('add_employee.title') }}</h1>
+      <p class="subtitle">{{ i18n.t('add_employee.subtitle') }}</p>
+    </div>
+  </header>
+
+  @if (isSubmitted()) {
+    <div class="success-card animate-fade-in">
+      <div class="success-icon">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2>{{ i18n.t('add_employee.success_title') }}</h2>
+      <p>{{ i18n.t('add_employee.success_desc') }}</p>
+      <button class="btn btn-primary" (click)="resetForm()">
+        <i class="fa-solid fa-plus"></i>
+        {{ i18n.t('add_employee.add_another') }}
+      </button>
+    </div>
+  } @else {
+    <div class="form-card card animate-reveal">
+      <!-- Steps Indicator -->
+      <div class="steps-indicator">
+        <div class="step" [class.active]="step() >= 1" [class.completed]="step() > 1">
+          <div class="step-circle">
+            @if (step() > 1) {
+              <i class="fa-solid fa-check"></i>
+            } @else {
+              <span>1</span>
+            }
+          </div>
+          <div class="step-label">{{ i18n.t('add_employee.step1') }}</div>
+        </div>
+        <div class="step-connector" [class.active]="step() > 1"></div>
+        <div class="step" [class.active]="step() >= 2">
+          <div class="step-circle"><span>2</span></div>
+          <div class="step-label">{{ i18n.t('add_employee.step2') }}</div>
+        </div>
+      </div>
+
+      <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()">
+        <!-- Step 1: Personal Info -->
+        @if (step() === 1) {
+          <div class="form-section animate-fade-in">
+            <h3 class="section-title">
+              <i class="fa-solid fa-id-card-clip"></i>
+              {{ i18n.t('add_employee.personal_info') }}
+            </h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>{{ i18n.t('add_employee.full_name') }}</label>
+                <div class="input-wrapper">
+                  <i class="fa-solid fa-user input-icon"></i>
+                  <input
+                    type="text"
+                    formControlName="fullName"
+                    [placeholder]="i18n.currentLang() === 'ar' ? 'مثال: أحمد محمد العتيبي' : 'e.g. Ahmed Al-Otaibi'"
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>{{ i18n.t('add_employee.email') }}</label>
+                <div class="input-wrapper">
+                  <i class="fa-solid fa-envelope input-icon"></i>
+                  <input
+                    type="email"
+                    formControlName="email"
+                    placeholder="name@company.com"
+                    style="text-align:left; direction:ltr"
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>{{ i18n.t('add_employee.phone') }}</label>
+                <div class="input-wrapper">
+                  <i class="fa-solid fa-phone input-icon"></i>
+                  <input
+                    type="tel"
+                    formControlName="phone"
+                    [placeholder]="i18n.currentLang() === 'ar' ? 'مثال: 0500000000' : 'e.g. +966 50 000 0000'"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Step 2: Job Details -->
+        @if (step() === 2) {
+          <div class="form-section animate-fade-in">
+            <h3 class="section-title">
+              <i class="fa-solid fa-briefcase"></i>
+              {{ i18n.t('add_employee.job_details') }}
+            </h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>{{ i18n.t('add_employee.job_title') }}</label>
+                <div class="input-wrapper">
+                  <i class="fa-solid fa-id-card input-icon"></i>
+                  <input
+                    type="text"
+                    formControlName="jobTitle"
+                    [placeholder]="i18n.currentLang() === 'ar' ? 'مثال: مندوب مبيعات' : 'e.g. Sales Representative'"
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>{{ i18n.t('add_employee.department') }}</label>
+                <div class="input-wrapper select-wrapper">
+                  <i class="fa-solid fa-building input-icon"></i>
+                  <select formControlName="department">
+                    <option value="" disabled selected>{{ i18n.currentLang() === 'ar' ? 'اختر القسم' : 'Select Department' }}</option>
+                    <option value="sales">{{ i18n.currentLang() === 'ar' ? 'المبيعات' : 'Sales' }}</option>
+                    <option value="marketing">{{ i18n.currentLang() === 'ar' ? 'التسويق' : 'Marketing' }}</option>
+                    <option value="finance">{{ i18n.currentLang() === 'ar' ? 'المالية' : 'Finance' }}</option>
+                    <option value="hr">{{ i18n.currentLang() === 'ar' ? 'الموارد البشرية' : 'Human Resources' }}</option>
+                    <option value="operations">{{ i18n.currentLang() === 'ar' ? 'العمليات' : 'Operations' }}</option>
+                    <option value="it">{{ i18n.currentLang() === 'ar' ? 'تقنية المعلومات' : 'IT' }}</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>{{ i18n.t('add_employee.base_salary') }}</label>
+                <div class="input-wrapper">
+                  <i class="fa-solid fa-money-bill-wave input-icon"></i>
+                  <input
+                    type="number"
+                    formControlName="baseSalary"
+                    min="0"
+                    [placeholder]="i18n.currentLang() === 'ar' ? 'مثال: 5000' : 'e.g. 5000'"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+                <label>{{ i18n.t('add_employee.password') }}</label>
+                <div class="input-wrapper">
+                  <i class="fa-solid fa-lock input-icon"></i>
+                  <input
+                    type="password"
+                    formControlName="password"
+                    [placeholder]="i18n.t('add_employee.password')"
+                  />
+                </div>
+                @if (employeeForm.get('password')?.touched && employeeForm.get('password')?.errors?.['minlength']) {
+                  <small style="color:#ef4444; font-size:0.75rem; margin-top:0.25rem; display:block; padding:0 0.75rem;">
+                    {{ i18n.t('add_employee.password_minlength') }}
+                  </small>
+                }
+              </div>
+              <div class="form-group">
+                <label>{{ i18n.t('add_employee.confirm_password') }}</label>
+                <div class="input-wrapper">
+                  <i class="fa-solid fa-lock input-icon"></i>
+                  <input
+                    type="password"
+                    formControlName="confirmPassword"
+                    [placeholder]="i18n.t('add_employee.confirm_password')"
+                  />
+                </div>
+                @if (employeeForm.get('confirmPassword')?.touched && employeeForm.get('confirmPassword')?.value && employeeForm.get('confirmPassword')?.value !== employeeForm.get('password')?.value) {
+                  <small style="color:#ef4444; font-size:0.75rem; margin-top:0.25rem; display:block; padding:0 0.75rem;">
+                    {{ i18n.t('add_employee.password_mismatch') }}
+                  </small>
+                }
+              </div>
+
+            <div class="approval-notice">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>{{ i18n.t('add_employee.approval_notice') }}</span>
+            </div>
+          </div>
+        }
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          @if (step() > 1) {
+            <button type="button" class="btn btn-ghost" (click)="prevStep()">
+              <i class="fa-solid fa-arrow-right"></i>
+              {{ i18n.t('common.back') }}
+            </button>
+          }
+          @if (step() < 2) {
+            <button type="button" class="btn btn-primary" (click)="nextStep()">
+              {{ i18n.t('common.next') }}
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          }
+          @if (step() === 2) {
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmitting() || !canSubmit">
+              @if (isSubmitting()) {
+                <span class="spinner-sm"></span>
+                {{ i18n.t('common.loading') }}
+              } @else {
+                <i class="fa-solid fa-paper-plane"></i>
+                {{ i18n.t('add_employee.submit_request') }}
+              }
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+  }
+</div>

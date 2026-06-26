@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -36,13 +37,20 @@ public class AuthController : ControllerBase
         }
     }
 
-    [Authorize(Roles = "Owner,SystemAdmin")]
+    [Authorize(Roles = "Owner,SystemAdmin,EmployeeManager")]
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
     {
         if (_tenantContext.TenantId == null)
         {
             return BadRequest(new { success = false, message = "معرف الشركة غير متوفر في السياق الحالي" });
+        }
+
+        // When an Employee Manager registers a team member, auto-set ManagerId
+        // to the manager's own ID (never trust the client to supply it)
+        if (_tenantContext.UserId != null && _tenantContext.Role == "EmployeeManager")
+        {
+            registerDto.ManagerId = _tenantContext.UserId.Value;
         }
 
         try
@@ -85,6 +93,27 @@ public class AuthController : ControllerBase
         });
     }
 
+    [Authorize(Roles = "EmployeeManager")]
+    [HttpGet("my-team")]
+    public async Task<IActionResult> GetMyTeam()
+    {
+        // Extract the logged-in manager's ID securely from JWT claims
+        var managerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(managerIdStr) || !int.TryParse(managerIdStr, out var managerId))
+        {
+            return BadRequest(new { success = false, message = "Invalid Manager ID inside token." });
+        }
+
+        if (_tenantContext.TenantId == null)
+        {
+            return BadRequest(new { success = false, message = "معرف الشركة غير متوفر في السياق" });
+        }
+
+        var myTeam = await _authService.GetMyTeamAsync(managerId, _tenantContext.TenantId.Value);
+        return Ok(new { success = true, data = myTeam });
+    }
+
     [Authorize(Roles = "Owner,SystemAdmin")]
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers()
@@ -118,7 +147,7 @@ public class AuthController : ControllerBase
         }
     }
 
-    [Authorize(Roles = "Owner,SystemAdmin")]
+    [Authorize(Roles = "Owner,SystemAdmin,EmployeeManager")]
     [HttpDelete("users/{id}")]
     public async Task<IActionResult> DeleteUser(int id)
     {

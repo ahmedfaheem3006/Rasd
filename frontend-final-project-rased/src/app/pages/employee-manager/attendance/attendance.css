@@ -41,9 +41,6 @@
 .main-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
 
 .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
-.card-header-simple { padding: 20px 24px; border-bottom: 1px solid var(--border-light); }
-.card-header-simple h3 { font-size: 1rem; font-weight: 700; color: var(--text-title); }
-.card-header-simple .subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
 /* Bar Chart */
 .weekly-card { }
@@ -110,6 +107,7 @@
 
 .form-control { padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-input, var(--bg)); color: var(--text-title); font-size: 0.875rem; transition: var(--transition-fast); font-family: inherit; }
 .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
 
 @media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }

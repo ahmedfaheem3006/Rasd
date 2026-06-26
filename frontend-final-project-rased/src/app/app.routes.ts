@@ -221,6 +221,18 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['employee-manager', 'owner-admin'] }
       },
+       {
+        path: 'emp-manager/add-employee',
+        loadComponent: () => import('./pages/employee-manager/add-employee/add-employee').then(m => m.AddEmployee),
+        canActivate: [roleGuard],
+        data: { roles: ['employee-manager', 'owner-admin'] }
+      },
+      {
+        path: 'emp-manager/settings',
+        loadComponent: () => import('./pages/employee-manager/settings/settings').then(m => m.EmployeeManagerSettings),
+        canActivate: [roleGuard],
+        data: { roles: ['employee-manager', 'owner-admin'] }
+      },
 
       // ── Employee ──────────────────────────────────────────────────────────
       {

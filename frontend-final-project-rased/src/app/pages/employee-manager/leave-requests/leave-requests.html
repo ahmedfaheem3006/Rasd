@@ -1,159 +1,80 @@
 <div class="page-container">
   <header class="page-header animate-fade-in">
     <div class="header-info">
-      <div class="breadcrumbs">الموارد البشرية / طلبات الإجازات</div>
-      <h1>طلبات الإجازات</h1>
-      <p class="subtitle">مراجعة واعتماد طلبات الإجازات الواردة من موظفي القسم</p>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-primary" (click)="openModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>طلب إجازة جديد</span>
-      </button>
+      <div class="breadcrumbs">{{ i18n.currentLang() === 'ar' ? 'الموارد البشرية / طلبات الإجازات' : 'HR / Leave Requests' }}</div>
+      <h1>{{ i18n.currentLang() === 'ar' ? 'طلبات الإجازات' : 'Leave Requests' }}</h1>
+      <p class="subtitle">{{ i18n.currentLang() === 'ar' ? 'إدارة ومراجعة طلبات الإجازات المقدمة من فريقك' : 'Manage and review leave requests submitted by your team' }}</p>
     </div>
   </header>
 
-  <!-- Stats -->
-  <div class="stats-grid animate-reveal">
+  <!-- Summary Cards -->
+  <div class="summary-row animate-fade-in">
     @for (s of stats(); track s.label) {
-      <div class="stat-card" [ngClass]="'border-' + s.color">
-        <div class="stat-value">{{ s.value }}</div>
-        <div class="stat-label">{{ s.label }}</div>
+      <div class="summary-card" [ngClass]="s.color">
+        <div class="sc-icon">
+          <i class="fa-solid" [ngClass]="s.color === 'primary' ? 'fa-file-invoice' : s.color === 'warning' ? 'fa-clock' : s.color === 'success' ? 'fa-circle-check' : 'fa-circle-xmark'"></i>
+        </div>
+        <div>
+          <span class="sc-value">{{ s.value }}</span>
+          <span class="sc-label">{{ s.label }}</span>
+        </div>
       </div>
     }
   </div>
 
-  <!-- Requests Table -->
-  <div class="card animate-reveal">
-    <div class="card-header">
-      <div>
-        <h3>قائمة طلبات الإجازة</h3>
-        <p class="subtitle">جميع الطلبات المقدمة مرتبة حسب تاريخ التقديم</p>
-      </div>
-      <div class="filter-tabs">
-        <button class="filter-tab" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">الكل</button>
-        <button class="filter-tab" [class.active]="activeFilter() === 'pending'" (click)="setFilter('pending')">قيد الانتظار</button>
-        <button class="filter-tab" [class.active]="activeFilter() === 'approved'" (click)="setFilter('approved')">معتمدة</button>
-        <button class="filter-tab" [class.active]="activeFilter() === 'rejected'" (click)="setFilter('rejected')">مرفوضة</button>
-      </div>
+  <!-- Filters Bar -->
+  <div class="filters-bar animate-reveal">
+    <div class="filter-tabs">
+      <button class="filter-tab" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">{{ i18n.currentLang() === 'ar' ? 'الكل' : 'All' }}</button>
+      <button class="filter-tab" [class.active]="activeFilter() === 'pending'" (click)="setFilter('pending')">{{ i18n.currentLang() === 'ar' ? 'قيد الانتظار' : 'Pending' }}</button>
+      <button class="filter-tab" [class.active]="activeFilter() === 'approved'" (click)="setFilter('approved')">{{ i18n.currentLang() === 'ar' ? 'مقبولة' : 'Approved' }}</button>
+      <button class="filter-tab" [class.active]="activeFilter() === 'rejected'" (click)="setFilter('rejected')">{{ i18n.currentLang() === 'ar' ? 'مرفوضة' : 'Rejected' }}</button>
     </div>
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>الموظف</th>
-            <th>نوع الإجازة</th>
-            <th>من</th>
-            <th>إلى</th>
-            <th>الأيام</th>
-            <th>السبب</th>
-            <th>تاريخ التقديم</th>
-            <th>الحالة</th>
-            <th>الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (req of filteredRequests(); track req.id) {
-            <tr [class.row-pending]="req.status === 'pending'">
-              <td>
-                <div class="user-cell">
-                  <div class="user-avatar-sm">{{ req.avatar }}</div>
-                  <div>
-                    <div class="user-name-cell">{{ req.employee }}</div>
-                    <div class="user-role-cell">{{ req.role }}</div>
-                  </div>
-                </div>
-              </td>
-              <td>{{ req.type }}</td>
-              <td class="text-muted">{{ req.from }}</td>
-              <td class="text-muted">{{ req.to }}</td>
-              <td><span class="days-badge">{{ req.days }} أيام</span></td>
-              <td class="text-muted reason-cell">{{ req.reason }}</td>
-              <td class="text-muted">{{ req.submitted }}</td>
-              <td>
-                @if (req.status === 'approved') {
-                  <span class="badge badge-success">معتمدة</span>
-                } @else if (req.status === 'pending') {
-                  <span class="badge badge-warning">قيد الانتظار</span>
-                } @else {
-                  <span class="badge badge-danger">مرفوضة</span>
-                }
-              </td>
-              <td>
-                @if (req.status === 'pending') {
-                  <div class="action-btns">
-                    <button class="action-btn approve" title="اعتماد" (click)="approveRequest(req.id)">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    </button>
-                    <button class="action-btn reject" title="رفض" (click)="rejectRequest(req.id)">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    </button>
-                  </div>
-                } @else {
-                  <span class="text-muted" style="font-size:0.8rem">تم البت</span>
-                }
-              </td>
-            </tr>
+  </div>
+
+  <!-- Requests List -->
+  <div class="requests-list animate-reveal">
+    @for (req of filteredRequests(); track req.id) {
+      <div class="request-card" [ngClass]="'status-' + req.status">
+        <div class="rc-left">
+          <div class="rc-avatar">{{ req.avatar }}</div>
+          <div class="rc-info">
+            <strong class="rc-name">{{ req.employee }}</strong>
+            <span class="rc-type">{{ req.type }} · {{ req.role }}</span>
+          </div>
+        </div>
+        <div class="rc-dates">
+          <div class="rc-date-range">
+            <span class="date-label">{{ i18n.currentLang() === 'ar' ? 'من' : 'From' }}:</span>
+            <span class="date-value">{{ req.from }}</span>
+          </div>
+          <div class="rc-date-range">
+            <span class="date-label">{{ i18n.currentLang() === 'ar' ? 'إلى' : 'To' }}:</span>
+            <span class="date-value">{{ req.to }}</span>
+          </div>
+          <div class="rc-days">
+            <i class="fa-regular fa-calendar"></i>
+            <span>{{ req.days }} {{ i18n.currentLang() === 'ar' ? 'أيام' : 'days' }}</span>
+          </div>
+        </div>
+        <div class="rc-status">
+          <span class="status-badge" [ngClass]="req.status">
+            <i class="fa-solid" [ngClass]="req.status === 'approved' ? 'fa-circle-check' : req.status === 'rejected' ? 'fa-circle-xmark' : 'fa-clock'"></i>
+            {{ req.status === 'approved' ? (i18n.currentLang() === 'ar' ? 'مقبولة' : 'Approved') : req.status === 'rejected' ? (i18n.currentLang() === 'ar' ? 'مرفوضة' : 'Rejected') : (i18n.currentLang() === 'ar' ? 'قيد الانتظار' : 'Pending') }}
+          </span>
+        </div>
+        <div class="rc-actions">
+          @if (req.status === 'pending') {
+            <button class="btn-action btn-approve" (click)="approveRequest(req.id)" title="{{ i18n.currentLang() === 'ar' ? 'قبول' : 'Approve' }}">
+              <i class="fa-solid fa-circle-check"></i>
+            </button>
+            <button class="btn-action btn-reject" (click)="rejectRequest(req.id)" title="{{ i18n.currentLang() === 'ar' ? 'رفض' : 'Reject' }}">
+              <i class="fa-solid fa-circle-xmark"></i>
+            </button>
           }
-        </tbody>
-      </table>
-    </div>
+        </div>
+      </div>
+    }
   </div>
 </div>
 
-<!-- Add Leave Request Modal -->
-@if (showModal()) {
-  <div class="modal-overlay" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h3>تقديم طلب إجازة جديد</h3>
-        <button class="modal-close" (click)="closeModal()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="form-row">
-          <div class="form-group" style="flex:1">
-            <label>الموظف *</label>
-            <select class="form-control" [(ngModel)]="newEmployee">
-              <option>فهد المطيري</option>
-              <option>سارة القحطاني</option>
-              <option>خالد الدوسري</option>
-              <option>نورة السعيد</option>
-              <option>عبد الله العتيبي</option>
-              <option>يوسف حسن</option>
-            </select>
-          </div>
-          <div class="form-group" style="flex:1">
-            <label>نوع الإجازة *</label>
-            <select class="form-control" [(ngModel)]="newType">
-              <option>إجازة سنوية</option>
-              <option>إجازة مرضية</option>
-              <option>إجازة طارئة</option>
-              <option>إجازة شخصية</option>
-              <option>إجازة أمومة/أبوة</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group" style="flex:1">
-            <label>من تاريخ *</label>
-            <input type="date" class="form-control" [(ngModel)]="newFrom">
-          </div>
-          <div class="form-group" style="flex:1">
-            <label>إلى تاريخ *</label>
-            <input type="date" class="form-control" [(ngModel)]="newTo">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>سبب الإجازة</label>
-          <input type="text" class="form-control" [(ngModel)]="newReason" placeholder="اكتب سبب الإجازة هنا...">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="closeModal()">إلغاء</button>
-        <button class="btn btn-primary" (click)="addRequest()">تقديم الطلب</button>
-      </div>
-    </div>
-  </div>
-}

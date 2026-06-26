@@ -45,8 +45,10 @@ export class Login {
       },
       error: (err) => {
         console.warn('API Login failed, attempting mock login fallback...', err);
-        const success = this.authService.loginMock(this.email);
-        if (!success) {
+        const role = this.authService.loginMock(this.email);
+        if (role) {
+          this.authService.navigateToDashboard(role);
+        } else {
           this.errorMessage = err.error?.message || (this.i18n.currentLang() === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : 'Invalid email or password');
         }
       }
@@ -55,10 +57,12 @@ export class Login {
 
 
   private redirectAfterLogin() {
-    // Honor the returnUrl if set by authGuard
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     if (returnUrl) {
       this.router.navigateByUrl(returnUrl);
+    } else {
+      const role = this.authService.userRole();
+      this.authService.navigateToDashboard(role || 'owner-admin');
     }
   }
 }

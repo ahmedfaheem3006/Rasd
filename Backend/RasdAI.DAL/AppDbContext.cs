@@ -26,6 +26,9 @@ public class AppDbContext : DbContext
     public DbSet<AIConversation> AIConversations { get; set; } = null!;
     public DbSet<SupportIssue> SupportIssues { get; set; } = null!;
     public DbSet<ContactMessage> ContactMessages { get; set; } = null!;
+    public DbSet<EmployeeCreationRequest> EmployeeCreationRequests { get; set; } = null!;
+    public DbSet<EmployeeTask> EmployeeTasks { get; set; } = null!;
+    public DbSet<EmployeesAttendance> EmployeesAttendanceRecords { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -226,6 +229,76 @@ public class AppDbContext : DbContext
             entity.HasOne(e => e.User)
                 .WithMany()
                 .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // 12. EmployeeCreationRequests configuration
+        modelBuilder.Entity<EmployeeCreationRequest>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.FullName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Email).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.Department).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.JobTitle).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.BaseSalary).HasPrecision(18, 2);
+            entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany(t => t.EmployeeCreationRequests)
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.RequestedBy)
+                .WithMany()
+                .HasForeignKey(e => e.RequestedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.ApprovedBy)
+                .WithMany()
+                .HasForeignKey(e => e.ApprovedById)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // 13. EmployeeTasks configuration
+        modelBuilder.Entity<EmployeeTask>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Title).IsRequired().HasMaxLength(300);
+            entity.Property(e => e.Description).HasMaxLength(2000);
+            entity.Property(e => e.Priority).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany(t => t.EmployeeTasks)
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Employee)
+                .WithMany(u => u.EmployeeTasksReceived)
+                .HasForeignKey(e => e.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Manager)
+                .WithMany(u => u.EmployeeTasksAssigned)
+                .HasForeignKey(e => e.ManagerId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // 14. EmployeesAttendance configuration
+        modelBuilder.Entity<EmployeesAttendance>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.AttendanceStatus).HasMaxLength(50);
+            entity.Property(e => e.DepartureStatus).HasMaxLength(50);
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany(t => t.EmployeesAttendances)
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Employee)
+                .WithMany(u => u.AttendanceRecords)
+                .HasForeignKey(e => e.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

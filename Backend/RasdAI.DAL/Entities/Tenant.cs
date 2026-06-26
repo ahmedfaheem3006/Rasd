@@ -28,4 +28,7 @@ public class Tenant
     public ICollection<Meeting> Meetings { get; set; } = new List<Meeting>();
     public ICollection<Contract> Contracts { get; set; } = new List<Contract>();
     public ICollection<Note> Notes { get; set; } = new List<Note>();
+    public ICollection<EmployeeCreationRequest> EmployeeCreationRequests { get; set; } = new List<EmployeeCreationRequest>();
+    public ICollection<EmployeeTask> EmployeeTasks { get; set; } = new List<EmployeeTask>();
+    public ICollection<EmployeesAttendance> EmployeesAttendances { get; set; } = new List<EmployeesAttendance>();
 }

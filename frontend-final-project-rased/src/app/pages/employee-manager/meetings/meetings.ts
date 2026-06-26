@@ -1,6 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../services/i18n.service';
+import { MeetingService } from '../../../services/meeting.service';
 
 interface Meeting {
   id: number;
@@ -27,60 +29,58 @@ interface PastMeeting {
   templateUrl: './meetings.html',
   styleUrl: './meetings.css'
 })
-export class EmployeeManagerMeetings {
+export class EmployeeManagerMeetings implements OnInit {
 
-  upcomingMeetings = signal<Meeting[]>([
-    {
-      id: 1,
-      title: 'اجتماع متابعة أداء الفريق الأسبوعي',
-      date: 'اليوم',
-      time: '10:00 ص',
-      duration: '60 دقيقة',
-      type: 'internal',
-      location: 'قاعة الاجتماعات A',
-      attendees: ['FM', 'SQ', 'KD'],
-      organizer: 'سارة القحطاني'
-    },
-    {
-      id: 2,
-      title: 'مقابلة المرشح الجديد لوظيفة مدير مبيعات',
-      date: 'غداً',
-      time: '11:30 ص',
-      duration: '45 دقيقة',
-      type: 'internal',
-      location: 'مكتب الموارد البشرية',
-      attendees: ['SQ', 'AA'],
-      organizer: 'سارة القحطاني'
-    },
-    {
-      id: 3,
-      title: 'دورة تدريبية: مهارات التواصل الفعّال',
-      date: '18 يونيو 2026',
-      time: '9:00 ص',
-      duration: '180 دقيقة',
-      type: 'training',
-      location: 'قاعة التدريب الكبرى',
-      attendees: ['FM', 'NS', 'KD', 'AA'],
-      organizer: 'خالد الدوسري'
-    },
-    {
-      id: 4,
-      title: 'مراجعة نتائج الرواتب الشهرية',
-      date: '20 يونيو 2026',
-      time: '2:00 م',
-      duration: '90 دقيقة',
-      type: 'internal',
-      location: 'مكتب المدير العام',
-      attendees: ['SQ', 'YH', 'FM'],
-      organizer: 'يوسف حسن'
-    },
-  ]);
+  i18n = inject(I18nService);
+  meetingService = inject(MeetingService);
+  isLoading = signal(true);
+  isSaving = signal(false);
+  upcomingMeetings = signal<Meeting[]>([]);
+  pastMeetings = signal<PastMeeting[]>([]);
 
-  pastMeetings = signal<PastMeeting[]>([
-    { title: 'اجتماع تقييم الأداء الشهري', date: '10 يونيو 2026', outcome: 'تم تقييم 8 موظفين وتحديد خطة تحسين لـ 3 موظفين', participants: 5 },
-    { title: 'ورشة عمل حل النزاعات', date: '5 يونيو 2026', outcome: 'تم تقديم استراتيجيات التعامل مع النزاعات بنجاح', participants: 12 },
-    { title: 'اجتماع مراجعة سياسة العمل', date: '1 يونيو 2026', outcome: 'تم اعتماد التعديلات على سياسة الإجازات والحضور', participants: 4 },
-  ]);
+  ngOnInit() {
+    this.loadMeetings();
+  }
+
+  private loadMeetings() {
+    this.isLoading.set(true);
+    this.meetingService.getMeetings().subscribe({
+      next: (res) => {
+        const data = res?.data ?? (Array.isArray(res) ? res : []);
+        const all = Array.isArray(data) ? data : [];
+        const now = new Date();
+        const upcoming: Meeting[] = [];
+        const past: PastMeeting[] = [];
+
+        for (const m of all) {
+          const mapped: Meeting = {
+            id: m.id ?? Date.now(),
+            title: m.title ?? '',
+            date: m.date ?? '',
+            time: m.time ?? '',
+            duration: m.duration ?? '',
+            type: m.type ?? 'internal',
+            location: m.location ?? '',
+            attendees: m.attendees ?? [],
+            organizer: m.organizer ?? ''
+          };
+          upcoming.push(mapped);
+
+          past.push({
+            title: m.title ?? '',
+            date: m.date ?? '',
+            outcome: m.outcome ?? m.summary ?? '',
+            participants: m.participants ?? m.attendees?.length ?? 0
+          });
+        }
+
+        this.upcomingMeetings.set(upcoming);
+        this.pastMeetings.set(past.slice(0, 3));
+        this.isLoading.set(false);
+      },
+      error: () => this.isLoading.set(false)
+    });
+  }
 
   showModal = signal(false);
 
@@ -92,7 +92,7 @@ export class EmployeeManagerMeetings {
   newType: 'internal' | 'client' | 'training' = 'internal';
   newLocation = '';
   newAttendeesStr = '';
-  newOrganizer = 'سارة القحطاني';
+  newOrganizer = '';
 
   openModal() { this.showModal.set(true); }
 
@@ -103,25 +103,25 @@ export class EmployeeManagerMeetings {
 
   saveMeeting() {
     if (!this.newTitle || !this.newDate || !this.newTime) return;
+    this.isSaving.set(true);
 
-    const attendeesList = this.newAttendeesStr
-      ? this.newAttendeesStr.split(',').map(a => a.trim().toUpperCase().slice(0, 2)).filter(Boolean)
-      : ['HR'];
-
-    const meeting: Meeting = {
-      id: Date.now(),
+    this.meetingService.createMeeting({
       title: this.newTitle,
       date: this.newDate,
       time: this.newTime,
       duration: `${this.newDuration} دقيقة`,
       type: this.newType,
       location: this.newLocation || 'قاعة الاجتماعات',
-      attendees: attendeesList,
-      organizer: this.newOrganizer
-    };
-
-    this.upcomingMeetings.update(prev => [meeting, ...prev]);
-    this.closeModal();
+      attendees: this.newAttendeesStr,
+      organizer: this.newOrganizer || ''
+    }).subscribe({
+      next: () => {
+        this.isSaving.set(false);
+        this.loadMeetings();
+        this.closeModal();
+      },
+      error: () => this.isSaving.set(false)
+    });
   }
 
   private resetForm() {
@@ -132,6 +132,6 @@ export class EmployeeManagerMeetings {
     this.newType = 'internal';
     this.newLocation = '';
     this.newAttendeesStr = '';
-    this.newOrganizer = 'سارة القحطاني';
+    this.newOrganizer = '';
   }
 }

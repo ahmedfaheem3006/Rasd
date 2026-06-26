@@ -6,50 +6,212 @@
       <p class="subtitle">تتبع أوقات حضورك وانصرافك اليومية وساعات عملك</p>
     </div>
     <div class="header-actions">
-      <button class="btn btn-secondary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span>عرض الشهر</span></button>
+      <button (click)="openMonthModal()" class="btn btn-outline btn-primary flex items-center gap-2">
+        📅 عرض الشهر
+      </button>
     </div>
   </header>
 
-  <div class="stats-grid animate-reveal">
-    @for (s of stats(); track s.title) {
-      <div class="stat-card"><div class="stat-icon" [ngClass]="s.color"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-body"><div class="stat-value">{{ s.value }}</div><div class="stat-title">{{ s.title }}</div></div></div>
-    }
-  </div>
-
-  <div class="today-card card animate-reveal">
-    <div class="card-header"><h3>حالة اليوم</h3><span class="badge badge-success">حاضر</span></div>
-    <div class="today-grid">
-      <div class="today-item"><span class="today-label">وقت الحضور</span><span class="today-value highlight">{{ todayStatus().checkInTime }}</span></div>
-      <div class="today-item"><span class="today-label">وقت الانصراف</span><span class="today-value">{{ todayStatus().checkOutTime }}</span></div>
-      <div class="today-item"><span class="today-label">إجمالي الساعات</span><span class="today-value">{{ todayStatus().totalHours }}</span></div>
-      <div class="today-item action-item"><button class="btn btn-primary btn-clock">تسجيل الانصراف</button></div>
+  @if (isLoading()) {
+    <div class="loading-state">جاري التحميل...</div>
+  } @else {
+    <div class="stats-grid animate-reveal">
+      @for (s of stats(); track s.title) {
+        <div class="stat-card">
+          <div class="stat-icon" [ngClass]="s.color">
+            @if (s.icon === 'check') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            } @else if (s.icon === 'x') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            } @else if (s.icon === 'clock') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            } @else {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            }
+          </div>
+          <div class="stat-body">
+            <div class="stat-value">{{ s.value }}</div>
+            <div class="stat-title">{{ s.title }}</div>
+          </div>
+        </div>
+      }
     </div>
-  </div>
 
-  <div class="card table-card animate-reveal">
-    <div class="card-header"><h3>سجل الحضور التفصيلي</h3><p class="subtitle">آخر 30 يوم</p></div>
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead><tr><th>التاريخ</th><th>اليوم</th><th>وقت الحضور</th><th>وقت الانصراف</th><th>ساعات العمل</th><th>الحالة</th></tr></thead>
-        <tbody>
-          @for (r of records(); track r.date) {
-            <tr>
-              <td class="fw-bold">{{ r.date }}</td>
-              <td>{{ r.day }}</td>
-              <td class="text-muted">{{ r.checkIn }}</td>
-              <td class="text-muted">{{ r.checkOut }}</td>
-              <td class="fw-bold">{{ r.hours }}</td>
-              <td>
-                @if (r.status === 'present') { <span class="badge badge-success">حاضر</span> }
-                @else if (r.status === 'late') { <span class="badge badge-warning">متأخر</span> }
-                @else if (r.status === 'absent') { <span class="badge badge-danger">غائب</span> }
-                @else if (r.status === 'overtime') { <span class="badge badge-info">إضافي</span> }
-                @else { <span class="badge badge-muted">عطلة</span> }
-              </td>
-            </tr>
+    <div class="today-card card animate-reveal">
+      <div class="card-header">
+        <h3>حالة اليوم</h3>
+        <span class="badge" [ngClass]="'badge-' + todayStatusLabel().badge">{{ todayStatusLabel().text }}</span>
+      </div>
+      <div class="today-grid">
+        <div class="today-item">
+          <span class="today-label">وقت الحضور</span>
+          <span class="today-value" [class.highlight]="!!todayRecord()?.clockInTime">
+            {{ formatTime(todayRecord()?.clockInTime ?? null) }}
+          </span>
+        </div>
+        <div class="today-item">
+          <span class="today-label">وقت الانصراف</span>
+          <span class="today-value">{{ formatTime(todayRecord()?.clockOutTime ?? null) }}</span>
+        </div>
+        <div class="today-item">
+          <span class="today-label">إجمالي الساعات</span>
+          <span class="today-value">{{ formatHours(todayRecord()?.clockInTime ?? null, todayRecord()?.clockOutTime ?? null) }}</span>
+        </div>
+        <div class="today-item action-item">
+          @if (isTodayAbsentOrClosed()) {
+            <div class="alert-error-box">⚠️ انتهى وقت تسجيل الحضور لليوم (تم تسجيلك غائب)</div>
+          } @else if (todayRecord() && !todayRecord()?.clockOutTime) {
+            <button class="btn btn-primary btn-clock" (click)="clockOut()">تسجيل انصراف</button>
+          } @else if (todayRecord() && todayRecord()?.clockOutTime) {
+            <span class="completed-label">✅ تم الانصراف</span>
+          } @else {
+            <button class="btn btn-primary btn-clock" (click)="clockIn()" [disabled]="!canClockIn()">
+              {{ todayStatusText() }}
+            </button>
           }
-        </tbody>
-      </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-card animate-reveal">
+      <div class="card-header">
+        <h3>سجل الحضور التفصيلي</h3>
+        <p class="subtitle">السنة الحالية</p>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>اليوم</th>
+              <th>وقت الحضور</th>
+              <th>وقت الانصراف</th>
+              <th>ساعات العمل</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of allRecords(); track r.id) {
+              @let status = computeStatus(r);
+              <tr>
+                <td class="fw-bold">{{ formatDate(r.date) }}</td>
+                <td>{{ dayName(r.date) }}</td>
+                <td class="text-muted">{{ formatTime(r.clockInTime) }}</td>
+                <td class="text-muted">{{ formatTime(r.clockOutTime) }}</td>
+                <td class="fw-bold">{{ formatHours(r.clockInTime, r.clockOutTime) }}</td>
+                <td>
+                  <span class="badge" [ngClass]="'badge-' + status.badge">{{ status.text }}</span>
+                </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="6" class="text-center" style="padding: 40px; color: var(--text-muted);">
+                    لا توجد سجلات حضور حتى الآن
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+ @if (isMonthModalOpen) {
+  <div
+    (click)="closeMonthModal()"
+    style="position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+           width: 100vw; height: 100vh; z-index: 99999;
+           display: flex; align-items: center; justify-content: center;
+           background: rgba(2, 6, 23, 0.80); backdrop-filter: blur(6px);
+           -webkit-backdrop-filter: blur(6px);"
+  >
+    <div
+      (click)="$event.stopPropagation()"
+      style="width: 100%; max-width: 860px; margin: 0 16px;
+             background: #0f172a;
+             border: 1px solid #334155;
+             border-radius: 16px;
+             padding: 28px;
+             position: relative;
+             direction: rtl;
+             max-height: 85vh;
+             display: flex;
+             flex-direction: column;"
+    >
+
+      <!-- Header -->
+      <div style="display: flex; align-items: center; justify-content: space-between;
+                  border-bottom: 1px solid #1e293b; padding-bottom: 16px; margin-bottom: 20px;">
+        <h3 style="font-size: 17px; font-weight: 600; color: #60a5fa; margin: 0; display: flex; align-items: center; gap: 8px;">
+          📅 سجل حضور وانصراف الشهر الحالي
+        </h3>
+        <button
+          (click)="closeMonthModal()"
+          style="width: 32px; height: 32px; border-radius: 50%;
+                 background: #1e293b; border: 1px solid #334155;
+                 color: #94a3b8; cursor: pointer; font-size: 16px;
+                 display: flex; align-items: center; justify-content: center;
+                 transition: all 0.2s;"
+          onmouseenter="this.style.background='#ef4444'; this.style.color='white'"
+          onmouseleave="this.style.background='#1e293b'; this.style.color='#94a3b8'">
+          ✕
+        </button>
+      </div>
+
+      <!-- Table -->
+      <div style="overflow-y: auto; flex: 1; border-radius: 10px; border: 1px solid #1e293b;">
+        <table style="width: 100%; border-collapse: collapse; text-align: center; color: #e2e8f0;">
+          <thead style="position: sticky; top: 0; background: #1e293b; z-index: 1;">
+            <tr>
+              <th style="padding: 12px 16px; font-size: 13px; color: #94a3b8; font-weight: 600; border-bottom: 1px solid #334155;">التاريخ</th>
+              <th style="padding: 12px 16px; font-size: 13px; color: #94a3b8; font-weight: 600; border-bottom: 1px solid #334155;">الحضور</th>
+              <th style="padding: 12px 16px; font-size: 13px; color: #94a3b8; font-weight: 600; border-bottom: 1px solid #334155;">الانصراف</th>
+              <th style="padding: 12px 16px; font-size: 13px; color: #94a3b8; font-weight: 600; border-bottom: 1px solid #334155;">الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (record of currentMonthRecords; track record.id) {
+              <tr style="border-bottom: 1px solid #1e293b; transition: background 0.15s;"
+                  onmouseenter="this.style.background='#1e293b'"
+                  onmouseleave="this.style.background='transparent'">
+                <td style="padding: 12px 16px; font-size: 14px; font-weight: 600; color: #cbd5e1;">{{ record.date }}</td>
+                <td style="padding: 12px 16px; font-size: 14px; font-family: monospace; font-weight: 700; color: #34d399;">{{ record.clockInTime || '--:--' }}</td>
+                <td style="padding: 12px 16px; font-size: 14px; font-family: monospace; font-weight: 700; color: #fbbf24;">{{ record.clockOutTime || '--:--' }}</td>
+                <td style="padding: 12px 16px;">
+                  <span [ngClass]="{
+                    'bg-green-500/20 text-green-400 border border-green-500/30': record.attendanceStatus === 'حاضر',
+                    'bg-red-500/20 text-red-400 border border-red-500/30': record.attendanceStatus === 'متأخر' || record.attendanceStatus === 'غائب',
+                    'bg-slate-700/40 text-slate-400 border border-slate-700/50': record.attendanceStatus === 'عطلة'
+                  }" style="display: inline-block; padding: 3px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;">
+                    {{ record.attendanceStatus }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" style="padding: 48px; color: #475569; text-align: center; font-size: 14px;">
+                  📭 لا توجد سجلات متاحة للشهر الحالي
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div style="display: flex; justify-content: flex-end; padding-top: 16px; margin-top: 16px; border-top: 1px solid #1e293b;">
+        <button
+          (click)="closeMonthModal()"
+          style="padding: 8px 20px; border-radius: 8px; border: 1px solid #ef444460;
+                 color: #f87171; background: transparent; font-size: 13px; font-weight: 600;
+                 cursor: pointer; transition: all 0.2s;"
+          onmouseenter="this.style.background='#ef4444'; this.style.color='white'"
+          onmouseleave="this.style.background='transparent'; this.style.color='#f87171'">
+          إغلاق النافذة
+        </button>
+      </div>
+
     </div>
   </div>
-</div>
+}

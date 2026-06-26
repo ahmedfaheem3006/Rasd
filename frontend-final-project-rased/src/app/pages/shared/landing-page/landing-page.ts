@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { I18nService } from '../../../services/i18n.service';
+import { API_BASE_URL } from '../../../api.config';
 import { ThemeService } from '../../../services/theme.service';
 
 import { TypewriterDirective } from './directives/typewriter.directive';
@@ -455,7 +456,7 @@ export class LandingPage implements OnInit, OnDestroy, AfterViewInit {
       message: this.contactData.message
     };
 
-    this.http.post<any>('http://localhost:5092/api/Contact/submit', payload).subscribe({
+    this.http.post<any>(`${API_BASE_URL}/Contact/submit`, payload).subscribe({
       next: (res) => {
         this.isSubmittingContact.set(false);
         this.contactFeedbackSuccess.set(true);
