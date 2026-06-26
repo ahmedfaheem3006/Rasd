@@ -1,7 +1,8 @@
-import { Component, signal, ViewChild, ElementRef, effect, Renderer2, HostListener, inject } from '@angular/core';
+import { Component, signal, computed, ViewChild, ElementRef, effect, Renderer2, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ThemeService } from '../../../services/theme.service';
+import { I18nService } from '../../../services/i18n.service';
 
 interface Deal {
   client: string;
@@ -25,6 +26,7 @@ interface Stage {
   styleUrl: './deals-pipeline.css'
 })
 export class SalesManagerDealsPipeline {
+  public i18n = inject(I18nService);
   private renderer = inject(Renderer2);
   private themeService = inject(ThemeService);
 
@@ -71,7 +73,7 @@ export class SalesManagerDealsPipeline {
 
   addDeal() {
     if (!this.newClient || !this.newValue) {
-      alert('يرجى إدخال اسم العميل وقيمة الصفقة');
+      alert(this.i18n.t('pipeline.alert.validate'));
       return;
     }
     this.isSubmitting.set(true);
@@ -83,20 +85,48 @@ export class SalesManagerDealsPipeline {
 
   stages = signal([
     {
-      name: 'العملاء المحتملون', color: 'primary', count: 0, value: '$0',
+      name: 'pipeline.stage_name.leads', color: 'primary', count: 0, value: '$0',
       deals: [] as Deal[]
     },
     {
-      name: 'مرحلة التفاوض', color: 'warning', count: 0, value: '$0',
+      name: 'pipeline.stage_name.negotiation', color: 'warning', count: 0, value: '$0',
       deals: [] as Deal[]
     },
     {
-      name: 'إرسال العروض', color: 'info', count: 0, value: '$0',
+      name: 'pipeline.stage_name.proposal', color: 'info', count: 0, value: '$0',
       deals: [] as Deal[]
     },
     {
-      name: 'الصفقات المغلقة', color: 'success', count: 0, value: '$0',
+      name: 'pipeline.stage_name.won', color: 'success', count: 0, value: '$0',
       deals: [] as Deal[]
     },
   ]);
+
+  stagesDisplay = computed(() => this.stages().map(s => ({
+    ...s,
+    displayName: this.i18n.t(s.name),
+    displayCount: this.formatDealCount(s.count)
+  })));
+
+  formatCurrency(amount: number): string {
+    const locale = this.i18n.isRtl() ? 'ar-SA' : 'en-US';
+    return '$' + Number(amount || 0).toLocaleString(locale);
+  }
+
+  formatDealCount(count: number): string {
+    if (count === 0) return this.i18n.t('pipeline.count.zero');
+    if (this.i18n.isRtl()) {
+      if (count === 1) return `1 ${this.i18n.t('pipeline.count.singular')}`;
+      return `${count} ${this.i18n.t('pipeline.count.plural')}`;
+    }
+    if (count === 1) return `1 ${this.i18n.t('pipeline.count.singular')}`;
+    return `${count} ${this.i18n.t('pipeline.count.plural')}`;
+  }
+
+  formatLocaleDate(dateStr: string | null): string {
+    if (!dateStr) return this.i18n.t('pipeline.joined.recently');
+    const d = new Date(dateStr);
+    const locale = this.i18n.isRtl() ? 'ar-SA' : 'en-US';
+    return d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
 }

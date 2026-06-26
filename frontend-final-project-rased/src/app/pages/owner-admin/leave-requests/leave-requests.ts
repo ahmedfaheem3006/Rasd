@@ -108,6 +108,7 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
   });
 
   totalPages = computed(() => Math.max(1, Math.ceil(this.filteredRequests().length / this.pageSize)));
+  pageInfoText = computed(() => this.i18n.tFormat('leaves.pagination.page', { current: String(this.currentPage()), total: String(this.totalPages()) }));
 
   // Modal State
   showModal = signal(false);
@@ -138,29 +139,14 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
 
   // Form Fields
   newEmployee = '';
-  newRole = 'موظف';
+  newRole = this.i18n.t('role.employee');
   newRoleId = 7;
   newEmployeeId: number | null = null;
-  newType = 'إجازة سنوية';
+  newType = 'Annual';
   newStartDate = '';
   newEndDate = '';
   newReason = '';
-
-  // Leave type mapping
-  private leaveTypeMap: Record<string, string> = {
-    'إجازة سنوية': 'Annual',
-    'إجازة مرضية': 'Sick',
-    'إجازة طارئة': 'Emergency',
-    'إجازة شخصية': 'Personal',
-    'إجازة غير مدفوعة': 'Unpaid'
-  };
-  private reverseLeaveTypeMap: Record<string, string> = {
-    'Annual': 'إجازة سنوية',
-    'Sick': 'إجازة مرضية',
-    'Emergency': 'إجازة طارئة',
-    'Personal': 'إجازة شخصية',
-    'Unpaid': 'إجازة غير مدفوعة'
-  };
+  leaveTypeOptions = ['Annual', 'Sick', 'Emergency', 'Personal', 'Unpaid'];
 
   ngOnInit() {
     this.loadLeaveRequests();
@@ -209,14 +195,10 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private translateRole(roleName: string): string {
-    switch (roleName?.toLowerCase()) {
-      case 'accountant': return 'محاسب';
-      case 'salesmanager': return 'مدير مبيعات';
-      case 'sales': return 'مندوب مبيعات';
-      case 'employeemanager': return 'مدير الموظفين';
-      case 'employee': return 'موظف';
-      default: return roleName || 'موظف';
-    }
+    if (!roleName) return this.i18n.t('role.employee');
+    const key = 'role.' + roleName.toLowerCase().replace(/\s+/g, '');
+    const translated = this.i18n.t(key);
+    return translated !== key ? translated : (roleName || this.i18n.t('role.employee'));
   }
 
   translateRoleName(roleName: string): string {
@@ -224,16 +206,17 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
   }
 
   translateLeaveType(type: string): string {
-    return this.reverseLeaveTypeMap[type] || type;
+    if (!type) return '';
+    const key = 'leaves.type.' + type.toLowerCase();
+    const translated = this.i18n.t(key);
+    return translated !== key ? translated : type;
   }
 
   translateStatus(status: string): string {
-    switch (status) {
-      case 'Pending': return 'قيد الانتظار';
-      case 'Approved': return 'معتمدة';
-      case 'Rejected': return 'مرفوضة';
-      default: return status;
-    }
+    if (!status) return '';
+    const key = 'leaves.status.' + status.toLowerCase();
+    const translated = this.i18n.t(key);
+    return translated !== key ? translated : status;
   }
 
   onSearchInput(value: string) {
@@ -244,7 +227,7 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
     if (!value.trim()) {
       this.selectedEmployee.set(null);
       this.newEmployee = '';
-      this.newRole = 'موظف';
+      this.newRole = this.i18n.t('role.employee');
       this.newRoleId = 7;
       this.newEmployeeId = null;
     }
@@ -307,7 +290,7 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
       error: (err) => {
         this.loading.set(false);
         console.error('[LeaveRequests] Failed to load', err);
-        this.toastService.error('فشل تحميل طلبات الإجازات', 'خطأ');
+        this.toastService.error(this.i18n.t('leaves.error.load'), this.i18n.t('leaves.error.load_title'));
       }
     });
   }
@@ -395,55 +378,64 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
     this.leaveService.approveLeaveRequest(req.id).subscribe({
       next: (res) => {
         if (res && res.success) {
-          this.toastService.success(`تمت الموافقة على طلب إجازة "${req.employeeName}"`, 'اعتماد طلب إجازة');
+          this.toastService.success(
+            this.i18n.tFormat('leaves.approve.success', { name: req.employeeName }),
+            this.i18n.t('leaves.approve.title')
+          );
           this.loadLeaveRequests();
         }
       },
       error: (err) => {
-        const msg = err.error?.message || 'فشل اعتماد طلب الإجازة';
-        this.toastService.error(msg, 'خطأ');
+        const msg = err.error?.message || this.i18n.t('leaves.approve.error');
+        this.toastService.error(msg, this.i18n.t('leaves.error.load_title'));
       }
     });
   }
 
   onRejectLeave(req: any) {
-    const reason = prompt('الرجاء إدخال سبب الرفض (اختياري):');
+    const reason = prompt(this.i18n.t('leaves.reject.prompt'));
     this.leaveService.rejectLeaveRequest(req.id, reason || undefined).subscribe({
       next: (res) => {
         if (res && res.success) {
-          this.toastService.warning(`تم رفض طلب إجازة "${req.employeeName}"`, 'رفض طلب إجازة');
+          this.toastService.warning(
+            this.i18n.tFormat('leaves.reject.success', { name: req.employeeName }),
+            this.i18n.t('leaves.reject.title')
+          );
           this.loadLeaveRequests();
         }
       },
       error: (err) => {
-        const msg = err.error?.message || 'فشل رفض طلب الإجازة';
-        this.toastService.error(msg, 'خطأ');
+        const msg = err.error?.message || this.i18n.t('leaves.reject.error');
+        this.toastService.error(msg, this.i18n.t('leaves.error.load_title'));
       }
     });
   }
 
   onDeleteRequest(req: any) {
-    if (!confirm(`هل أنت متأكد من حذف طلب إجازة "${req.employeeName}"؟`)) return;
+    if (!confirm(this.i18n.tFormat('leaves.confirm.delete', { name: req.employeeName }))) return;
     this.leaveService.deleteLeaveRequest(req.id).subscribe({
       next: (res) => {
         if (res && res.success) {
-          this.toastService.success(`تم حذف طلب الإجازة`, 'حذف');
+          this.toastService.success(
+            this.i18n.t('leaves.delete.success'),
+            this.i18n.t('leaves.delete.title')
+          );
           this.loadLeaveRequests();
         }
       },
       error: (err) => {
-        const msg = err.error?.message || 'فشل حذف طلب الإجازة';
-        this.toastService.error(msg, 'خطأ');
+        const msg = err.error?.message || this.i18n.t('leaves.delete.error');
+        this.toastService.error(msg, this.i18n.t('leaves.error.load_title'));
       }
     });
   }
 
   openModal() {
     this.newEmployee = '';
-    this.newRole = 'موظف';
+    this.newRole = this.i18n.t('role.employee');
     this.newRoleId = 7;
     this.newEmployeeId = null;
-    this.newType = 'إجازة سنوية';
+    this.newType = 'Annual';
     this.newStartDate = '';
     this.newEndDate = '';
     this.newReason = '';
@@ -472,7 +464,7 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
       );
       if (matching) this.selectEmployee(matching);
       else {
-        this.employeeError.set('لا يوجد موظف بهذا الاسم في النظام');
+        this.employeeError.set(this.i18n.t('leaves.form.no_employee'));
         this.isSubmitting.set(false);
         return;
       }
@@ -480,7 +472,7 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
 
     const emp = this.selectedEmployee();
     if (!emp) {
-      this.employeeError.set('لا يوجد موظف بهذا الاسم في النظام');
+      this.employeeError.set(this.i18n.t('leaves.form.no_employee'));
       this.isSubmitting.set(false);
       return;
     }
@@ -492,12 +484,11 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (!this.newStartDate || !this.newEndDate) {
-      this.toastService.warning('الرجاء تعبئة تاريخ البداية والنهاية');
+      this.toastService.warning(this.i18n.t('leaves.error.validate_dates'));
       this.isSubmitting.set(false);
       return;
     }
 
-    const apiLeaveType = this.leaveTypeMap[this.newType] || this.newType;
     const startDate = new Date(this.newStartDate);
     const endDate = new Date(this.newEndDate);
     startDate.setHours(0, 0, 0, 0);
@@ -506,7 +497,7 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
     this.leaveService.createLeaveRequest({
       employeeId: Number(emp.id),
       roleId: this.newRoleId,
-      leaveType: apiLeaveType,
+      leaveType: this.newType,
       startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
       reason: this.newReason || undefined
@@ -514,15 +505,18 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
       next: (res) => {
         this.isSubmitting.set(false);
         if (res && res.success) {
-          this.toastService.success(`تم تقديم طلب إجازة باسم "${emp.fullName}" بنجاح`, 'تقديم طلب إجازة');
+          this.toastService.success(
+            this.i18n.tFormat('leaves.success.created', { name: emp.fullName }),
+            this.i18n.t('leaves.success.created_title')
+          );
           this.loadLeaveRequests();
           this.closeModal();
         }
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        const msg = err.error?.message || 'فشل تقديم طلب الإجازة';
-        this.toastService.error(msg, 'خطأ');
+        const msg = err.error?.message || this.i18n.t('leaves.error.create');
+        this.toastService.error(msg, this.i18n.t('leaves.error.load_title'));
       }
     });
   }
@@ -530,6 +524,7 @@ export class LeaveRequests implements OnInit, AfterViewInit, OnDestroy {
   formatDate(dateStr: string): string {
     if (!dateStr) return '';
     const d = new Date(dateStr);
-    return d.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+    const locale = this.i18n.isRtl() ? 'ar-SA' : 'en-US';
+    return d.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
   }
 }

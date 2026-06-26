@@ -30,10 +30,22 @@
   color: var(--text-muted);
 }
 
+[dir="rtl"] .breadcrumb {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .breadcrumb {
+  flex-direction: row;
+}
+
 .breadcrumb-icon {
   display: flex;
   align-items: center;
   opacity: 0.6;
+}
+
+[dir="rtl"] .breadcrumb-icon {
+  transform: scaleX(-1);
 }
 
 .breadcrumb-divider {

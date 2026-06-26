@@ -1,5 +1,4 @@
 .pipeline-container {
-  direction: rtl;
   display: flex;
   flex-direction: column;
   gap: 30px;
@@ -277,7 +276,6 @@
   transition:
     opacity 0.25s ease,
     transform 0.25s ease !important;
-  direction: rtl !important;
 }
 
 .premium-modal::after {

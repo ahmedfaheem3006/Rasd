@@ -184,6 +184,7 @@ export class I18nService {
       'common.close': 'إغلاق',
       'common.search': 'بحث',
       'common.filter': 'تصفية',
+      'common.download': 'تحميل',
       'common.export': 'تصدير',
       'common.loading': 'جاري التحميل...',
       'common.no_data': 'لا توجد بيانات',
@@ -407,6 +408,12 @@ export class I18nService {
       'users.joined.recently': 'مؤخراً',
       'users.stats.total_label': 'إجمالي المستخدمين',
       'users.stats.trend_total': 'الإجمالي',
+      'users.status.suspended': 'موقوف',
+      'users.role.accountant.desc': 'إدارة الفواتير والسجلات المالية والتقارير المحاسبية',
+      'users.role.salesmanager.desc': 'إدارة فريق المبيعات وتحليل الأداء وإقفال الصفقات',
+      'users.role.sales.desc': 'متابعة العملاء وإدارة صفقات المبيعات اليومية',
+      'users.role.employeemanager.desc': 'إدارة شؤون الموظفين والإجازات والمهام',
+      'users.role.employee.desc': 'متابعة المهام الشخصية وسجل الحضور والإجازات',
 
       // ── Leave Requests ──
       'leaves.breadcrumbs': 'الإدارة / طلبات الإجازات',
@@ -454,6 +461,8 @@ export class I18nService {
       'leaves.type.emergency': 'إجازة طارئة',
       'leaves.type.personal': 'إجازة شخصية',
       'leaves.type.unpaid': 'إجازة غير مدفوعة',
+      'leaves.type.maternity': 'إجازة أمومة',
+      'leaves.type.paternity': 'إجازة أبوة',
       'leaves.form.start_date': 'تاريخ البدء (من)',
       'leaves.form.end_date': 'تاريخ الانتهاء (إلى)',
       'leaves.form.reason': 'سبب الإجازة',
@@ -570,7 +579,41 @@ export class I18nService {
       'pipeline.btn.cancel': 'إلغاء',
       'pipeline.btn.creating': 'جاري الإنشاء...',
       'pipeline.btn.create': 'إنشاء الصفقة',
+      'pipeline.form.responsible': 'المسؤول عن الصفقة',
+      'pipeline.form.deal_stage': 'المرحلة البيعية',
+      'pipeline.edit.title': 'تحديث مرحلة الصفقة',
+      'pipeline.edit.subtitle': 'تعديل حالة ومسار صفقة العميل الحالية',
+      'pipeline.edit.current_client': 'تحديث المرحلة الحالية لصفقة العميل:',
+      'pipeline.edit.stage': 'المرحلة الحالية',
+      'pipeline.stage.lost': 'صفقة خاسرة (Lost)',
+      'pipeline.btn.updating': 'جاري التحديث...',
+      'pipeline.btn.update': 'تحديث',
+      'pipeline.card.title': 'اضغط لتحديث المرحلة',
+      'pipeline.edit_aria': 'تحديث مرحلة الصفقة',
       'pipeline.alert.validate': 'يرجى إدخال اسم العميل وقيمة الصفقة',
+      'pipeline.stage_name.leads': 'العملاء المحتملون',
+      'pipeline.stage_name.negotiation': 'مرحلة التفاوض',
+      'pipeline.stage_name.proposal': 'إرسال العروض',
+      'pipeline.stage_name.won': 'الصفقات المغلقة',
+      'pipeline.count.zero': 'لا توجد صفقات',
+      'pipeline.count.singular': 'صفقة',
+      'pipeline.count.plural': 'صفقات',
+      'pipeline.unknown_client': 'عميل غير معروف',
+      'pipeline.unknown_agent': 'المسؤول',
+      'pipeline.joined.recently': 'مؤخراً',
+      'pipeline.error.load': 'فشل في تحميل الصفقات من الخادم.',
+      'pipeline.warning.list_unavailable': 'عرض الصفقات في وضع الجدول غير متوفر حالياً، يرجى استخدام لوحة كانبان.',
+      'pipeline.warning.list_unavailable_title': 'تنبيه',
+      'pipeline.warning.no_clients': 'يرجى إضافة عملاء أولاً من قائمة العملاء لتتمكن من إنشاء صفقة لهم.',
+      'pipeline.alert.validate_deal': 'يرجى اختيار العميل وإدخال قيمة صفقة صحيحة أكبر من صفر.',
+      'pipeline.success.created': 'تم إنشاء صفقة جديدة لـ "{name}" بنجاح!',
+      'pipeline.success.created_title': 'إنشاء صفقة',
+      'pipeline.error.create': 'فشل إنشاء صفقة جديدة. يرجى مراجعة البيانات.',
+      'pipeline.error.create_title': 'خطأ في العملية',
+      'pipeline.success.updated': 'تم نقل صفقة "{name}" إلى مرحلة جديدة بنجاح.',
+      'pipeline.success.updated_title': 'تحديث المرحلة',
+      'pipeline.error.update': 'فشل تحديث حالة الصفقة.',
+      'pipeline.error.update_title': 'خطأ في التحديث',
 
       // ── Sales Team (Sales Manager) ──
       'sales_team.breadcrumbs': 'مدير المبيعات / الفريق',
@@ -923,6 +966,7 @@ export class I18nService {
       'common.close': 'Close',
       'common.search': 'Search',
       'common.filter': 'Filter',
+      'common.download': 'Download',
       'common.export': 'Export',
       'common.loading': 'Loading...',
       'common.no_data': 'No data available',
@@ -1146,6 +1190,12 @@ export class I18nService {
       'users.joined.recently': 'Recently',
       'users.stats.total_label': 'Total Users',
       'users.stats.trend_total': 'Total',
+      'users.status.suspended': 'Suspended',
+      'users.role.accountant.desc': 'Manage invoices, financial records, and accounting reports',
+      'users.role.salesmanager.desc': 'Lead the sales team, analyze performance, and close deals',
+      'users.role.sales.desc': 'Follow up with customers and manage daily sales deals',
+      'users.role.employeemanager.desc': 'Manage employee affairs, leaves, and tasks',
+      'users.role.employee.desc': 'Track personal tasks, attendance, and leave records',
 
       // ── Leave Requests ──
       'leaves.breadcrumbs': 'Admin / Leave Requests',
@@ -1193,6 +1243,8 @@ export class I18nService {
       'leaves.type.emergency': 'Emergency Leave',
       'leaves.type.personal': 'Personal Leave',
       'leaves.type.unpaid': 'Unpaid Leave',
+      'leaves.type.maternity': 'Maternity Leave',
+      'leaves.type.paternity': 'Paternity Leave',
       'leaves.form.start_date': 'Start Date (From)',
       'leaves.form.end_date': 'End Date (To)',
       'leaves.form.reason': 'Leave Reason',
@@ -1309,7 +1361,41 @@ export class I18nService {
       'pipeline.btn.cancel': 'Cancel',
       'pipeline.btn.creating': 'Creating...',
       'pipeline.btn.create': 'Create Deal',
+      'pipeline.form.responsible': 'Responsible Agent',
+      'pipeline.form.deal_stage': 'Deal Stage',
+      'pipeline.edit.title': 'Update Deal Stage',
+      'pipeline.edit.subtitle': 'Modify the current deal status and progress',
+      'pipeline.edit.current_client': 'Update current stage for deal:',
+      'pipeline.edit.stage': 'Current Stage',
+      'pipeline.stage.lost': 'Lost',
+      'pipeline.btn.updating': 'Updating...',
+      'pipeline.btn.update': 'Update',
+      'pipeline.card.title': 'Click to update stage',
+      'pipeline.edit_aria': 'Update deal stage',
       'pipeline.alert.validate': 'Please enter the client name and deal value',
+      'pipeline.stage_name.leads': 'Leads',
+      'pipeline.stage_name.negotiation': 'Negotiation',
+      'pipeline.stage_name.proposal': 'Proposal Sent',
+      'pipeline.stage_name.won': 'Closed Deals',
+      'pipeline.count.zero': '0 Deals',
+      'pipeline.count.singular': 'Deal',
+      'pipeline.count.plural': 'Deals',
+      'pipeline.unknown_client': 'Unknown Client',
+      'pipeline.unknown_agent': 'Responsible',
+      'pipeline.joined.recently': 'Recently',
+      'pipeline.error.load': 'Failed to load deals from server.',
+      'pipeline.warning.list_unavailable': 'Table view is currently unavailable. Please use the Kanban board.',
+      'pipeline.warning.list_unavailable_title': 'Notice',
+      'pipeline.warning.no_clients': 'Please add clients first from the customers list to create deals for them.',
+      'pipeline.alert.validate_deal': 'Please select a client and enter a valid deal amount greater than zero.',
+      'pipeline.success.created': 'New deal created for "{name}" successfully!',
+      'pipeline.success.created_title': 'Create Deal',
+      'pipeline.error.create': 'Failed to create a new deal. Please check the data.',
+      'pipeline.error.create_title': 'Operation Error',
+      'pipeline.success.updated': 'Deal "{name}" has been moved to a new stage successfully.',
+      'pipeline.success.updated_title': 'Update Stage',
+      'pipeline.error.update': 'Failed to update deal status.',
+      'pipeline.error.update_title': 'Update Error',
 
       // ── Sales Team (Sales Manager) ──
       'sales_team.breadcrumbs': 'Sales Manager / Team',
@@ -1495,14 +1581,26 @@ export class I18nService {
   constructor() {
     effect(() => {
       const lang = this.currentLang();
-      document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      const dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.setAttribute('dir', dir);
       document.documentElement.setAttribute('lang', lang);
+      document.body.setAttribute('dir', dir);
+      document.body.classList.toggle('dir-rtl', dir === 'rtl');
+      document.body.classList.toggle('dir-ltr', dir === 'ltr');
       localStorage.setItem(I18nService.STORAGE_KEY, lang);
     });
   }
 
   t(key: string): string {
     return this.translations[this.currentLang()][key] || key;
+  }
+
+  tFormat(key: string, params: Record<string, string>): string {
+    let str = this.t(key);
+    for (const [k, v] of Object.entries(params)) {
+      str = str.replace(`{${k}}`, v);
+    }
+    return str;
   }
 
   toggleLang() {

@@ -23,14 +23,6 @@
     @for (stat of stats(); track stat.title) {
       <div class="stat-card">
         <div class="stat-header">
-          <span class="stat-title">
-            {{ 
-              stat.color === 'primary' ? i18n.t('dashboard.total_sales') :
-              stat.color === 'warning' ? i18n.t('sidebar.invoices') :
-              stat.color === 'success' ? i18n.t('sidebar.attendance_monitor') :
-              i18n.t('sidebar.tasks')
-            }}
-          </span>
           <div class="stat-icon" [ngClass]="stat.color">
             @if (stat.color === 'primary') {
               <i class="fa-solid fa-sack-dollar"></i>
@@ -42,6 +34,14 @@
               <i class="fa-solid fa-list-check"></i>
             }
           </div>
+          <span class="stat-title">
+            {{ 
+              stat.color === 'primary' ? i18n.t('dashboard.total_sales') :
+              stat.color === 'warning' ? i18n.t('sidebar.invoices') :
+              stat.color === 'success' ? i18n.t('sidebar.attendance_monitor') :
+              i18n.t('sidebar.tasks')
+            }}
+          </span>
         </div>
         <div class="stat-body">
           <div class="stat-value">{{ stat.value }}</div>
@@ -65,7 +65,7 @@
 
   <!-- Detailed Dashboard Modules (2-Column Grid) -->
   <div class="dashboard-grid animate-reveal">
-    <!-- Right Main Column -->
+    <!-- Main Column -->
     <div class="main-column">
       <!-- Finance Analytics Chart Card -->
       <div class="card chart-card glow-border-animate">
@@ -76,6 +76,7 @@
           </div>
           <div class="chart-legend">
             <span class="legend-item"><span class="dot primary"></span> {{ i18n.currentLang() === 'ar' ? 'المبيعات' : 'Sales' }}</span>
+
             <span class="legend-item"><span class="dot secondary"></span> {{ i18n.t('sidebar.invoices') }}</span>
             @if (!chartEmpty()) {
               <span class="growth-badge" [class.positive]="growthPositive()" [class.negative]="!growthPositive()">
@@ -108,17 +109,17 @@
             @for (point of chartPoints(); track $index) {
               <g style="cursor: pointer;">
                 <circle [attr.cx]="point.cx" [attr.cy]="point.cySales" r="4" fill="#fff" stroke="var(--primary)" stroke-width="2.5" class="chart-dot">
-                  <title>{{ chartMonths()[$index].label }} - {{ i18n.currentLang() === 'ar' ? 'المبيعات' : 'Sales' }}: ${{ chartMonths()[$index].sales.toLocaleString() }}</title>
+                  <title>{{ i18n.t('month.' + chartMonths()[$index].label.toLowerCase().substring(0,3)) }} - {{ i18n.currentLang() === 'ar' ? 'المبيعات' : 'Sales' }}: ${{ chartMonths()[$index].sales.toLocaleString() }}</title>
                 </circle>
                 <circle [attr.cx]="point.cx" [attr.cy]="point.cyInvoices" r="4" fill="#fff" stroke="var(--secondary)" stroke-width="2.5" class="chart-dot">
-                  <title>{{ chartMonths()[$index].label }} - {{ i18n.t('sidebar.invoices') }}: ${{ chartMonths()[$index].invoices.toLocaleString() }}</title>
+                  <title>{{ i18n.t('month.' + chartMonths()[$index].label.toLowerCase().substring(0,3)) }} - {{ i18n.t('sidebar.invoices') }}: ${{ chartMonths()[$index].invoices.toLocaleString() }}</title>
                 </circle>
               </g>
             }
 
             @for (month of chartMonths(); track $index) {
               <text [attr.x]="chartPoints()[$index]?.cx || 50 + $index * 140" y="235" fill="var(--text-muted)" font-size="10" text-anchor="middle">
-                {{ i18n.currentLang() === 'ar' ? getArabicMonth(month.label) : month.label }}
+                {{ i18n.t('month.' + month.label.toLowerCase().substring(0,3)) }}
               </text>
             }
 
@@ -173,7 +174,7 @@
       </div>
     </div>
 
-    <!-- Left Side Column -->
+    <!-- Side Column -->
     <div class="side-column">
       <!-- Top Employees performance widget -->
       <div class="card performance-card">
