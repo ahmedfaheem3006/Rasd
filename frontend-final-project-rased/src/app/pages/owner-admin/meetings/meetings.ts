@@ -1,7 +1,9 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../../services/toast.service';
+import { I18nService } from '../../../services/i18n.service';
+import { MeetingService, MeetingSchedule } from '../../../services/meeting.service';
 
 @Component({
   selector: 'app-meetings',
@@ -9,11 +11,10 @@ import { ToastService } from '../../../services/toast.service';
   templateUrl: './meetings.html',
   styleUrl: './meetings.css'
 })
-export class Meetings implements OnInit {
+export class Meetings implements OnInit, OnDestroy {
   private toastService = inject(ToastService);
-
-  private readonly UPCOMING_STORAGE_KEY = 'rasd_upcoming_meetings';
-  private readonly PAST_STORAGE_KEY = 'rasd_past_meetings';
+  public i18n = inject(I18nService);
+  private meetingService = inject(MeetingService);
 
   upcomingMeetings = signal<any[]>([]);
   pastMeetings = signal<any[]>([]);
@@ -29,95 +30,171 @@ export class Meetings implements OnInit {
   newMeetingType = 'internal';
   newMeetingLocation = '';
   newMeetingAttendees = '';
+  newMeetingLink = '';
 
   ngOnInit() {
     this.loadMeetings();
   }
 
-  private loadMeetings() {
-    // 1. Upcoming Meetings
-    const savedUpcoming = localStorage.getItem(this.UPCOMING_STORAGE_KEY);
-    if (savedUpcoming) {
-      try {
-        this.upcomingMeetings.set(JSON.parse(savedUpcoming));
-      } catch (e) {
-        this.setSeedUpcoming();
-      }
-    } else {
-      this.setSeedUpcoming();
-    }
+  loadMeetings() {
+    this.meetingService.getMeetings().subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          const now = new Date();
+          now.setHours(0, 0, 0, 0);
 
-    // 2. Past Meetings
-    const savedPast = localStorage.getItem(this.PAST_STORAGE_KEY);
-    if (savedPast) {
-      try {
-        this.pastMeetings.set(JSON.parse(savedPast));
-      } catch (e) {
-        this.setSeedPast();
+          const upcomingList: any[] = [];
+          const pastList: any[] = [];
+
+          res.data.forEach((m: MeetingSchedule) => {
+            const mDate = m.meetingDate ? new Date(m.meetingDate) : new Date();
+            const attendeesArray = m.attendees 
+              ? m.attendees.split(',').map(a => a.trim().toUpperCase()).filter(a => a.length > 0)
+              : ['ME'];
+
+            const formattedMeeting = {
+              id: m.id,
+              title: m.title,
+              date: m.meetingDate ? this.formatDateLabel(m.meetingDate) : '',
+              time: m.meetingTime,
+              duration: m.duration,
+              type: m.meetingType,
+              location: m.location,
+              attendees: attendeesArray,
+              link: m.virtualLink,
+              outcome: this.i18n.isRtl() 
+                ? 'تم إكمال الاجتماع بنجاح' 
+                : 'Meeting completed successfully'
+            };
+
+            if (mDate < now) {
+              pastList.push(formattedMeeting);
+            } else {
+              upcomingList.push(formattedMeeting);
+            }
+          });
+
+          this.upcomingMeetings.set(upcomingList);
+          this.pastMeetings.set(pastList);
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching meetings:', err);
+        const msg = this.i18n.isRtl() ? 'حدث خطأ أثناء تحميل الاجتماعات.' : 'An error occurred while loading meetings.';
+        this.toastService.error(msg, this.i18n.isRtl() ? 'خطأ' : 'Error');
       }
-    } else {
-      this.setSeedPast();
-    }
+    });
   }
 
-  private setSeedUpcoming() {
-    const seed = [
-      { title: 'اجتماع مراجعة المبيعات الشهري', date: 'اليوم', time: '10:00 ص', duration: '60 دقيقة', type: 'internal', attendees: ['FM', 'SQ', 'KD'], location: 'قاعة الاجتماعات A' },
-      { title: 'عرض تقديمي لعميل سعودي كورب', date: 'غداً', time: '2:00 م', duration: '90 دقيقة', type: 'client', attendees: ['FM', 'NS'], location: 'عبر الإنترنت (Zoom)' },
-      { title: 'جلسة تقييم الأداء الربعية', date: '18 يونيو 2026', time: '11:00 ص', duration: '120 دقيقة', type: 'internal', attendees: ['SQ', 'AA', 'KD'], location: 'مكتب المدير العام' },
-      { title: 'ورشة عمل التخطيط الاستراتيجي', date: '20 يونيو 2026', time: '9:00 ص', duration: '180 دقيقة', type: 'strategic', attendees: ['FM', 'SQ', 'AA', 'KD', 'NS'], location: 'قاعة الاجتماعات الكبرى' },
-    ];
-    this.upcomingMeetings.set(seed);
-    localStorage.setItem(this.UPCOMING_STORAGE_KEY, JSON.stringify(seed));
-  }
+  formatDateLabel(dateStr: string | Date): string {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return String(dateStr);
 
-  private setSeedPast() {
-    const seed = [
-      { title: 'اجتماع فريق المبيعات الأسبوعي', date: '10 يونيو 2026', status: 'completed', outcome: 'تمت مراجعة 12 صفقة وتحديد 3 أولويات للأسبوع القادم' },
-      { title: 'عرض منتج لشركة الأمل', date: '8 يونيو 2026', status: 'completed', outcome: 'تم تقديم العرض وانتظار القرار خلال أسبوعين' },
-    ];
-    this.pastMeetings.set(seed);
-    localStorage.setItem(this.PAST_STORAGE_KEY, JSON.stringify(seed));
+    const today = new Date();
+    const tomorrow = new Date();
+    tomorrow.setDate(today.getDate() + 1);
+
+    const isSameDay = (d1: Date, d2: Date) =>
+      d1.getFullYear() === d2.getFullYear() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getDate() === d2.getDate();
+
+    if (isSameDay(d, today)) {
+      return this.i18n.isRtl() ? 'اليوم' : 'Today';
+    } else if (isSameDay(d, tomorrow)) {
+      return this.i18n.isRtl() ? 'غداً' : 'Tomorrow';
+    }
+
+    if (this.i18n.isRtl()) {
+      const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return `${d.getDate()} ${monthsAr[d.getMonth()]} ${d.getFullYear()}`;
+    } else {
+      const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      return `${monthsEn[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    }
   }
 
   openModal() {
     this.showModal.set(true);
+    document.body.classList.add('modal-open');
   }
 
   closeModal() {
     this.showModal.set(false);
+    document.body.classList.remove('modal-open');
     this.resetForm();
+  }
+
+  ngOnDestroy() {
+    document.body.classList.remove('modal-open');
   }
 
   saveMeeting() {
     if (!this.newMeetingTitle || !this.newMeetingDate || !this.newMeetingTime) {
-      this.toastService.warning('يرجى تعبئة الحقول الأساسية: عنوان الاجتماع، التاريخ، والوقت.');
+      const msg = this.i18n.isRtl()
+        ? 'يرجى تعبئة الحقول الأساسية: عنوان الاجتماع، التاريخ، والوقت.'
+        : 'Please fill in the essential fields: Meeting Title, Date, and Time.';
+      const title = this.i18n.isRtl() ? 'تنبيه' : 'Warning';
+      this.toastService.warning(msg, title);
       return;
     }
 
-    const attendeesList = this.newMeetingAttendees
-      ? this.newMeetingAttendees.split(',').map(a => a.trim().toUpperCase()).filter(a => a.length > 0)
-      : ['ME'];
-
-    const newMeeting = {
+    // Prepare payload
+    const payload: Partial<MeetingSchedule> = {
       title: this.newMeetingTitle,
-      date: this.newMeetingDate,
-      time: this.newMeetingTime,
-      duration: this.newMeetingDuration || '60 دقيقة',
-      type: this.newMeetingType,
-      attendees: attendeesList,
-      location: this.newMeetingLocation || 'مكتب الشركة'
+      meetingDate: this.newMeetingDate, // date picker output format YYYY-MM-DD
+      meetingTime: this.newMeetingTime,
+      duration: this.newMeetingDuration || (this.i18n.isRtl() ? '60 دقيقة' : '60 minutes'),
+      meetingType: this.newMeetingType,
+      location: this.newMeetingLocation || (this.i18n.isRtl() ? 'مكتب الشركة' : 'Company Office'),
+      attendees: this.newMeetingAttendees || 'ME',
+      virtualLink: this.newMeetingLink
     };
 
-    // Prepend and save
-    this.upcomingMeetings.update(meetings => {
-      const updated = [newMeeting, ...meetings];
-      localStorage.setItem(this.UPCOMING_STORAGE_KEY, JSON.stringify(updated));
-      return updated;
+    this.meetingService.createMeeting(payload).subscribe({
+      next: (res) => {
+        if (res.success) {
+          const successMsg = this.i18n.isRtl()
+            ? `تم جدولة الاجتماع الجديد "${this.newMeetingTitle}" بنجاح!`
+            : `New meeting "${this.newMeetingTitle}" has been scheduled successfully!`;
+          const successTitle = this.i18n.isRtl() ? 'جدولة اجتماع' : 'Schedule Meeting';
+          this.toastService.success(successMsg, successTitle);
+          this.closeModal();
+          this.loadMeetings(); // Refresh list from backend
+        }
+      },
+      error: (err) => {
+        console.error('Error creating meeting:', err);
+        const errMsg = this.i18n.isRtl() ? 'حدث خطأ أثناء جدولة الاجتماع' : 'An error occurred while scheduling the meeting';
+        this.toastService.error(errMsg, this.i18n.isRtl() ? 'خطأ' : 'Error');
+      }
     });
+  }
 
-    this.toastService.success(`تم جدولة الاجتماع الجديد "${this.newMeetingTitle}" بنجاح!`, 'جدولة اجتماع');
-    this.closeModal();
+  deleteMeeting(id: number | undefined, event: Event) {
+    if (!id) return;
+    event.stopPropagation();
+
+    const confirmMsg = this.i18n.isRtl()
+      ? 'هل أنت متأكد من رغبتك في إلغاء هذا الاجتماع؟'
+      : 'Are you sure you want to cancel this meeting?';
+
+    if (confirm(confirmMsg)) {
+      this.meetingService.deleteMeeting(id).subscribe({
+        next: (res) => {
+          if (res.success) {
+            const successMsg = this.i18n.isRtl() ? 'تم إلغاء الاجتماع بنجاح' : 'Meeting cancelled successfully';
+            this.toastService.success(successMsg, this.i18n.isRtl() ? 'إلغاء اجتماع' : 'Cancel Meeting');
+            this.loadMeetings(); // Refresh list
+          }
+        },
+        error: (err) => {
+          console.error('Error cancelling meeting:', err);
+          const errMsg = this.i18n.isRtl() ? 'حدث خطأ أثناء إلغاء الاجتماع' : 'An error occurred while cancelling the meeting';
+          this.toastService.error(errMsg, this.i18n.isRtl() ? 'خطأ' : 'Error');
+        }
+      });
+    }
   }
 
   private resetForm() {
@@ -128,9 +205,16 @@ export class Meetings implements OnInit {
     this.newMeetingType = 'internal';
     this.newMeetingLocation = '';
     this.newMeetingAttendees = '';
+    this.newMeetingLink = '';
   }
 
-  onJoinMeeting(title: string) {
-    this.toastService.info(`جاري الانضمام إلى الاجتماع الافتراضي: "${title}"...`, 'الانضمام للاجتماع');
+  onJoinMeeting(link: string) {
+    if (link) {
+      window.open(link, '_blank');
+    } else {
+      const msg = this.i18n.isRtl() ? 'لا يوجد رابط متاح لهذا الاجتماع.' : 'No link available for this meeting.';
+      const title = this.i18n.isRtl() ? 'رابط الاجتماع' : 'Meeting Link';
+      this.toastService.warning(msg, title);
+    }
   }
 }

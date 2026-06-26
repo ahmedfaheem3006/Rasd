@@ -1,9 +1,11 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, ViewChild, ElementRef, effect, Renderer2, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../services/i18n.service';
 import { CrmService } from '../../../services/crm.service';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
+import { ThemeService } from '../../../services/theme.service';
 
 @Component({
   selector: 'app-deals-pipeline',
@@ -12,16 +14,33 @@ import { ToastService } from '../../../services/toast.service';
   styleUrl: './deals-pipeline.css'
 })
 export class DealsPipeline implements OnInit {
+  public i18n = inject(I18nService);
   private crmService = inject(CrmService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private renderer = inject(Renderer2);
+  private themeService = inject(ThemeService);
+
+  isLightTheme = false;
+
+  @ViewChild('addModalOverlay', { static: false }) addModalOverlayRef!: ElementRef;
+  @ViewChild('addPremiumModal', { static: false }) addPremiumModalRef!: ElementRef;
+  @ViewChild('editModalOverlay', { static: false }) editModalOverlayRef!: ElementRef;
+  @ViewChild('editPremiumModal', { static: false }) editPremiumModalRef!: ElementRef;
 
   stages = signal<any[]>([
-    { key: 'initial', name: 'العملاء المحتملون', color: 'primary', count: 0, value: '$0', deals: [] },
-    { key: 'negotiation', name: 'مرحلة التفاوض', color: 'warning', count: 0, value: '$0', deals: [] },
-    { key: 'proposal', name: 'إرسال العروض', color: 'info', count: 0, value: '$0', deals: [] },
-    { key: 'won', name: 'الصفقات المغلقة', color: 'success', count: 0, value: '$0', deals: [] }
+    { key: 'initial', name: 'pipeline.stage_name.leads', color: 'primary', count: 0, value: '$0', deals: [] },
+    { key: 'negotiation', name: 'pipeline.stage_name.negotiation', color: 'warning', count: 0, value: '$0', deals: [] },
+    { key: 'proposal', name: 'pipeline.stage_name.proposal', color: 'info', count: 0, value: '$0', deals: [] },
+    { key: 'won', name: 'pipeline.stage_name.won', color: 'success', count: 0, value: '$0', deals: [] }
   ]);
+
+  stagesDisplay = computed(() => this.stages().map(s => ({
+    ...s,
+    displayName: this.i18n.t(s.name),
+    displayValue: this.formatCurrency(s.rawTotal || 0),
+    displayCount: this.formatDealCount(s.count)
+  })));
 
   // Lists for dropdown options
   clientsList = signal<any[]>([]);
@@ -30,6 +49,35 @@ export class DealsPipeline implements OnInit {
   // Modals Visibility
   showAddDealModal = signal(false);
   showEditDealModal = signal(false);
+  isSubmitting = signal(false);
+
+  constructor() {
+    this.isLightTheme = !this.themeService.isDark();
+    effect(() => {
+      if (this.showAddDealModal() && this.addPremiumModalRef?.nativeElement) {
+        this.renderer.appendChild(document.body, this.addModalOverlayRef.nativeElement);
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => this.addPremiumModalRef?.nativeElement?.focus(), 100);
+      } else if (!this.showAddDealModal() && this.addPremiumModalRef?.nativeElement) {
+        document.body.style.overflow = '';
+      }
+    });
+    effect(() => {
+      if (this.showEditDealModal() && this.editPremiumModalRef?.nativeElement) {
+        this.renderer.appendChild(document.body, this.editModalOverlayRef.nativeElement);
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => this.editPremiumModalRef?.nativeElement?.focus(), 100);
+      } else if (!this.showEditDealModal() && this.editPremiumModalRef?.nativeElement) {
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.showAddDealModal()) this.closeAddModal();
+    if (this.showEditDealModal()) this.closeEditModal();
+  }
 
   // Form Fields - New Deal
   newDealClientId = 0;
@@ -92,11 +140,10 @@ export class DealsPipeline implements OnInit {
               id: d.id,
               clientId: d.clientId,
               assignedUserId: d.assignedUserId,
-              client: d.clientName || d.client?.name || 'عميل غير معروف',
-              value: `$${Number(d.amount).toLocaleString()}`,
-              rawAmount: d.amount,
-              agent: d.assignedUserName || 'المسؤول',
-              date: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : 'مؤخراً',
+              client: d.clientName || d.client?.name || this.i18n.t('pipeline.unknown_client'),
+              rawAmount: Number(d.amount) || 0,
+              agent: d.assignedUserName || this.i18n.t('pipeline.unknown_agent'),
+              date: d.createdAt || null,
               status: d.status
             };
 
@@ -112,30 +159,30 @@ export class DealsPipeline implements OnInit {
             }
           });
 
-          const sumValue = (list: any[]) => '$' + list.reduce((sum, item) => sum + Number(item.rawAmount), 0).toLocaleString();
+          const rawTotal = (list: any[]) => list.reduce((sum, item) => sum + Number(item.rawAmount), 0);
 
           this.stages.set([
-            { key: 'initial', name: 'العملاء المحتملون', color: 'primary', count: initialDeals.length, value: sumValue(initialDeals), deals: initialDeals },
-            { key: 'negotiation', name: 'مرحلة التفاوض', color: 'warning', count: negotiationDeals.length, value: sumValue(negotiationDeals), deals: negotiationDeals },
-            { key: 'proposal', name: 'إرسال العروض', color: 'info', count: proposalDeals.length, value: sumValue(proposalDeals), deals: proposalDeals },
-            { key: 'won', name: 'الصفقات المغلقة', color: 'success', count: wonDeals.length, value: sumValue(wonDeals), deals: wonDeals }
+            { key: 'initial', name: 'pipeline.stage_name.leads', color: 'primary', count: initialDeals.length, rawTotal: rawTotal(initialDeals), deals: initialDeals },
+            { key: 'negotiation', name: 'pipeline.stage_name.negotiation', color: 'warning', count: negotiationDeals.length, rawTotal: rawTotal(negotiationDeals), deals: negotiationDeals },
+            { key: 'proposal', name: 'pipeline.stage_name.proposal', color: 'info', count: proposalDeals.length, rawTotal: rawTotal(proposalDeals), deals: proposalDeals },
+            { key: 'won', name: 'pipeline.stage_name.won', color: 'success', count: wonDeals.length, rawTotal: rawTotal(wonDeals), deals: wonDeals }
           ]);
         }
       },
       error: (err) => {
         console.error('Failed to load deals in pipeline', err);
-        this.toastService.error('فشل في تحميل الصفقات من الخادم.');
+        this.toastService.error(this.i18n.t('pipeline.error.load'));
       }
     });
   }
 
   onViewList() {
-    this.toastService.info('عرض الصفقات في وضع الجدول غير متوفر حالياً، يرجى استخدام لوحة كانبان.', 'تنبيه');
+    this.toastService.info(this.i18n.t('pipeline.warning.list_unavailable'), this.i18n.t('pipeline.warning.list_unavailable_title'));
   }
 
   openAddModal(defaultStatus?: string) {
     if (this.clientsList().length === 0) {
-      this.toastService.warning('يرجى إضافة عملاء أولاً من قائمة العملاء لتتمكن من إنشاء صفقة لهم.');
+      this.toastService.warning(this.i18n.t('pipeline.warning.no_clients'));
       return;
     }
     this.newDealAmount = 0;
@@ -155,10 +202,11 @@ export class DealsPipeline implements OnInit {
 
   onAddDeal() {
     if (!this.newDealClientId || !this.newDealAmount || this.newDealAmount <= 0) {
-      this.toastService.warning('يرجى اختيار العميل وإدخال قيمة صفقة صحيحة أكبر من صفر.');
+      this.toastService.warning(this.i18n.t('pipeline.alert.validate_deal'));
       return;
     }
 
+    this.isSubmitting.set(true);
     const payload = {
       clientId: Number(this.newDealClientId),
       assignedUserId: Number(this.newDealAssignedUserId) || undefined,
@@ -168,15 +216,20 @@ export class DealsPipeline implements OnInit {
 
     this.crmService.createDeal(payload).subscribe({
       next: (res) => {
-        const clientName = this.clientsList().find(c => c.id === Number(this.newDealClientId))?.name || 'العميل';
-        this.toastService.success(`تم إنشاء صفقة جديدة لـ "${clientName}" بنجاح!`, 'إنشاء صفقة');
+        this.isSubmitting.set(false);
+        const clientName = this.clientsList().find(c => c.id === Number(this.newDealClientId))?.name || this.i18n.t('pipeline.unknown_client');
+        this.toastService.success(
+          this.i18n.tFormat('pipeline.success.created', { name: clientName }),
+          this.i18n.t('pipeline.success.created_title')
+        );
         this.loadDeals();
         this.closeAddModal();
       },
       error: (err) => {
+        this.isSubmitting.set(false);
         console.error('Failed to create deal', err);
-        const errMsg = err.error?.message || 'فشل إنشاء صفقة جديدة. يرجى مراجعة البيانات.';
-        this.toastService.error(errMsg, 'خطأ في العملية');
+        const errMsg = err.error?.message || this.i18n.t('pipeline.error.create');
+        this.toastService.error(errMsg, this.i18n.t('pipeline.error.create_title'));
       }
     });
   }
@@ -193,17 +246,46 @@ export class DealsPipeline implements OnInit {
   }
 
   onUpdateDealStatus() {
+    this.isSubmitting.set(true);
     this.crmService.updateDealStatus(this.selectedDealId, this.editDealStatus).subscribe({
       next: (res) => {
-        this.toastService.success(`تم نقل صفقة "${this.selectedDealClient}" إلى مرحلة جديدة بنجاح.`, 'تحديث المرحلة');
+        this.isSubmitting.set(false);
+        this.toastService.success(
+          this.i18n.tFormat('pipeline.success.updated', { name: this.selectedDealClient }),
+          this.i18n.t('pipeline.success.updated_title')
+        );
         this.loadDeals();
         this.closeEditModal();
       },
       error: (err) => {
+        this.isSubmitting.set(false);
         console.error('Failed to update deal status', err);
-        const errMsg = err.error?.message || 'فشل تحديث حالة الصفقة.';
-        this.toastService.error(errMsg, 'خطأ في التحديث');
+        const errMsg = err.error?.message || this.i18n.t('pipeline.error.update');
+        this.toastService.error(errMsg, this.i18n.t('pipeline.error.update_title'));
       }
     });
+  }
+
+  formatCurrency(amount: number): string {
+    const locale = this.i18n.isRtl() ? 'ar-SA' : 'en-US';
+    return '$' + Number(amount || 0).toLocaleString(locale);
+  }
+
+  formatDealCount(count: number): string {
+    if (count === 0) return this.i18n.t('pipeline.count.zero');
+    if (this.i18n.isRtl()) {
+      if (count === 1) return `1 ${this.i18n.t('pipeline.count.singular')}`;
+      if (count === 2) return `2 ${this.i18n.t('pipeline.count.plural')}`;
+      return `${count} ${this.i18n.t('pipeline.count.plural')}`;
+    }
+    if (count === 1) return `1 ${this.i18n.t('pipeline.count.singular')}`;
+    return `${count} ${this.i18n.t('pipeline.count.plural')}`;
+  }
+
+  formatLocaleDate(dateStr: string | null): string {
+    if (!dateStr) return this.i18n.t('pipeline.joined.recently');
+    const d = new Date(dateStr);
+    const locale = this.i18n.isRtl() ? 'ar-SA' : 'en-US';
+    return d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
   }
 }

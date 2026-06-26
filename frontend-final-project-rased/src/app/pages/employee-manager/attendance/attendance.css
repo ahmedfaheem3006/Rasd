@@ -116,3 +116,18 @@
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 375px) {
+  .page-container { gap: 20px; }
+  .stat-card { padding: 12px; }
+  .stat-value { font-size: 1.15rem; }
+  .data-table th, .data-table td { padding: 8px 10px; font-size: 0.72rem; }
+  .header-info h1 { font-size: 1.1rem; }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 { font-size: 1rem; }
+  .data-table th, .data-table td { padding: 6px 8px; font-size: 0.65rem; }
+  .stat-card { padding: 10px; }
+  .stat-value { font-size: 1rem; }
+}

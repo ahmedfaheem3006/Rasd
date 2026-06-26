@@ -21,10 +21,13 @@ public class AppDbContext : DbContext
     public DbSet<Invoice> Invoices { get; set; } = null!;
     public DbSet<TaskItem> Tasks { get; set; } = null!;
     public DbSet<Meeting> Meetings { get; set; } = null!;
+    public DbSet<MeetingSchedule> MeetingSchedules { get; set; } = null!;
+    public DbSet<Report> Reports { get; set; } = null!;
     public DbSet<Contract> Contracts { get; set; } = null!;
     public DbSet<Note> Notes { get; set; } = null!;
     public DbSet<AIConversation> AIConversations { get; set; } = null!;
     public DbSet<SupportIssue> SupportIssues { get; set; } = null!;
+    public DbSet<LeaveRequest> LeaveRequests { get; set; } = null!;
     public DbSet<ContactMessage> ContactMessages { get; set; } = null!;
     public DbSet<EmployeeCreationRequest> EmployeeCreationRequests { get; set; } = null!;
     public DbSet<EmployeeTask> EmployeeTasks { get; set; } = null!;
@@ -166,7 +169,7 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
-        // 8. Meetings configuration
+        // 8. Meetings (AI Transcription) configuration
         modelBuilder.Entity<Meeting>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -174,6 +177,39 @@ public class AppDbContext : DbContext
 
             entity.HasOne(e => e.Tenant)
                 .WithMany(t => t.Meetings)
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 8b. MeetingSchedules (Calendar Scheduling) configuration
+        modelBuilder.Entity<MeetingSchedule>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Title).IsRequired().HasMaxLength(300);
+            entity.Property(e => e.MeetingTime).HasMaxLength(20);
+            entity.Property(e => e.Duration).HasMaxLength(50);
+            entity.Property(e => e.MeetingType).HasMaxLength(30);
+            entity.Property(e => e.Location).HasMaxLength(300);
+            entity.Property(e => e.Attendees).HasMaxLength(500);
+            entity.Property(e => e.VirtualLink).HasMaxLength(500);
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany()
+                .HasForeignKey(e => e.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 8c. Reports configuration
+        modelBuilder.Entity<Report>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Category).IsRequired().HasMaxLength(30);
+            entity.Property(e => e.Title).IsRequired().HasMaxLength(300);
+            entity.Property(e => e.Period).HasMaxLength(150);
+            entity.Property(e => e.SizeLabel).HasMaxLength(20);
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany()
                 .HasForeignKey(e => e.TenantId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
@@ -270,6 +306,18 @@ public class AppDbContext : DbContext
 
             entity.HasOne(e => e.Tenant)
                 .WithMany(t => t.EmployeeTasks)
+         });
+        // 12. LeaveRequests configuration
+        modelBuilder.Entity<LeaveRequest>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.LeaveType).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Reason).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.RejectionReason).HasColumnType("nvarchar(max)");
+
+            entity.HasOne(e => e.Tenant)
+                .WithMany()
                 .HasForeignKey(e => e.TenantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -299,6 +347,18 @@ public class AppDbContext : DbContext
             entity.HasOne(e => e.Employee)
                 .WithMany(u => u.AttendanceRecords)
                 .HasForeignKey(e => e.EmployeeId)
+                .WithMany()
+                .HasForeignKey(e => e.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Role)
+                .WithMany()
+                .HasForeignKey(e => e.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.ApprovedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.ApprovedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
@@ -347,6 +407,75 @@ public class AppDbContext : DbContext
                 Email = "faheem.admin@gmail.com",
                 PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM="
             }
+        );
+
+        // ==========================================
+        // DEMO SEED DATA للمعاينة والتجربة
+        // ==========================================
+        var demoTenantId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        modelBuilder.Entity<Tenant>().HasData(
+            new Tenant
+            {
+                TenantId = demoTenantId,
+                Name = "شركة رصد للتطوير والاستشارات",
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                IsActive = true,
+                Price = 499.99m,
+                AiLimit = 1000,
+                IsCrmEnabled = true,
+                IsInvoicesEnabled = true,
+                IsTasksEnabled = true,
+                IsMeetingsEnabled = true,
+                IsAiEnabled = true
+            }
+        );
+
+        var demoPassHash = "jZae727K08KaOmKSgOaGzww/XVqGr/PKEgIMkjrcbJI="; // SHA256("123456")
+
+        modelBuilder.Entity<User>().HasData(
+            new User { Id = 100, TenantId = demoTenantId, RoleId = 2, FullName = "أحمد فهيم (المالك)", Email = "owner@rasd.com", PasswordHash = demoPassHash },
+            new User { Id = 101, TenantId = demoTenantId, RoleId = 5, FullName = "عمر البائع (مندوب مبيعات)", Email = "sales@rasd.com", PasswordHash = demoPassHash },
+            new User { Id = 102, TenantId = demoTenantId, RoleId = 3, FullName = "منى الحسابات (المحاسب)", Email = "accountant@rasd.com", PasswordHash = demoPassHash },
+            new User { Id = 103, TenantId = demoTenantId, RoleId = 4, FullName = "محمد المبيعات (مدير المبيعات)", Email = "salesmgr@rasd.com", PasswordHash = demoPassHash }
+        );
+
+        modelBuilder.Entity<Client>().HasData(
+            new Client { Id = 100, TenantId = demoTenantId, CreatedByUserId = 101, Name = "شركة المقاولات العربية", Email = "contact@arabian.com", Phone = "01099998888", CreatedAt = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc) },
+            new Client { Id = 101, TenantId = demoTenantId, CreatedByUserId = 101, Name = "مجموعة الفتح التجارية", Email = "info@alfath.com", Phone = "01288887777", CreatedAt = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Deal>().HasData(
+            new Deal { Id = 100, TenantId = demoTenantId, ClientId = 100, AssignedUserId = 101, Amount = 150000m, Status = "Won", CreatedAt = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc) },
+            new Deal { Id = 101, TenantId = demoTenantId, ClientId = 101, AssignedUserId = 101, Amount = 75000m, Status = "Won", CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Invoice>().HasData(
+            new Invoice { Id = 100, TenantId = demoTenantId, DealId = 100, TotalAmount = 150000m, Status = "Paid", DueDate = new DateTime(2026, 4, 15, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 101, TenantId = demoTenantId, DealId = 101, TotalAmount = 75000m, Status = "Paid", DueDate = new DateTime(2026, 6, 10, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        // ==========================================
+        // JOE TENANT SEED DATA
+        // ==========================================
+        var joeTenantId = Guid.Parse("76E445E1-6232-431E-A152-15A18C36E1A9");
+        var joePassHash = "0ocFH8CB123YXvwpHXdNY00CYOXsehVfYI7i3qOWcGY="; // SHA256("123456") placeholder
+
+        modelBuilder.Entity<Client>().HasData(
+            new Client { Id = 102, TenantId = joeTenantId, CreatedByUserId = 7, Name = "شركة التقنية المتطورة", Email = "info@techco.com", Phone = "+966501234567", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Client { Id = 103, TenantId = joeTenantId, CreatedByUserId = 7, Name = "مؤسسة الخدمات اللوجستية", Email = "contact@logistics.com", Phone = "+966507654321", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Deal>().HasData(
+            new Deal { Id = 102, TenantId = joeTenantId, ClientId = 102, AssignedUserId = 19, Amount = 200000m, Status = "Won", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Deal { Id = 103, TenantId = joeTenantId, ClientId = 102, AssignedUserId = 20, Amount = 85000m, Status = "Proposal", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Deal { Id = 104, TenantId = joeTenantId, ClientId = 103, AssignedUserId = null, Amount = 120000m, Status = "Contacted", CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) }
+        );
+
+        modelBuilder.Entity<Invoice>().HasData(
+            new Invoice { Id = 102, TenantId = joeTenantId, DealId = 102, TotalAmount = 200000m, Status = "Paid", DueDate = new DateTime(2026, 7, 25, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 103, TenantId = joeTenantId, DealId = 102, TotalAmount = 50000m, Status = "Unpaid", DueDate = new DateTime(2026, 7, 10, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 104, TenantId = joeTenantId, DealId = 103, TotalAmount = 85000m, Status = "Unpaid", DueDate = new DateTime(2026, 8, 9, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) },
+            new Invoice { Id = 105, TenantId = joeTenantId, DealId = 104, TotalAmount = 120000m, Status = "Overdue", DueDate = new DateTime(2026, 6, 15, 0, 0, 0, DateTimeKind.Utc), CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, DateTimeKind.Utc) }
         );
 
         // Seed SupportIssues

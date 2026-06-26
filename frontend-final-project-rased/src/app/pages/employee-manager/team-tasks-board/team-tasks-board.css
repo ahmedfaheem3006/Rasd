@@ -209,3 +209,16 @@
   .kanban-board, .pipeline-stats { grid-template-columns: 1fr; }
   .form-row-modal { flex-direction: column; }
 }
+
+@media (max-width: 480px) {
+  .pipeline-container { gap: 20px; }
+  .header-info h1 { font-size: 1.2rem; }
+}
+
+@media (max-width: 375px) {
+  .header-info h1 { font-size: 1.1rem; }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 { font-size: 1rem; }
+}

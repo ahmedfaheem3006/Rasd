@@ -323,7 +323,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .nav-label,
   .brand-name,
   .user-info,
@@ -351,6 +351,49 @@
   }
 }
 
+/* ── Mobile Drawer Close Button ── */
+.sidebar-mobile-header {
+  display: none;
+}
+
+.sidebar-mobile-title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--text-title);
+}
+
+@media (max-width: 1023px) {
+  .sidebar-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .sidebar-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-size: 1rem;
+  }
+
+  .sidebar-close-btn:hover {
+    background: rgba(227, 26, 26, 0.15);
+    color: var(--danger);
+    border-color: rgba(227, 26, 26, 0.3);
+  }
+}
+
 .brand-logo img {
   height: 75px;
   width: auto;
@@ -371,5 +414,14 @@
   transform: scale(1.08) translateY(-2px);
   border-color: rgba(0, 102, 255, 0.8);
   filter: drop-shadow(0 4px 15px rgba(0, 102, 255, 0.6));
+}
+
+/* AI Font Awesome Icon Gradient Styling */
+.ai-icon i {
+  font-size: 1.15rem;
+  background: linear-gradient(135deg, #21d4fd 0%, #868cff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
 }
 

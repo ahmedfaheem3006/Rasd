@@ -1,31 +1,45 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { interval, Subscription } from 'rxjs';
 import { CrmService } from '../../../services/crm.service';
-import { InvoiceService } from '../../../services/invoice.service';
 import { TaskService } from '../../../services/task.service';
+import { InvoiceService } from '../../../services/invoice.service';
 import { AuthService } from '../../../services/auth.service';
-import { AttendanceService } from '../../../services/attendance.service';
+import { DashboardApiService, MonthlyData } from '../../../services/dashboard-api.service';
 import { I18nService } from '../../../services/i18n.service';
 import { ToastService } from '../../../services/toast.service';
+import { LeaveRequestModal } from '../../../shared/leave-request-modal/leave-request-modal';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule],
+  imports: [CommonModule, LeaveRequestModal],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
-export class Dashboard implements OnInit {
+export class Dashboard implements OnInit, OnDestroy {
   private crmService = inject(CrmService);
-  private invoiceService = inject(InvoiceService);
   private taskService = inject(TaskService);
+  private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
-  private attendanceService = inject(AttendanceService);
+  private dashboardApi = inject(DashboardApiService);
   public i18n = inject(I18nService);
   private toastService = inject(ToastService);
   private router = inject(Router);
 
   currentUser = this.authService.currentUser;
+  showLeaveModal = signal(false);
+
+  // Revenue chart signals
+  chartMonths = signal<{label: string; sales: number; invoices: number}[]>([]);
+  chartMaxVal = signal(0);
+  salesPath = signal('');
+  salesAreaPath = signal('');
+  invoicesPath = signal('');
+  chartPoints = signal<{cx: number; cySales: number; cyInvoices: number}[]>([]);
+  growthPercentage = signal('0%');
+  growthPositive = signal(true);
+  chartEmpty = signal(true);
 
   isLoading = signal(true);
   dealsLoading = signal(true);
@@ -44,30 +58,53 @@ export class Dashboard implements OnInit {
     { title: 'tasks_progress', value: '0 / 0', desc: 'completion_rate', change: '0%', isPositive: true, color: 'info' }
   ]);
 
-  // Recent CRM Deals
   recentDeals = signal<any[]>([]);
-
-  // Top Performing Employees
   topEmployees = signal<any[]>([]);
 
+  private pollingSubscription?: Subscription;
+
   ngOnInit() {
-    this.loadAllDashboardData();
+    this.loadRealDashboardData();
+    this.pollingSubscription = interval(30000).subscribe(() => this.refreshDashboardStats());
   }
 
-  private loadAllDashboardData() {
-    this.hasError.set(false);
+  ngOnDestroy() {
+    this.pollingSubscription?.unsubscribe();
+  }
 
-    // 1. Fetch Deals
+  private loadRealDashboardData() {
+    this.refreshDashboardStats();
+    this.loadDealsForTable();
+    this.loadInvoiceStats();
+    this.loadTasks();
+    this.loadUsers();
+  }
+
+  private refreshDashboardStats() {
+    this.dashboardApi.getStats().subscribe({
+      next: (res) => {
+        if (res?.success && res.data) {
+          const d = res.data;
+          this.updateStatValue('primary', `$${Number(d.totalSales).toLocaleString()}`);
+          this.updateStatValue('الفواتير المعلقة', `$${Number(d.outstandingInvoices).toLocaleString()}`);
+          this.buildChartFromBackend(d.salesByMonth, d.invoicesByMonth, d.growthPercentage);
+        }
+      },
+      error: (err) => console.error('Dashboard stats fetch failed', err)
+    });
+  }
+
+  private loadDealsForTable() {
     this.crmService.getDeals().subscribe({
       next: (res) => {
-        this.dealsLoading.set(false);
         if (res?.success && res.data) {
           const apiDeals = res.data;
+          // Map to recentDeals signal
           const mappedDeals = apiDeals.slice(0, 4).map((d: any) => ({
-            client: d.clientName || d.client?.name || (this.i18n.currentLang() === 'ar' ? 'عميل غير معروف' : 'Unknown Client'),
+            client: d.clientName || d.client?.name || this.i18n.t('dashboard.unknown_client'),
             amount: `$${Number(d.amount).toLocaleString()}`,
             stage: this.mapDealStatus(d.status),
-            date: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : (this.i18n.currentLang() === 'ar' ? 'مؤخراً' : 'Recently'),
+            date: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : this.i18n.t('dashboard.recently'),
             status: d.status?.toLowerCase() === 'won' ? 'completed' : d.status?.toLowerCase() === 'lost' ? 'failed' : 'active'
           }));
           this.recentDeals.set(mappedDeals);
@@ -76,7 +113,7 @@ export class Dashboard implements OnInit {
             .filter((d: any) => d.status?.toLowerCase() === 'won')
             .reduce((sum: number, d: any) => sum + d.amount, 0);
 
-          this.updateStatByColor('primary', `$${totalWon.toLocaleString()}`);
+          this.updateStatValue('primary', `$${totalWon.toLocaleString()}`);
         }
       },
       error: () => {
@@ -84,8 +121,9 @@ export class Dashboard implements OnInit {
         this.hasError.set(true);
       }
     });
+  }
 
-    // 2. Fetch Invoices
+  private loadInvoiceStats() {
     this.invoiceService.getInvoices().subscribe({
       next: (res) => {
         this.invoicesLoading.set(false);
@@ -95,7 +133,7 @@ export class Dashboard implements OnInit {
             .filter((inv: any) => inv.status?.toLowerCase() === 'unpaid')
             .reduce((sum: number, inv: any) => sum + inv.totalAmount, 0);
 
-          this.updateStatByColor('warning', `$${unpaidTotal.toLocaleString()}`);
+          this.updateStatValue('warning', `$${unpaidTotal.toLocaleString()}`);
         }
       },
       error: () => {
@@ -103,18 +141,19 @@ export class Dashboard implements OnInit {
         this.hasError.set(true);
       }
     });
+  }
 
-    // 3. Fetch Tasks
+  // 3. Fetch Tasks
+  private loadTasks() {
     this.taskService.getTasks().subscribe({
       next: (res) => {
-        this.tasksLoading.set(false);
         if (res?.success && res.data) {
           const apiTasks = res.data;
           const total = apiTasks.length;
           const completed = apiTasks.filter((t: any) => t.status?.toLowerCase() === 'done').length;
           const rate = total > 0 ? Math.round((completed / total) * 100) : 100;
-
-          this.updateStatByColor('info', `${completed} / ${total}`, `${this.i18n.currentLang() === 'ar' ? 'معدل إتمام' : 'Completion'} ${rate}%`);
+          const desc = this.i18n.currentLang() === 'ar' ? `معدل إتمام ${rate}%` : `${rate}% Completion Rate`;
+          this.updateStatValue('info', `${completed} / ${total}`, desc);
         }
       },
       error: () => {
@@ -122,34 +161,19 @@ export class Dashboard implements OnInit {
         this.hasError.set(true);
       }
     });
+  }
 
-    // 4. Fetch Attendance
-    this.attendanceService.getAttendanceStats().subscribe({
-      next: (res) => {
-        this.attendanceLoading.set(false);
-        if (res?.success && res.data) {
-          const rate = res.data.attendanceRate ?? res.data.rate ?? 0;
-          this.updateStatByColor('success', `${rate}%`);
-        }
-      },
-      error: () => {
-        this.attendanceLoading.set(false);
-        this.hasError.set(true);
-      }
-    });
-
-    // 5. Fetch Employees (Users)
+  private loadUsers() {
     this.authService.getUsers().subscribe({
       next: (res) => {
-        this.usersLoading.set(false);
         if (res?.success && res.data) {
           const apiUsers = res.data;
           const mappedUsers = apiUsers.slice(0, 3).map((u: any) => ({
             name: u.fullName,
             role: this.translateRole(u.roleName),
             progress: 100,
-            target: this.i18n.currentLang() === 'ar' ? 'كامل' : 'Full',
-            sales: this.i18n.currentLang() === 'ar' ? 'نشط' : 'Active',
+            target: this.i18n.t('dashboard.full_target'),
+            sales: this.i18n.t('dashboard.sales_active_status'),
             avatar: this.getInitials(u.fullName)
           }));
           this.topEmployees.set(mappedUsers);
@@ -172,31 +196,72 @@ export class Dashboard implements OnInit {
     }
   }
 
-  private translateRole(roleName: string): string {
-    const isAr = this.i18n.currentLang() === 'ar';
-    switch (roleName?.toLowerCase()) {
-      case 'systemadmin': return isAr ? 'مدير النظام' : 'System Admin';
-      case 'owner': return isAr ? 'مالك' : 'Owner';
-      case 'salesmanager': return isAr ? 'مدير مبيعات' : 'Sales Manager';
-      case 'sales': return isAr ? 'مندوب مبيعات' : 'Sales Rep';
-      case 'accountant': return isAr ? 'محاسب' : 'Accountant';
-      case 'employeemanager': return isAr ? 'مدير الموظفين' : 'HR Manager';
-      case 'employee': return isAr ? 'موظف' : 'Employee';
-      default: return roleName || (isAr ? 'موظف' : 'Employee');
+  private buildChartFromBackend(salesByMonth: MonthlyData[], invoicesByMonth: MonthlyData[], backendGrowth: number) {
+    const now = new Date();
+    const months: { label: string; sales: number; invoices: number }[] = [];
+
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const sale = salesByMonth.find(s => s.year === d.getFullYear() && s.month === d.getMonth() + 1);
+      const invoice = invoicesByMonth.find(s => s.year === d.getFullYear() && s.month === d.getMonth() + 1);
+      months.push({
+        label: d.toLocaleDateString('en-US', { month: 'short' }),
+        sales: sale?.total || 0,
+        invoices: invoice?.total || 0
+      });
     }
+
+    const allZero = months.every(m => m.sales === 0 && m.invoices === 0);
+    this.chartEmpty.set(allZero);
+
+    if (!allZero) {
+      const maxVal = Math.max(...months.map(m => Math.max(m.sales, m.invoices)), 1);
+      const chartH = 160;
+      const N = months.length;
+      const step = N > 1 ? 700 / (N - 1) : 0;
+
+      const points = months.map((m, i) => ({
+        cx: 50 + i * step,
+        cySales: 210 - (m.sales / maxVal * chartH),
+        cyInvoices: 210 - (m.invoices / maxVal * chartH)
+      }));
+
+      const sp = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx} ${p.cySales}`).join(' ');
+      this.salesPath.set(sp);
+      this.salesAreaPath.set(`${sp} L${points[points.length - 1].cx} 210 L${points[0].cx} 210 Z`);
+      this.invoicesPath.set(points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx} ${p.cyInvoices}`).join(' '));
+      this.chartPoints.set(points);
+      this.chartMaxVal.set(maxVal);
+
+      this.growthPercentage.set(`${backendGrowth >= 0 ? '+' : ''}${backendGrowth.toFixed(1)}%`);
+      this.growthPositive.set(backendGrowth >= 0);
+    }
+
+    this.chartMonths.set(months);
+  }
+
+  private translateRole(roleName: string): string {
+    const key = 'dashboard.role.' + roleName?.toLowerCase();
+    const translated = this.i18n.t(key);
+    if (translated === key) {
+      return roleName || this.i18n.t('dashboard.role.default');
+    }
+    return translated;
   }
 
   private getInitials(name: string): string {
-    if (!name) return 'م';
+    if (!name) return this.i18n.currentLang() === 'ar' ? 'م' : '?';
     const parts = name.trim().split(/\s+/);
     if (parts.length >= 2) return parts[0][0] + parts[1][0];
-    return name[0] || 'م';
+    return name[0] || (this.i18n.currentLang() === 'ar' ? 'م' : '?');
   }
 
-  private updateStatByColor(color: string, value: string, desc?: string) {
+  private updateStatValue(color: string, value: string, desc?: string) {
     this.stats.update(prev => prev.map(s => {
-      if (s.color !== color) return s;
-      return { ...s, value, desc: desc || s.desc };
+      if (s.color === color) {
+        return { ...s, value, desc: desc || s.desc };
+      }
+      return s;
     }));
   }
 
@@ -209,6 +274,15 @@ export class Dashboard implements OnInit {
       case 'proposal': return isAr ? 'تقديم العرض' : 'Proposal';
       default: return isAr ? 'قيد الدراسة' : 'In Study';
     }
+  }
+
+  getArabicMonth(shortName: string): string {
+    const map: Record<string, string> = {
+      'Jan': 'يناير', 'Feb': 'فبراير', 'Mar': 'مارس', 'Apr': 'إبريل',
+      'May': 'مايو', 'Jun': 'يونيو', 'Jul': 'يوليو', 'Aug': 'أغسطس',
+      'Sep': 'سبتمبر', 'Oct': 'أكتوبر', 'Nov': 'نوفمبر', 'Dec': 'ديسمبر'
+    };
+    return map[shortName] || shortName;
   }
 
   onFilterDates() {
@@ -227,12 +301,29 @@ export class Dashboard implements OnInit {
       year: 'numeric', month: 'long', day: 'numeric'
     });
 
+    const statTitleForExport = (s: typeof statsData[0]): string => {
+      const map: Record<string, string> = {
+        primary: this.i18n.t('dashboard.total_sales'),
+        warning: this.i18n.t('sidebar.invoices'),
+        success: this.i18n.t('sidebar.attendance_monitor'),
+        info: this.i18n.t('sidebar.tasks')
+      };
+      return map[s.color] || s.title;
+    };
+    const statDescForExport = (s: typeof statsData[0]): string => {
+      const map: Record<string, string> = {
+        primary: this.i18n.t('dashboard.since_last_month'),
+        warning: this.i18n.t('dashboard.stat.desc.awaiting_payment'),
+        success: this.i18n.t('dashboard.stat.desc.avg_attendance'),
+      };
+      return map[s.color] || s.desc;
+    };
     const statRows = statsData.map(s => `
       <div class="pdf-stat-card">
-        <div class="pdf-stat-title">${s.title}</div>
+        <div class="pdf-stat-title">${statTitleForExport(s)}</div>
         <div class="pdf-stat-value">${s.value}</div>
         <div class="pdf-stat-change ${s.isPositive ? 'positive' : 'negative'}">${s.change}</div>
-        <div class="pdf-stat-desc">${s.desc}</div>
+        <div class="pdf-stat-desc">${statDescForExport(s)}</div>
       </div>
     `).join('');
 
@@ -242,11 +333,10 @@ export class Dashboard implements OnInit {
         <td>${d.amount}</td>
         <td>${d.stage}</td>
         <td>${d.date}</td>
-        <td class="status-${d.status}">${
-          d.status === 'completed' ? (isAr ? 'مكتملة' : 'Won') :
-          d.status === 'failed' ? (isAr ? 'خسارة' : 'Lost') :
+        <td class="status-${d.status}">${d.status === 'completed' ? (isAr ? 'مكتملة' : 'Won') :
+        d.status === 'failed' ? (isAr ? 'خسارة' : 'Lost') :
           (isAr ? 'نشطة' : 'Active')
-        }</td>
+      }</td>
       </tr>
     `).join('');
 
@@ -394,11 +484,11 @@ export class Dashboard implements OnInit {
   }
 
   onRequestLeave() {
-    this.toastService.info(
-      this.i18n.currentLang() === 'ar' ? 'جاري الانتقال لتقديم طلب إجازة...' : 'Navigating to leave request submission...',
-      this.i18n.currentLang() === 'ar' ? 'طلبات الإجازات' : 'Leave Requests'
-    );
-    this.router.navigate(['/app/owner/leaves']);
+    this.showLeaveModal.set(true);
+  }
+
+  onLeaveCreated() {
+    this.showLeaveModal.set(false);
   }
 
   onViewReports() {

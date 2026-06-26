@@ -22,4 +22,5 @@ public interface IAuthService
     Task<List<EmployeeRequestResponseDto>> GetPendingEmployeeRequestsAsync(Guid tenantId);
     Task<bool> ApproveEmployeeRequestAsync(int requestId, int approvedById, Guid tenantId);
     Task<bool> RejectEmployeeRequestAsync(int requestId, int approvedById, Guid tenantId);
+    Task<UserDashboardStatsDto> GetUserDashboardStatsAsync(Guid tenantId);
 }

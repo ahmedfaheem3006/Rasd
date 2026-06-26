@@ -81,6 +81,11 @@ export class EmployeeManagerMeetings implements OnInit {
       error: () => this.isLoading.set(false)
     });
   }
+export class EmployeeManagerMeetings {
+
+  upcomingMeetings = signal<Meeting[]>([]);
+
+  pastMeetings = signal<PastMeeting[]>([]);
 
   showModal = signal(false);
 

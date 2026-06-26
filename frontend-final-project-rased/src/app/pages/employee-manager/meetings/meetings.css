@@ -124,3 +124,43 @@
   .meeting-divider { display: none; }
   .form-row-modal { flex-direction: column; }
 }
+
+@media (max-width: 480px) {
+  .page-container { gap: 20px; }
+  .section-header h2 { font-size: 0.95rem; }
+  .meeting-card { padding: 14px; gap: 10px; }
+  .meeting-time-col { min-width: 60px; }
+  .meeting-date { font-size: 0.7rem; }
+  .meeting-hour { font-size: 1rem; }
+  .meeting-duration { font-size: 0.65rem; }
+  .meeting-title { font-size: 0.85rem; }
+  .meeting-meta-row { gap: 8px; }
+  .meeting-location, .meeting-organizer { font-size: 0.72rem; }
+  .attendee-chip { font-size: 0.65rem; padding: 2px 6px; }
+  .meeting-type-badge { font-size: 0.65rem; padding: 3px 8px; }
+  .meeting-actions { width: 100%; flex-direction: row; justify-content: flex-end; }
+  .past-meeting-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .past-meeting-left { gap: 10px; }
+  .past-title { font-size: 0.82rem; }
+  .past-outcome { font-size: 0.72rem; }
+  .past-meta { align-items: flex-start; }
+  .card { padding: 16px; }
+  .modal-box { max-width: 100%; border-radius: 0; margin: 0; max-height: 100vh; }
+  .modal-body { padding: 16px; }
+  .modal-footer { flex-direction: column; }
+  .modal-footer .btn { width: 100%; justify-content: center; }
+  .header-info h1 { font-size: 1.2rem; }
+}
+
+@media (max-width: 375px) {
+  .meeting-card { padding: 10px; gap: 8px; }
+  .meeting-title { font-size: 0.8rem; }
+  .header-info h1 { font-size: 1.1rem; }
+  .meetings-list { gap: 10px; }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 { font-size: 1rem; }
+  .meeting-card { flex-direction: column; align-items: flex-start; }
+  .meeting-actions { width: 100%; }
+}

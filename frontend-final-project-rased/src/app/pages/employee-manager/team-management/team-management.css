@@ -156,3 +156,38 @@
   .team-grid { grid-template-columns: 1fr; }
   .form-row-modal { flex-direction: column; }
 }
+
+@media (max-width: 480px) {
+  .page-container { gap: 20px; }
+  .stat-card { padding: 14px; }
+  .stat-value { font-size: 1.3rem; }
+  .emp-card { padding: 16px; }
+  .emp-header { gap: 10px; }
+  .emp-avatar-lg { width: 40px; height: 40px; font-size: 0.9rem; }
+  .emp-name { font-size: 0.9rem; }
+  .emp-role { font-size: 0.7rem; }
+  .emp-contact { font-size: 0.75rem; }
+  .emp-metrics { gap: 12px; }
+  .met-value { font-size: 0.95rem; }
+  .met-label { font-size: 0.65rem; }
+  .emp-actions { flex-wrap: wrap; gap: 6px; }
+  .emp-actions .btn { flex: 1; justify-content: center; font-size: 0.78rem; padding: 8px 12px; }
+  .header-info h1 { font-size: 1.2rem; }
+  .modal-box { max-width: 100% !important; border-radius: 0; max-height: 100vh; }
+  .modal-body { padding: 16px; }
+  .modal-footer { flex-direction: column; }
+  .modal-footer .btn { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 375px) {
+  .emp-metrics { flex-direction: column; gap: 8px; }
+  .emp-actions { flex-direction: column; }
+  .emp-actions .btn { width: 100%; }
+  .header-info h1 { font-size: 1.1rem; }
+}
+
+@media (max-width: 320px) {
+  .header-info h1 { font-size: 1rem; }
+  .stat-card { padding: 10px; }
+}
+

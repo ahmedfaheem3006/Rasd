@@ -1603,6 +1603,56 @@ h1, h2, h3, h4, h5, h6 {
   color: #1e293b !important;
 }
 
+/* ── Period Selectors (reports) – global dark-mode fix ── */
+.period-selectors-grid select {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  color: #e2e8f0 !important;
+  border-radius: 10px !important;
+  font-size: 0.875rem !important;
+  font-family: inherit !important;
+  transition: all 0.2s ease !important;
+}
+
+.period-selectors-grid select:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.period-selectors-grid select option {
+  background: #1a1040;
+  color: #e2e8f0;
+}
+
+.select-label {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ── Period Selectors (reports) – global light-mode fix ── */
+:root.light-theme .period-selectors-grid select {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+
+:root.light-theme .period-selectors-grid select:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+:root.light-theme .period-selectors-grid select option {
+  background: #ffffff;
+  color: #1e293b;
+}
+
+:root.light-theme .select-wrapper::after {
+  color: #94a3b8;
+}
+
+:root.light-theme .select-label {
+  color: #64748b;
+}
+
 /* Inputs with icon wrapper */
 .input-wrapper {
   position: relative !important;
@@ -1726,9 +1776,1073 @@ h1, h2, h3, h4, h5, h6 {
   .modal-footer .btn-ghost { width: 100% !important; justify-content: center !important; }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   COMPREHENSIVE RESPONSIVE OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1920px+ Large Desktop ── */
+@media (min-width: 1920px) {
+  .content-panel-wrapper {
+    max-width: 1600px;
+  }
+}
+
+/* ── 1440px Desktop ── */
+@media (max-width: 1440px) {
+  :root {
+    --sidebar-width: 260px;
+  }
+  .content-panel-wrapper {
+    max-width: 1200px;
+  }
+  .stat-card .stat-value {
+    font-size: 1.6rem;
+  }
+  .premium-stat-value {
+    font-size: 2rem;
+  }
+}
+
+/* ── 1366px Small Desktop / Large Laptop ── */
+@media (max-width: 1366px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+  .content-panel-wrapper {
+    max-width: 1100px;
+  }
+  .content-panel {
+    padding: var(--space-lg);
+  }
+}
+
+/* ── 1024px Tablet Landscape ── */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 220px;
+  }
+  .content-panel {
+    padding: var(--space-lg) var(--space-md);
+  }
+  .content-panel-wrapper {
+    max-width: 100%;
+  }
+
+  /* 2-column stat grids */
+  .stats-grid.grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .premium-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Typography scaling */
+  .page-header h1,
+  .header-info h1 {
+    font-size: 1.5rem;
+  }
+  .premium-stat-value {
+    font-size: 1.8rem;
+  }
+  .stat-card .stat-value {
+    font-size: 1.5rem;
+  }
+
+  /* Charts - prevent overflow */
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Hide sidebar labels on collapse */
+  .sidebar-wrapper .nav-label,
+  .sidebar-wrapper .brand-name,
+  .sidebar-wrapper .user-info,
+  .sidebar-wrapper .nav-group-label,
+  .sidebar-wrapper .nav-badge {
+    display: none;
+  }
+
+  .layout-wrapper .app-sidebar-container {
+    width: var(--sidebar-collapsed-width);
+    min-width: var(--sidebar-collapsed-width);
+  }
+}
+
+/* ── 768px Tablet Portrait ── */
+@media (max-width: 768px) {
+  .content-panel {
+    padding: var(--space-md);
+  }
+
+  /* Single-column stat grids */
+  .stats-grid.grid-4,
+  .stats-grid.grid-3,
+  .stats-grid.grid-2,
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .premium-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Page headers stack */
+  .page-header,
+  .page-container > .page-header,
+  .dashboard-container > .page-header,
+  .pipeline-container > .page-header,
+  .ai-container > .page-header,
+  .settings-layout > .page-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+  .header-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Typography */
+  .page-header h1,
+  .header-info h1 {
+    font-size: 1.35rem;
+  }
+  .premium-stat-value {
+    font-size: 1.6rem;
+  }
+  .stat-card .stat-value {
+    font-size: 1.35rem;
+  }
+
+  /* Cards */
+  .card, .glass-card, .stat-card {
+    padding: var(--space-md);
+  }
+
+  /* Tables become horizontally scrollable */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 calc(-1 * var(--space-md));
+    padding: 0 var(--space-md);
+    width: auto;
+  }
+
+  .table-wrapper::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .table-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(67, 24, 255, 0.2);
+    border-radius: 10px;
+  }
+
+  /* Data tables - ensure minimum width for readability */
+  .data-table,
+  .dashboard-table,
+  .vision-table {
+    min-width: 600px;
+  }
+
+  /* Forms become single column */
+  .form-grid,
+  .premium-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Kanban */
+  .kanban-board {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Settings */
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+  .settings-tabs-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 8px;
+  }
+  .settings-tab {
+    white-space: nowrap;
+    font-size: 0.78rem;
+    padding: 8px 12px;
+  }
+
+  /* Pipeline stats */
+  .pipeline-stats {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* AI Layout */
+  .ai-layout {
+    grid-template-columns: 1fr;
+  }
+  .chat-window {
+    min-height: 350px;
+  }
+  .chat-messages {
+    min-height: 300px;
+    max-height: 400px;
+  }
+  .msg-bubble {
+    max-width: 88%;
+  }
+
+  /* Reports */
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Content grids (finance, dashboard) */
+  .content-grid,
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Meetings */
+  .meeting-card {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .meeting-divider {
+    display: none;
+  }
+  .meeting-time-col {
+    min-width: 70px;
+  }
+  .meeting-actions {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  /* AI Assistant input area */
+  .chat-input-area {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chat-input-area .chat-input {
+    min-width: 100%;
+  }
+  .chat-input-area .send-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .input-actions {
+    order: -1;
+  }
+
+  /* Navbar improvements */
+  .navbar-search {
+    min-width: 0;
+    width: 38px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .navbar-search input {
+    display: none;
+  }
+  .navbar-search:focus-within {
+    width: 180px;
+    padding: 8px 14px;
+  }
+  .navbar-search:focus-within input {
+    display: block;
+  }
+  .nav-user-info {
+    display: none !important;
+  }
+  .nav-user {
+    padding-inline-start: 4px;
+  }
+  .navbar-wrapper {
+    padding: 0 var(--space-md);
+  }
+
+  /* Filter tabs wrap */
+  .filter-tabs {
+    flex-wrap: wrap;
+  }
+  .filters-row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 140px;
+  }
+  .search-box input {
+    width: 100%;
+  }
+
+  /* Card headers stack */
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Legend items wrap */
+  .chart-legend {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Action buttons in tables wrap */
+  .action-btns {
+    flex-wrap: wrap;
+  }
+
+  /* Quick action grid on dashboard */
+  .quick-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Security badges */
+  .security-info {
+    flex-direction: column;
+  }
+
+  /* Stat icon sizing */
+  .stat-card .stat-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .premium-stat-icon-wrap {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ── 480px Mobile Large ── */
+@media (max-width: 480px) {
+  .content-panel {
+    padding: var(--space-sm) var(--space-sm);
+  }
+
+  .page-header h1,
+  .header-info h1 {
+    font-size: 1.2rem;
+  }
+
+  .premium-stat-value {
+    font-size: 1.4rem;
+  }
+  .stat-card .stat-value {
+    font-size: 1.2rem;
+  }
+
+  .card, .glass-card, .stat-card {
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
+  }
+
+  .premium-stat-card {
+    padding: 16px;
+  }
+
+  /* Meeting card compact */
+  .meeting-card {
+    padding: 14px;
+    gap: 10px;
+  }
+  .meeting-time-col {
+    min-width: 60px;
+  }
+  .meeting-hour {
+    font-size: 1rem;
+  }
+
+  /* Button sizing */
+  .btn {
+    padding: 8px 16px;
+    font-size: var(--font-size-sm);
+  }
+  .btn-lg {
+    padding: 10px 24px;
+    font-size: var(--font-size-base);
+  }
+
+  /* Form inputs smaller padding */
+  .form-input {
+    padding: 10px 12px;
+  }
+
+  /* Quick grid single column */
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Employee items */
+  .emp-meta {
+    flex-wrap: wrap;
+  }
+
+  /* Past meetings */
+  .past-meeting-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .past-meta {
+    align-items: flex-start;
+  }
+}
+
+/* ── 375px Mobile Medium ── */
+@media (max-width: 375px) {
+  .content-panel {
+    padding: 8px;
+  }
+
+  .page-header h1,
+  .header-info h1 {
+    font-size: 1.1rem;
+  }
+
+  .breadcrumbs {
+    font-size: 0.7rem;
+  }
+
+  .stat-card {
+    padding: 12px;
+  }
+  .stat-card .stat-value {
+    font-size: 1.1rem;
+  }
+
+  .premium-stat-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .premium-stat-value {
+    font-size: 1.25rem;
+  }
+
+  .meeting-card {
+    padding: 12px;
+  }
+
+  .navbar-wrapper {
+    padding: 0 var(--space-sm);
+  }
+
+  .navbar-search:focus-within {
+    width: 140px;
+  }
+
+  .btn {
+    font-size: var(--font-size-xs);
+    padding: 7px 12px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+  .header-actions .btn {
+    padding: 7px 12px;
+    font-size: var(--font-size-xs);
+  }
+
+  .card-header {
+    padding: 14px 16px;
+  }
+
+  .modal-body {
+    padding: 16px !important;
+  }
+
+  .table-wrapper {
+    margin: 0 calc(-1 * 8px);
+    padding: 0 8px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 10px;
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* ── 320px Mobile Small ── */
+@media (max-width: 320px) {
+  .content-panel {
+    padding: 6px;
+  }
+
+  .page-header h1,
+  .header-info h1 {
+    font-size: 1rem;
+  }
+
+  .premium-stat-value {
+    font-size: 1.1rem;
+  }
+  .stat-card .stat-value {
+    font-size: 1rem;
+  }
+
+  .card, .glass-card {
+    padding: 10px;
+    border-radius: var(--radius-sm);
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 6px 8px;
+    font-size: 0.7rem;
+  }
+
+  .navbar-wrapper {
+    padding: 0 6px;
+    gap: 4px;
+  }
+
+  .navbar-content {
+    gap: 6px;
+  }
+  .navbar-right {
+    gap: 4px;
+  }
+
+  .nav-action-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .navbar-search {
+    width: 32px;
+    height: 32px;
+    min-width: 0;
+    padding: 6px;
+  }
+  .navbar-search:focus-within {
+    width: 120px;
+  }
+
+  .nav-user {
+    padding: 2px;
+  }
+  .nav-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 10px;
+  }
+}
+
+/* ── Touch Device Hover Suppression ── */
+@media (hover: none) and (pointer: coarse) {
+  .card:hover,
+  .glass-card:hover,
+  .stat-card:hover,
+  .premium-stat-card:hover,
+  .btn:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .btn-outline:hover,
+  .btn-icon:hover,
+  .nav-item:hover,
+  .action-btn:hover,
+  .nav-action-btn:hover,
+  .nav-user:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .stat-card::after {
+    display: none !important;
+  }
+
+  .premium-stat-glow {
+    display: none !important;
+  }
+
+  .stat-card .stat-icon {
+    animation: none !important;
+  }
+}
+
+/* ── Print Styles ── */
+@media print {
+  .app-sidebar-container,
+  .app-navbar-container,
+  .header-actions,
+  .action-btns,
+  .btn,
+  .filters-row,
+  .pagination,
+  .modal-overlay {
+    display: none !important;
+  }
+  .layout-wrapper {
+    display: block;
+  }
+  .main-app-container {
+    height: auto;
+    overflow: visible;
+  }
+  .content-panel {
+    overflow: visible;
+    padding: 0;
+  }
+  .card, .glass-card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+}
+
 /* Global Logo Theme Toggles */
 html .logo-light { display: none !important; }
 html .logo-dark { display: block !important; }
 html.light-theme .logo-dark { display: none !important; }
 html.light-theme .logo-light { display: block !important; }
+
+/* ── Blur Background on Modal Open ── */
+.app-sidebar-container,
+.app-navbar-container,
+.page-container {
+  transition: filter 0.3s ease !important;
+}
+
+body.modal-open .app-sidebar-container,
+body.modal-open .app-navbar-container {
+  filter: blur(8px) brightness(0.4) !important;
+  pointer-events: none !important;
+}
+
+:root.light-theme body.modal-open .app-sidebar-container,
+:root.light-theme body.modal-open .app-navbar-container {
+  filter: blur(8px) brightness(0.85) contrast(0.9) !important;
+}
+
+body.modal-open .page-container {
+  filter: blur(6px) !important;
+  pointer-events: none !important;
+}
+
+body.modal-open .content-panel-wrapper {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GLOBAL DIRECTION SYSTEM — RTL / LTR
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Sidebar flips to right in RTL, left in LTR ── */
+/* Default flex-direction: row respects dir attribute.
+   LTR: first child (sidebar) → left side
+   RTL: first child (sidebar) → right side */
+[dir="rtl"] .layout-wrapper,
+[dir="ltr"] .layout-wrapper {
+  flex-direction: row;
+}
+
+[dir="rtl"] .app-sidebar-container {
+  border-inline-end: none;
+  border-inline-start: 1px solid var(--border);
+}
+
+/* ── Page containers inherit direction from html ── */
+[dir="rtl"] .dashboard-container,
+[dir="rtl"] .page-container,
+[dir="rtl"] .pipeline-container {
+  direction: rtl;
+}
+
+[dir="ltr"] .dashboard-container,
+[dir="ltr"] .page-container,
+[dir="ltr"] .pipeline-container {
+  direction: ltr;
+}
+
+/* ── Breadcrumbs ── */
+[dir="rtl"] .breadcrumbs {
+  text-align: right;
+}
+
+[dir="ltr"] .breadcrumbs {
+  text-align: left;
+}
+
+/* ── Page header titles ── */
+[dir="rtl"] .header-info h1,
+[dir="rtl"] .header-info .subtitle {
+  text-align: right;
+}
+
+[dir="ltr"] .header-info h1,
+[dir="ltr"] .header-info .subtitle {
+  text-align: left;
+}
+
+/* ── Tables ── */
+[dir="rtl"] table,
+[dir="rtl"] .data-table,
+[dir="rtl"] .dashboard-table {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="ltr"] table,
+[dir="ltr"] .data-table,
+[dir="ltr"] .dashboard-table {
+  direction: ltr;
+  text-align: left;
+}
+
+/* ── Search inputs: icon flips with direction ── */
+[dir="rtl"] .navbar-search {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .search-box {
+  flex-direction: row-reverse;
+}
+
+/* ── Stat cards: icon on left in LTR, right in RTL ── */
+[dir="rtl"] .stat-card .stat-header {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .stat-card .stat-header {
+  flex-direction: row;
+}
+
+/* ── Premium stat cards ── */
+[dir="rtl"] .premium-stat-top {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .premium-stat-top {
+  flex-direction: row;
+}
+
+/* ── Buttons with icons: icon before text in LTR, after text in RTL ── */
+[dir="rtl"] .btn,
+[dir="rtl"] .premium-btn,
+[dir="rtl"] .action-btn,
+[dir="rtl"] .success-btn,
+[dir="rtl"] .download-btn,
+[dir="rtl"] .btn-join-premium,
+[dir="rtl"] .premium-close-btn,
+[dir="rtl"] .sidebar-close-btn,
+[dir="rtl"] .nav-action-btn,
+[dir="rtl"] .action-grid-btn {
+  flex-direction: row-reverse;
+}
+
+/* ── Modal header close button ── */
+[dir="rtl"] .modal-header .modal-title-group {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-header .modal-title-group {
+  flex-direction: row;
+}
+
+/* ── Modal footer buttons ── */
+[dir="rtl"] .modal-footer {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-footer {
+  flex-direction: row;
+}
+
+/* ── Premium modal footer ── */
+[dir="rtl"] .premium-footer {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .premium-footer {
+  flex-direction: row;
+}
+
+/* ── Card headers with icon + title ── */
+[dir="rtl"] .premium-header-left {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .premium-header-left {
+  flex-direction: row;
+}
+
+/* ── Report items ── */
+[dir="rtl"] .report-item {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .report-item {
+  flex-direction: row;
+}
+
+/* ── Meeting cards ── */
+[dir="rtl"] .meeting-type-bar {
+  order: 1;
+}
+
+[dir="ltr"] .meeting-type-bar {
+  order: 0;
+}
+
+/* ── Timeline line position ── */
+[dir="rtl"] .timeline-line {
+  inset-inline-start: auto;
+  inset-inline-end: 8px;
+}
+
+/* ── Kanban board ── */
+[dir="rtl"] .kanban-board {
+  direction: rtl;
+}
+
+[dir="ltr"] .kanban-board {
+  direction: ltr;
+}
+
+/* ── Deal card footer ── */
+[dir="rtl"] .deal-footer {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .deal-footer {
+  flex-direction: row;
+}
+
+/* ── Meeting footer ── */
+[dir="rtl"] .meeting-footer-premium {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .meeting-footer-premium {
+  flex-direction: row;
+}
+
+/* ── Meeting meta top ── */
+[dir="rtl"] .meeting-meta-top {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .meeting-meta-top {
+  flex-direction: row;
+}
+
+/* ── Timeline meta row ── */
+[dir="rtl"] .timeline-meta-row {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .timeline-meta-row {
+  flex-direction: row;
+}
+
+/* ── Timeline item ── */
+[dir="rtl"] .timeline-item-premium {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .timeline-item-premium {
+  flex-direction: row;
+}
+
+/* ── Input icon positioning ── */
+[dir="rtl"] .premium-input-icon {
+  right: 16px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .premium-input-icon {
+  left: 16px !important;
+  right: auto !important;
+}
+
+[dir="rtl"] .premium-label {
+  right: 48px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .premium-label {
+  left: 48px !important;
+  right: auto !important;
+}
+
+[dir="rtl"] .premium-password-toggle {
+  left: auto !important;
+  right: 14px !important;
+}
+
+[dir="ltr"] .premium-password-toggle {
+  right: auto !important;
+  left: 14px !important;
+}
+
+[dir="rtl"] .premium-input-error-icon,
+[dir="rtl"] .premium-input-success-icon {
+  left: auto !important;
+  right: 16px !important;
+}
+
+[dir="ltr"] .premium-input-error-icon,
+[dir="ltr"] .premium-input-success-icon {
+  right: auto !important;
+  left: 16px !important;
+}
+
+/* ── Input padding for RTL ── */
+[dir="rtl"] .premium-input {
+  padding: 24px 48px 8px 16px !important;
+}
+
+[dir="ltr"] .premium-input {
+  padding: 24px 16px 8px 48px !important;
+}
+
+/* ── Directional icon flipping for RTL ── */
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-chevron-right,
+[dir="rtl"] .fa-chevron-left,
+[dir="rtl"] .fa-angle-right,
+[dir="rtl"] .fa-angle-left,
+[dir="rtl"] .fa-caret-right,
+[dir="rtl"] .fa-caret-left,
+[dir="rtl"] .fa-long-arrow-right,
+[dir="rtl"] .fa-long-arrow-left,
+[dir="rtl"] .fa-hand-point-right,
+[dir="rtl"] .fa-hand-point-left,
+[dir="rtl"] .fa-arrow-circle-right,
+[dir="rtl"] .fa-arrow-circle-left {
+  transform: scaleX(-1);
+}
+
+/* ── Select wrapper icon positions ── */
+[dir="rtl"] .select-wrapper::after {
+  right: auto !important;
+  left: 13px !important;
+}
+
+[dir="ltr"] .select-wrapper::after {
+  left: auto !important;
+  right: 13px !important;
+}
+
+/* ── Toggle slider for RTL ── */
+[dir="rtl"] .premium-toggle-slider::before {
+  right: auto !important;
+  left: 2px !important;
+}
+
+[dir="ltr"] .premium-toggle-slider::before {
+  left: auto !important;
+  right: 2px !important;
+}
+
+[dir="rtl"] .premium-toggle input:checked + .premium-toggle-slider::before {
+  transform: translateX(18px) !important;
+}
+
+[dir="ltr"] .premium-toggle input:checked + .premium-toggle-slider::before {
+  transform: translateX(-18px) !important;
+}
+
+/* ── Suggestion button hover direction ── */
+[dir="rtl"] .suggestion-btn:hover {
+  transform: translateX(3px) !important;
+}
+
+[dir="ltr"] .suggestion-btn:hover {
+  transform: translateX(-3px) !important;
+}
+
+/* ── Settings toggle ── */
+[dir="rtl"] .toggle-switch .slider::before {
+  right: 3px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .toggle-switch .slider::before {
+  left: 3px !important;
+  right: auto !important;
+}
+
+[dir="rtl"] .toggle-switch input:checked + .slider::before {
+  transform: translateX(-20px) !important;
+}
+
+[dir="ltr"] .toggle-switch input:checked + .slider::before {
+  transform: translateX(20px) !important;
+}
+
+/* ── Modal header flex direction ── */
+[dir="rtl"] .modal-header {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-header {
+  flex-direction: row;
+}
+
+/* ── Modal icon badge ── */
+[dir="rtl"] .modal-title-group {
+  flex-direction: row-reverse;
+}
+
+[dir="ltr"] .modal-title-group {
+  flex-direction: row;
+}
+
+/* ── Settings layout ── */
+[dir="rtl"] .settings-layout {
+  direction: rtl;
+}
+
+[dir="ltr"] .settings-layout {
+  direction: ltr;
+}
+
+[dir="rtl"] .settings-tab {
+  text-align: right;
+}
+
+[dir="ltr"] .settings-tab {
+  text-align: left;
+}
+
+/* ── AI container ── */
+[dir="rtl"] .ai-container {
+  direction: rtl;
+}
+
+[dir="ltr"] .ai-container {
+  direction: ltr;
+}
+
+/* ── Premium stat card content ── */
+[dir="rtl"] .premium-stat-content {
+  text-align: right;
+}
+
+[dir="ltr"] .premium-stat-content {
+  text-align: left;
+}
+
+/* ── Autocomplete dropdown ── */
+[dir="rtl"] .employee-autocomplete {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="ltr"] .employee-autocomplete {
+  direction: ltr;
+  text-align: left;
+}
 

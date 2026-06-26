@@ -95,6 +95,48 @@ namespace RasdAI.DAL.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Clients");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 100,
+                            CreatedAt = new DateTime(2026, 3, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = 101,
+                            Email = "contact@arabian.com",
+                            Name = "شركة المقاولات العربية",
+                            Phone = "01099998888",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 101,
+                            CreatedAt = new DateTime(2026, 4, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = 101,
+                            Email = "info@alfath.com",
+                            Name = "مجموعة الفتح التجارية",
+                            Phone = "01288887777",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = 7,
+                            Email = "info@techco.com",
+                            Name = "شركة التقنية المتطورة",
+                            Phone = "+966501234567",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        },
+                        new
+                        {
+                            Id = 103,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = 7,
+                            Email = "contact@logistics.com",
+                            Name = "مؤسسة الخدمات اللوجستية",
+                            Phone = "+966507654321",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        });
                 });
 
             modelBuilder.Entity("RasdAI.DAL.Entities.ContactMessage", b =>
@@ -196,6 +238,57 @@ namespace RasdAI.DAL.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Deals");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 100,
+                            Amount = 150000m,
+                            AssignedUserId = 101,
+                            ClientId = 100,
+                            CreatedAt = new DateTime(2026, 3, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Won",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 101,
+                            Amount = 75000m,
+                            AssignedUserId = 101,
+                            ClientId = 101,
+                            CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Won",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 102,
+                            Amount = 200000m,
+                            AssignedUserId = 19,
+                            ClientId = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Won",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        },
+                        new
+                        {
+                            Id = 103,
+                            Amount = 85000m,
+                            AssignedUserId = 20,
+                            ClientId = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Proposal",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        },
+                        new
+                        {
+                            Id = 104,
+                            Amount = 120000m,
+                            ClientId = 103,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Contacted",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9")
+                        });
                 });
 
             modelBuilder.Entity("RasdAI.DAL.Entities.EmployeeCreationRequest", b =>
@@ -396,6 +489,144 @@ namespace RasdAI.DAL.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Invoices");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 100,
+                            CreatedAt = new DateTime(2026, 3, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 100,
+                            DueDate = new DateTime(2026, 4, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Paid",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                            TotalAmount = 150000m
+                        },
+                        new
+                        {
+                            Id = 101,
+                            CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 101,
+                            DueDate = new DateTime(2026, 6, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Paid",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                            TotalAmount = 75000m
+                        },
+                        new
+                        {
+                            Id = 102,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 102,
+                            DueDate = new DateTime(2026, 7, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Paid",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 200000m
+                        },
+                        new
+                        {
+                            Id = 103,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 102,
+                            DueDate = new DateTime(2026, 7, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Unpaid",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 50000m
+                        },
+                        new
+                        {
+                            Id = 104,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 103,
+                            DueDate = new DateTime(2026, 8, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Unpaid",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 85000m
+                        },
+                        new
+                        {
+                            Id = 105,
+                            CreatedAt = new DateTime(2026, 6, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DealId = 104,
+                            DueDate = new DateTime(2026, 6, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Overdue",
+                            TenantId = new Guid("76e445e1-6232-431e-a152-15a18c36e1a9"),
+                            TotalAmount = 120000m
+                        });
+                });
+
+            modelBuilder.Entity("RasdAI.DAL.Entities.LeaveRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ApprovedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LeaveType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovedByUserId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("LeaveRequests");
                 });
 
             modelBuilder.Entity("RasdAI.DAL.Entities.Meeting", b =>
@@ -427,6 +658,65 @@ namespace RasdAI.DAL.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Meetings");
+                });
+
+            modelBuilder.Entity("RasdAI.DAL.Entities.MeetingSchedule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Attendees")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Duration")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("MeetingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MeetingTime")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("MeetingType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("VirtualLink")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("MeetingSchedules");
                 });
 
             modelBuilder.Entity("RasdAI.DAL.Entities.Note", b =>
@@ -462,6 +752,47 @@ namespace RasdAI.DAL.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Notes");
+                });
+
+            modelBuilder.Entity("RasdAI.DAL.Entities.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SizeLabel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Reports");
                 });
 
             modelBuilder.Entity("RasdAI.DAL.Entities.Role", b =>
@@ -675,6 +1006,20 @@ namespace RasdAI.DAL.Migrations
                             IsTasksEnabled = true,
                             Name = "System Administration",
                             Price = 0.0m
+                        },
+                        new
+                        {
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                            AiLimit = 1000,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsAiEnabled = true,
+                            IsCrmEnabled = true,
+                            IsInvoicesEnabled = true,
+                            IsMeetingsEnabled = true,
+                            IsTasksEnabled = true,
+                            Name = "شركة رصد للتطوير والاستشارات",
+                            Price = 499.99m
                         });
                 });
 
@@ -713,6 +1058,10 @@ namespace RasdAI.DAL.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier");
 
@@ -734,7 +1083,48 @@ namespace RasdAI.DAL.Migrations
                             FullName = "مدير النظام العام",
                             PasswordHash = "XC79lW2YM1/IxvvW+g0u9nU87lE8sbYdG95ZQMH4njM=",
                             RoleId = 1,
+                            Status = "Active",
                             TenantId = new Guid("11111111-1111-1111-1111-111111111111")
+                        },
+                        new
+                        {
+                            Id = 100,
+                            Email = "owner@rasd.com",
+                            FullName = "أحمد فهيم (المالك)",
+                            PasswordHash = "jZae727K08KaOmKSgOaGzww/XVqGr/PKEgIMkjrcbJI=",
+                            RoleId = 2,
+                            Status = "Active",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 101,
+                            Email = "sales@rasd.com",
+                            FullName = "عمر البائع (مندوب مبيعات)",
+                            PasswordHash = "jZae727K08KaOmKSgOaGzww/XVqGr/PKEgIMkjrcbJI=",
+                            RoleId = 5,
+                            Status = "Active",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 102,
+                            Email = "accountant@rasd.com",
+                            FullName = "منى الحسابات (المحاسب)",
+                            PasswordHash = "jZae727K08KaOmKSgOaGzww/XVqGr/PKEgIMkjrcbJI=",
+                            RoleId = 3,
+                            Status = "Active",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                        },
+                        new
+                        {
+                            Id = 103,
+                            Email = "salesmgr@rasd.com",
+                            FullName = "محمد المبيعات (مدير المبيعات)",
+                            PasswordHash = "jZae727K08KaOmKSgOaGzww/XVqGr/PKEgIMkjrcbJI=",
+                            RoleId = 4,
+                            Status = "Active",
+                            TenantId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
                         });
                 });
 
@@ -912,10 +1302,55 @@ namespace RasdAI.DAL.Migrations
                     b.Navigation("Tenant");
                 });
 
+            modelBuilder.Entity("RasdAI.DAL.Entities.LeaveRequest", b =>
+                {
+                    b.HasOne("RasdAI.DAL.Entities.User", "ApprovedByUser")
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RasdAI.DAL.Entities.User", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RasdAI.DAL.Entities.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RasdAI.DAL.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ApprovedByUser");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Role");
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("RasdAI.DAL.Entities.Meeting", b =>
                 {
                     b.HasOne("RasdAI.DAL.Entities.Tenant", "Tenant")
                         .WithMany("Meetings")
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("RasdAI.DAL.Entities.MeetingSchedule", b =>
+                {
+                    b.HasOne("RasdAI.DAL.Entities.Tenant", "Tenant")
+                        .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -946,6 +1381,17 @@ namespace RasdAI.DAL.Migrations
                     b.Navigation("Client");
 
                     b.Navigation("CreatedByUser");
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("RasdAI.DAL.Entities.Report", b =>
+                {
+                    b.HasOne("RasdAI.DAL.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Tenant");
                 });

@@ -2,6 +2,7 @@ import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../../services/toast.service';
+import { I18nService } from '../../../services/i18n.service';
 
 @Component({
   selector: 'app-settings',
@@ -10,6 +11,7 @@ import { ToastService } from '../../../services/toast.service';
   styleUrl: './settings.css'
 })
 export class Settings implements OnInit {
+  public i18n = inject(I18nService);
   private toastService = inject(ToastService);
   private readonly STORAGE_KEY = 'rasd_settings_data';
 

@@ -174,8 +174,12 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  registerUser(registerDto: { fullName: string; email: string; password?: string; roleId: number; managerId?: number }): Observable<any> {
+  registerUser(registerDto: { fullName: string; email: string; password?: string; roleId: number; phoneNumber?: string; managerId?: number }): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/register`, registerDto);
+  }
+
+  getDashboardStats(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/users/dashboard-stats`);
   }
 
   getUsers(): Observable<any> {

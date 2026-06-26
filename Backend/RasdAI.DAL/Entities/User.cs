@@ -14,6 +14,7 @@ public class User : ITenantEntity
     public string PasswordHash { get; set; } = string.Empty;
     public string? OtpCode { get; set; }
     public DateTime? OtpExpiryTime { get; set; }
+    public string Status { get; set; } = "Active";
 
     // Navigation properties
     public Tenant Tenant { get; set; } = null!;

@@ -3,27 +3,36 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api.config';
 
+export interface MeetingSchedule {
+  id?: number;
+  tenantId?: string;
+  title: string;
+  meetingDate: string | Date;
+  meetingTime: string;
+  duration: string;
+  meetingType: string;
+  location: string;
+  attendees: string;
+  virtualLink: string;
+  createdAt?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class MeetingService {
   private http = inject(HttpClient);
-  private baseUrl = `${API_BASE_URL}/Meetings`;
+  private apiUrl = 'http://localhost:5092/api/Meetings';
 
-  getMeetings(): Observable<any> {
-    return this.http.get<any>(this.baseUrl);
+  getMeetings(): Observable<{ success: boolean; data: MeetingSchedule[] }> {
+    return this.http.get<{ success: boolean; data: MeetingSchedule[] }>(this.apiUrl);
   }
 
-  createMeeting(meeting: {
-    title: string;
-    date: string;
-    time: string;
-    duration: string;
-    type: string;
-    location: string;
-    attendees?: string;
-    organizer: string;
-  }): Observable<any> {
-    return this.http.post<any>(this.baseUrl, meeting);
+  createMeeting(meeting: Partial<MeetingSchedule>): Observable<{ success: boolean; message: string; data: MeetingSchedule }> {
+    return this.http.post<{ success: boolean; message: string; data: MeetingSchedule }>(this.apiUrl, meeting);
+  }
+
+  deleteMeeting(id: number): Observable<{ success: boolean; message: string }> {
+    return this.http.delete<{ success: boolean; message: string }>(`${this.apiUrl}/${id}`);
   }
 }

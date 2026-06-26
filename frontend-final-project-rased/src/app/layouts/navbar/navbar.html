@@ -2,6 +2,15 @@
   <div class="navbar-content">
     <!-- Breadcrumb / Page Info -->
     <div class="navbar-left">
+      <!-- Mobile menu trigger -->
+      <button class="nav-action-btn sidebar-menu-trigger" (click)="toggleSidebar.emit()" [title]="i18n.currentLang() === 'ar' ? 'القائمة' : 'Menu'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
       <div class="breadcrumb">
         <span class="breadcrumb-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
@@ -21,7 +30,7 @@
 
       <!-- Language Toggle -->
       <button class="nav-action-btn" (click)="toggleLang()" [title]="i18n.currentLang() === 'ar' ? 'English' : 'العربية'">
-        <span class="lang-label">{{ i18n.currentLang() === 'ar' ? 'EN' : 'ع' }}</span>
+        <span class="lang-label">{{ i18n.currentLang() === 'ar' ? 'EN' : 'AR' }}</span>
       </button>
 
       <!-- Theme Toggle -->

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -19,6 +19,8 @@ export class Navbar implements OnInit {
   themeService = inject(ThemeService);
   i18n = inject(I18nService);
   notificationService = inject(NotificationService);
+
+  @Output() toggleSidebar = new EventEmitter<void>();
 
   currentUser = this.authService.currentUser;
   currentTitle = 'sidebar.dashboard';
@@ -78,6 +80,10 @@ export class Navbar implements OnInit {
       this.currentTitle = 'sidebar.reports';
     } else if (url.includes('owner/ai-assistant')) {
       this.currentTitle = 'sidebar.ai_assistant';
+    } else if (url.includes('owner/analyze-contract')) {
+      this.currentTitle = 'sidebar.analyze_contract';
+    } else if (url.includes('owner/transcribe-meeting')) {
+      this.currentTitle = 'sidebar.transcribe_meeting';
     } else if (url.includes('owner/settings')) {
       this.currentTitle = 'sidebar.settings';
     } else if (url.includes('accountant/finance')) {

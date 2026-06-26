@@ -8,21 +8,45 @@ import { API_BASE_URL } from '../api.config';
 })
 export class LeaveService {
   private http = inject(HttpClient);
-  private baseUrl = `${API_BASE_URL}/LeaveRequests`;
+  private baseUrl = 'http://localhost:5092/api/LeaveRequests';
 
   getLeaveRequests(): Observable<any> {
-    return this.http.get<any>(this.baseUrl);
+    return this.http.get<any>(`${this.baseUrl}`);
   }
 
-  createLeaveRequest(request: { employeeId: number; leaveType: string; startDate: string; endDate: string; reason?: string }): Observable<any> {
-    return this.http.post<any>(this.baseUrl, request);
+  getLeaveRequestById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/${id}`);
+  }
+
+  createLeaveRequest(dto: {
+    employeeId: number;
+    roleId: number;
+    leaveType: string;
+    startDate: string;
+    endDate: string;
+    reason?: string;
+  }): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}`, dto);
+  }
+
+  updateLeaveRequest(id: number, dto: {
+    leaveType: string;
+    startDate: string;
+    endDate: string;
+    reason?: string;
+  }): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/${id}`, dto);
+  }
+
+  deleteLeaveRequest(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/${id}`);
   }
 
   approveLeaveRequest(id: number): Observable<any> {
-    return this.http.put<any>(`${this.baseUrl}/${id}/approve`, {});
+    return this.http.post<any>(`${this.baseUrl}/${id}/approve`, {});
   }
 
-  rejectLeaveRequest(id: number): Observable<any> {
-    return this.http.put<any>(`${this.baseUrl}/${id}/reject`, {});
+  rejectLeaveRequest(id: number, rejectionReason?: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/${id}/reject`, { rejectionReason });
   }
 }
